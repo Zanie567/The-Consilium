@@ -205,15 +205,21 @@ suite('feed.xml and sitemap.xml follow every visibility change (real database, w
     expect((await sitemapUrls()).some((u) => u.includes(`${tag}-doomed`))).toBe(false) // and their author page
   })
 
-  it('topics used only by hidden articles are not advertised in the sitemap; topics with a public article are', async () => {
-    const topicSecret = await db.tag.create({ data: { name: `${tag} secret topic`, slug: `${tag}-secret-topic` } })
-    const topicOpen = await db.tag.create({ data: { name: `${tag} open topic`, slug: `${tag}-open-topic` } })
-    const hidden = await article('tagged-hidden', 'DRAFT'); const open = await article('tagged-open')
-    await db.articleTag.create({ data: { articleId: hidden.id, tagId: topicSecret.id } })
-    await db.articleTag.create({ data: { articleId: open.id, tagId: topicOpen.id } })
+  it('the sitemap advertises a topic only once it has two public articles; hidden articles never count', async () => {
+    const topic = (label: string) => db.tag.create({ data: { name: `${tag} ${label} topic`, slug: `${tag}-${label}-topic` } })
+    const [topicSecret, topicSingle, topicOpen] = [await topic('secret'), await topic('single'), await topic('open')]
+    const hidden = [await article('tagged-hidden', 'DRAFT'), await article('tagged-hidden', 'DRAFT')]
+    const open = [await article('tagged-open'), await article('tagged-open')]
+    await db.articleTag.createMany({ data: [
+      ...hidden.map((a) => ({ articleId: a.id, tagId: topicSecret.id })),
+      { articleId: open[0].id, tagId: topicSingle.id }, { articleId: hidden[0].id, tagId: topicSingle.id },
+      ...open.map((a) => ({ articleId: a.id, tagId: topicOpen.id })),
+    ] })
     const urls = await sitemapUrls()
-    expect(urls.some((u) => u.endsWith(`/tag/${topicSecret.slug}`))).toBe(false)
-    expect(urls.some((u) => u.endsWith(`/tag/${topicOpen.slug}`))).toBe(true)
+    const listed = (t: { slug: string }) => urls.some((u) => u.endsWith(`/tag/${t.slug}`))
+    expect(listed(topicSecret)).toBe(false)
+    expect(listed(topicSingle)).toBe(false)
+    expect(listed(topicOpen)).toBe(true)
   })
 
   it('sections and author pages are listed only while they have a public article, authors at their canonical address', async () => {
