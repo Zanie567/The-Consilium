@@ -18,7 +18,7 @@ import fs from 'node:fs'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { version } = require('next/package.json')
-const REVIEWED = '16.4.2'
+const REVIEWED = '16.4.6'
 if (version !== REVIEWED) {
   throw new Error(`Next ${version} is installed; review scripts/patch-next-tag-expiry-clock.mjs (reviewed: ${REVIEWED}).`)
 }

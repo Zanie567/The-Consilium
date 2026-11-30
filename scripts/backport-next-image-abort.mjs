@@ -6,14 +6,14 @@
 // Without that, a client that disconnected mid-transfer left the coalesced cache key pending for
 // every later requester until the server restarted.
 //
-// Next 16.4.2 ships the same fix upstream, so nothing is patched any more. This script now only
+// Next ships the same fix upstream since 16.4.2, so nothing is patched any more. This script now only
 // proves the fix is present in the installed Next, and refuses any other version until someone
 // has checked it (scripts/diagnostics/image-optimizer-abort.mjs reproduces the failure).
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { version } = require('next/package.json')
-const REVIEWED = '16.4.2'
+const REVIEWED = '16.4.6'
 if (version !== REVIEWED) {
   throw new Error(`Next ${version} is installed; check that it still contains Next.js #98168 (image-optimizer abort) before changing scripts/backport-next-image-abort.mjs (reviewed: ${REVIEWED}).`)
 }
