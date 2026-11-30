@@ -235,7 +235,21 @@ export class ArticleEditorPage {
 
   /** Selects the first occurrence of `text` inside the body using real mouse/keyboard events. */
   async select(text: string) {
-    await this.page.evaluate((needle) => {
+    await this.setSelection(text, false)
+  }
+
+  /**
+   * Puts a collapsed caret just before the first occurrence of `text`, in ONE step. Do not select
+   * and then collapse: 20 ms after the editor gains focus ProseMirror restores its own selection over
+   * a DOM selection it has not been told about yet. If that timer fires between the collapse and its
+   * `selectionchange` (a busy main thread, mostly in WebKit), the caret is lost for good and nothing retries.
+   */
+  async caretBefore(text: string) {
+    await this.setSelection(text, true)
+  }
+
+  private async setSelection(text: string, collapse: boolean) {
+    await this.page.evaluate(([needle, collapsed]) => {
       const root = document.querySelector('.tiptap-editor .ProseMirror') as HTMLElement
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
       let node: Node | null
@@ -245,7 +259,7 @@ export class ArticleEditorPage {
           root.focus()
           const range = document.createRange()
           range.setStart(node, at)
-          range.setEnd(node, at + needle.length)
+          range.setEnd(node, collapsed ? at : at + needle.length)
           const sel = window.getSelection()!
           sel.removeAllRanges()
           sel.addRange(range)
@@ -254,7 +268,7 @@ export class ArticleEditorPage {
         }
       }
       throw new Error(`text not found in editor: ${needle}`)
-    }, text)
+    }, [text, collapse] as const)
   }
 
   /**

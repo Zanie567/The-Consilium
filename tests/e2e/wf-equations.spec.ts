@@ -208,12 +208,14 @@ test('equations survive a browser reload and stay editable', async ({ browser })
   // Keyboard editing: select the inline equation with the arrow keys, then Enter.
   // Caret just after the equation (start of ", costing"), once the editor has registered it;
   // ArrowLeft then selects the equation and Enter opens it.
-  await ed.select(', costing')
-  await page.evaluate(() => window.getSelection()!.collapseToStart())
-  await page.evaluate(() => document.dispatchEvent(new Event('selectionchange')))
+  await ed.caretBefore(', costing')
   await expect
-    .poll(() => page.evaluate(() => (document.querySelector('.tiptap-editor .ProseMirror') as unknown as { editor: { state: { selection: { empty: boolean } } } }).editor.state.selection.empty))
-    .toBe(true)
+    .poll(() => page.evaluate(() => {
+      const { editor } = document.querySelector('.tiptap-editor .ProseMirror') as unknown as { editor: { state: { selection: { empty: boolean; $from: { nodeBefore: { type: { name: string } } | null } } } } }
+      const { empty, $from } = editor.state.selection
+      return empty && $from.nodeBefore?.type.name
+    }))
+    .toBe('inlineMath')
   await page.keyboard.press('ArrowLeft')
   await expect(equations(ed.body()).first()).toHaveClass(/ProseMirror-selectednode/)
   await page.keyboard.press('Enter')
