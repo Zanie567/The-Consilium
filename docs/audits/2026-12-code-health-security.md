@@ -388,7 +388,7 @@ Run on `audit/code-health-security` (= `main` `b96da064` + this report), with ot
 
 | PR | Branch | Finding | State |
 |---|---|---|---|
-| PR_PLACEHOLDER | `fix/last-admin-self-delete` | H1 | Draft, not merged |
+| [Zanie567/The-Consilium#214](https://github.com/Zanie567/The-Consilium/pull/214) | `fix/last-admin-self-delete` | H1 | Draft, not merged |
 
 No other Critical/High finding has a code fix that is both clear and low-risk: H2 needs the production check
 first. Medium findings were deliberately not turned into PRs, per the brief.
