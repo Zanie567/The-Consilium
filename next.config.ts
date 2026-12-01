@@ -44,7 +44,7 @@ const securityHeaders = [
       "connect-src 'self' https:",
       "media-src 'self'",
       // Frames this site may EMBED: only Google Forms, for the Pot Noodle Index
-      // submission form (https://docs.google.com/forms/...). Without this, frames
+      // form (https://docs.google.com/forms/...). Without this, frames
       // fall back to default-src 'self'. frame-ancestors below is unrelated: it still
       // forbids any other site from embedding The Consilium.
       "frame-src 'self' https://docs.google.com",
@@ -141,7 +141,8 @@ const nextConfig: NextConfig = {
       { source: '/analysis',   destination: '/category/analysis',  permanent: true },
       { source: '/interviews', destination: '/category/interviews', permanent: true },
       { source: '/debate',     destination: '/opinion-debate',     permanent: true },
-      // The EconSoc Trading Challenge was cancelled; old links and search results land on the homepage.
+      // The EconSoc Trading Challenge was cancelled, so the page is gone for good: a permanent
+      // redirect tells search engines to drop it, and old shared links still land on the homepage.
       { source: '/trading-challenge', destination: '/', permanent: true },
     ]
   },

@@ -131,7 +131,8 @@ export function Navbar() {
 
           {/* Desktop nav */}
           {/* When the bar is inline. Eight sections (the Pot Noodle Index has its own entry)
-              fit a signed-out bar from 1260px (78.75rem): 1260 rather than 1280 so a 1280px window still gets it after the browser reserves its scrollbar
+              fit a signed-out bar from 1260px (78.75rem): 1260 rather
+              than 1280 so a 1280px window still gets it after the browser reserves its scrollbar
               (WebKit reports 1274px; Windows Chrome 1263px). A signed-in account adds profile and
               sign-out controls, and staff add two shortcuts: about 1,330px in all, so for them the
               bar goes inline from 1360px (85rem), which still covers 1366px and 1440px laptops.

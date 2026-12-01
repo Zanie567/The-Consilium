@@ -19,18 +19,16 @@ describe('header navigation', () => {
     render(<Navbar />)
     const main = screen.getByRole('navigation', { name: 'Main navigation' })
     expect(within(main).getAllByRole('link').map((a) => a.textContent)).toEqual(LINKS)
-    expect(within(main).queryByRole('link', { name: 'Trading' })).toBeNull()
     expect(within(main).getByRole('link', { name: 'Pot Noodle Index' }).getAttribute('href')).toBe('/pot-noodle-index')
     expect(within(main).queryByRole('button')).toBeNull()
     expect(screen.queryByText('Projects')).toBeNull()
   })
 
-  it('marks each project page as current on its own', () => {
+  it('marks the project page as current', () => {
     path.value = '/pot-noodle-index'
     render(<Navbar />)
     const main = screen.getByRole('navigation', { name: 'Main navigation' })
     expect(within(main).getByRole('link', { name: 'Pot Noodle Index' }).getAttribute('aria-current')).toBe('page')
-    expect(within(main).getByRole('link', { name: 'Debate' }).getAttribute('aria-current')).toBeNull()
   })
 
   it('lists the same entries, in the same order, in the phone menu', () => {

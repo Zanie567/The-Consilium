@@ -4,7 +4,7 @@
  *
  *   LIGHTHOUSE_BIN=/path/to/node_modules/.bin/lighthouse \
  *   node scripts/perf/lighthouse-routes.mjs --base http://localhost:3310 --runs 5 \
- *     --out docs/performance/trading-challenge/evidence/after-local.json \
+ *     --out docs/performance/evidence/after-local.json \
  *     / /about /category/news /articles/some-slug
  *
  * Add --compare <url> --compare-out <file> to measure a second build in the same

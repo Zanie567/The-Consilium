@@ -1512,11 +1512,10 @@ mark {
   .share-btn:hover, .share-btn:active { transform: none; }
 }
 
-/* ─── Pressed buttons ───────────────────────────────────────────────────────
-   Shared by the archive filters and the Pot Noodle Index (formerly defined with
-   the Trading Challenge styles). */
+/* Press feedback for secondary buttons (btn-lift covers the primary ones). */
 .btn-press { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
 .btn-press:active { transform: scale(0.97); transition-duration: 0.08s; }
+
 @media (prefers-reduced-motion: reduce), print {
   .btn-press:active { transform: none; }
 }

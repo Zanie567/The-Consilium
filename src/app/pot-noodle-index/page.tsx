@@ -239,7 +239,6 @@ export default function PotNoodleIndexPage() {
           </div>
         </div>
       </section>
-
     </div>
   )
 }
