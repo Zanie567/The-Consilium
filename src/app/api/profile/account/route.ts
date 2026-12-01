@@ -16,6 +16,7 @@ import {
 } from '@/lib/contributorProfile'
 import { sharedProfileView } from '@/lib/profileFields'
 import { apiServerErrorResponse } from '@/lib/apiResponse'
+import { MembershipError, assertNotLastAdmin } from '@/lib/membership'
 
 // PATCH /api/profile/account - update the caller's own display name, bio, profile
 // image and (ADMIN only) display titles.
@@ -164,19 +165,43 @@ async function DELETEHandler(request: NextRequest) {
     return NextResponse.json({ error: 'confirmEmail must be a string' }, { status: 400 })
   }
 
-  try {
-    const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { email: true } })
+  if (!confirmEmail) {
+    return NextResponse.json({ error: 'Email confirmation does not match' }, { status: 400 })
+  }
 
-    if (!confirmEmail || confirmEmail.toLowerCase() !== dbUser?.email.toLowerCase()) {
+  try {
+    const outcome = await prisma.$transaction(async (tx) => {
+      // Administrator removals are serialised, so two last administrators deleting themselves at the same moment
+      // cannot both see the other one and leave none. The lock is released when the transaction ends.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'consilium:admin-removal'}))`
+      const current = await tx.user.findUnique({ where: { id: user.id }, select: { email: true, role: true } })
+      if (!current || confirmEmail.toLowerCase() !== current.email.toLowerCase()) return 'mismatch' as const
+      // Without an ADMIN row the public first-administrator setup (/api/editorial/setup) would accept anyone.
+      if (current.role === 'ADMIN') await assertNotLastAdmin(tx, user.id)
+      await tx.user.delete({ where: { id: user.id } })
+      return 'deleted' as const
+    }, { isolationLevel: 'ReadCommitted' })
+
+    if (outcome === 'mismatch') {
       return NextResponse.json({ error: 'Email confirmation does not match' }, { status: 400 })
     }
 
-    await prisma.user.delete({ where: { id: user.id } })
     // A deleted account's articles and bylines leave the CDN-cached pages too. Never throws.
     await revalidateArticleLists()
 
     return NextResponse.json({ ok: true })
   } catch (error) {
+    if (error instanceof MembershipError) {
+      return NextResponse.json(
+        {
+          error: error.code === 'LAST_ADMIN'
+            ? 'You are the only active administrator. Make someone else an administrator before deleting your account.'
+            : error.message,
+          code: error.code,
+        },
+        { status: error.status },
+      )
+    }
     return apiServerErrorResponse(error, {
       operation: 'profile/account:delete',
       userMessage: 'Your account could not be deleted because of a server error.',

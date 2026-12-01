@@ -380,8 +380,12 @@ export async function inviteMember(actor: Actor, input: InviteInput, client: typ
 
 // ── Role changes / revocation (admin) ────────────────────────────────────────
 
-/** A member with no other active admin to hand over to must not be demoted or revoked. */
-async function assertNotLastAdmin(tx: Tx, userId: string) {
+/**
+ * A member with no other active admin to hand over to must not be demoted, revoked or deleted. Exported for the
+ * self-service account deletion (src/app/api/profile/account/route.ts): with no ADMIN row left, the public
+ * first-administrator setup (/api/editorial/setup) would accept anyone.
+ */
+export async function assertNotLastAdmin(tx: Tx, userId: string) {
   const others = await tx.user.count({
     where: { role: 'ADMIN', isActive: true, isBanned: false, id: { not: userId } },
   })
