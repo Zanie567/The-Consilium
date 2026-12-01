@@ -22,7 +22,7 @@ async function productionHeaders() {
   return { get, directives }
 }
 
-describe('frame policy for the Trading Challenge registration embed', () => {
+describe('frame policy for the Pot Noodle Index form embed', () => {
   it('lets the site embed only Google Forms (plus itself)', async () => {
     const { directives } = await productionHeaders()
     expect(directives['frame-src']).toEqual(["'self'", 'https://docs.google.com'])

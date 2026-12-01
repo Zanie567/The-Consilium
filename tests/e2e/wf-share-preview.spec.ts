@@ -67,13 +67,10 @@ test('static public pages declare the approved share card for Open Graph and X',
   }
 })
 
-test('postponed trading challenge uses the undated branded share card', async ({ request }) => {
-  const p = await previewOf(request, '/trading-challenge')
-  expectImageUrl(p.ogImages[0], SHARE_IMAGE.url, 'trading og:image')
-  expect(p.og).toEqual({ width: String(SHARE_IMAGE.width), height: String(SHARE_IMAGE.height), type: SHARE_IMAGE.type, alt: SHARE_IMAGE.alt })
-  expect(p.twitterCard).toBe('summary_large_image')
-  expectImageUrl(p.twitterImages[0], SHARE_IMAGE.url, 'trading twitter:image')
-  expect(p.twitterAlt).toBe(SHARE_IMAGE.alt)
+test('the cancelled trading challenge permanently redirects to the homepage', async ({ request }) => {
+  const res = await request.get('/trading-challenge', { maxRedirects: 0 })
+  expect(res.status()).toBe(308)
+  expect(new URL(res.headers()['location'], 'http://x').pathname).toBe('/')
 })
 
 test('articles share their cover image, or the approved card when they have none; author pages use the card', async ({ request }) => {

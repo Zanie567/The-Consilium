@@ -92,7 +92,7 @@ for (const theme of ['light', 'dark'] as const) {
         await page.getByRole('button', { name: 'Open menu', exact: true }).click()
         const menu = page.getByRole('navigation', { name: 'Mobile navigation' })
         await expect(menu.getByRole('link', { name: 'Pot Noodle Index', exact: true })).toHaveAttribute('aria-current', 'page')
-        await expect(menu.getByRole('link', { name: 'Trading', exact: true })).toBeVisible()
+        await expect(menu.getByRole('link', { name: 'Trading', exact: true })).toHaveCount(0)
       }
       await ctx.close()
     })

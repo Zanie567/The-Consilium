@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { AnimateIn } from '@/components/ui/AnimateIn'
 import { GoogleFormEmbed } from '@/components/ui/GoogleFormEmbed'
 import { ShelfLabel } from '@/components/pot-noodle/ShelfLabel'
@@ -240,13 +240,6 @@ export default function PotNoodleIndexPage() {
         </div>
       </section>
 
-      {/* ── Other projects ────────────────────────────────────────────────── */}
-      <section aria-label="More from The Consilium" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <Link href="/trading-challenge" className="group inline-flex items-center gap-2 text-sm font-semibold text-[var(--fg)]">
-          Also from The Consilium: the EconSoc Trading Challenge
-          <ArrowUpRight size={15} aria-hidden className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-        </Link>
-      </section>
     </div>
   )
 }
