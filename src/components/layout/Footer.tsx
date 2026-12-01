@@ -184,10 +184,6 @@ export async function Footer() {
                 &copy; {new Date().getFullYear()} The Consilium, University of Edinburgh Economics
                 Society. All rights reserved.
               </p>
-              <p className="text-cream/20 text-[10px] mt-1">Founded by Alex Escala</p>
-              <p className="text-cream/20 text-[10px] mt-1">
-                Website designed and created by Alex Escala
-              </p>
               <p className="text-cream/15 text-[10px] mt-1 leading-relaxed">
                 Student-led economics journalism at the University of Edinburgh: independent,
                 rigorous, and open to all.
