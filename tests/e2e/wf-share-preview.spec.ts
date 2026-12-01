@@ -67,6 +67,12 @@ test('static public pages declare the approved share card for Open Graph and X',
   }
 })
 
+test('the cancelled trading challenge permanently redirects to the homepage', async ({ request }) => {
+  const res = await request.get('/trading-challenge', { maxRedirects: 0 })
+  expect(res.status()).toBe(308)
+  expect(new URL(res.headers()['location'], 'http://x').pathname).toBe('/')
+})
+
 test('articles share their cover image, or the approved card when they have none; author pages use the card', async ({ request }) => {
   const writer = await db().user.findFirstOrThrow({ where: { email: 'writer@theconsilium.com' }, select: { id: true, slug: true } })
   const make = async (label: string, coverImage: string | null) => {

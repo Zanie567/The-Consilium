@@ -141,8 +141,9 @@ const nextConfig: NextConfig = {
       { source: '/analysis',   destination: '/category/analysis',  permanent: true },
       { source: '/interviews', destination: '/category/interviews', permanent: true },
       { source: '/debate',     destination: '/opinion-debate',     permanent: true },
-      // The Trading Challenge page is retired; old shared links land on the homepage.
-      { source: '/trading-challenge', destination: '/', permanent: false },
+      // The EconSoc Trading Challenge was cancelled, so the page is gone for good: a permanent
+      // redirect tells search engines to drop it, and old shared links still land on the homepage.
+      { source: '/trading-challenge', destination: '/', permanent: true },
     ]
   },
   async headers() {
