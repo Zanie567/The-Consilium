@@ -33,8 +33,6 @@ interface GoogleFormEmbedProps {
  *
  * It never claims a submission succeeded: the form is cross-origin, so only Google's own confirmation
  * inside the frame can say that.
- *
- * Extracted from the Trading Challenge registration panel's form frame, which keeps its own copy.
  */
 export function GoogleFormEmbed({ responderUrl, embedUrl, title, label, intentHash, frameHeight = 'h-[1100px] sm:h-[1000px]' }: GoogleFormEmbedProps) {
   const [requested, setRequested] = useState(false)

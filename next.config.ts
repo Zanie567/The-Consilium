@@ -43,8 +43,8 @@ const securityHeaders = [
       `img-src 'self' data: blob: https:${localImageSource}`,
       "connect-src 'self' https:",
       "media-src 'self'",
-      // Frames this site may EMBED: only Google Forms, for the Trading Challenge
-      // registration form (https://docs.google.com/forms/...). Without this, frames
+      // Frames this site may EMBED: only Google Forms, for the Pot Noodle Index
+      // form (https://docs.google.com/forms/...). Without this, frames
       // fall back to default-src 'self'. frame-ancestors below is unrelated: it still
       // forbids any other site from embedding The Consilium.
       "frame-src 'self' https://docs.google.com",
@@ -141,6 +141,8 @@ const nextConfig: NextConfig = {
       { source: '/analysis',   destination: '/category/analysis',  permanent: true },
       { source: '/interviews', destination: '/category/interviews', permanent: true },
       { source: '/debate',     destination: '/opinion-debate',     permanent: true },
+      // The Trading Challenge page is retired; old shared links land on the homepage.
+      { source: '/trading-challenge', destination: '/', permanent: false },
     ]
   },
   async headers() {

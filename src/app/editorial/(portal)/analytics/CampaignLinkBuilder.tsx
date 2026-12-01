@@ -73,7 +73,6 @@ export function CampaignLinkBuilder({ articles }: {
           <span className="font-semibold uppercase tracking-wide">Destination</span>
           <select className={fieldClass} value={path} onChange={e => {setPath(e.target.value);setCopied(false)}}>
             <option value="/">Homepage</option>
-            <option value="/trading-challenge">Trading Challenge</option>
             {articles.map(article => (
               <option key={article.id} value={`/articles/${article.slug}`}>{article.title}</option>
             ))}

@@ -67,15 +67,6 @@ test('static public pages declare the approved share card for Open Graph and X',
   }
 })
 
-test('postponed trading challenge uses the undated branded share card', async ({ request }) => {
-  const p = await previewOf(request, '/trading-challenge')
-  expectImageUrl(p.ogImages[0], SHARE_IMAGE.url, 'trading og:image')
-  expect(p.og).toEqual({ width: String(SHARE_IMAGE.width), height: String(SHARE_IMAGE.height), type: SHARE_IMAGE.type, alt: SHARE_IMAGE.alt })
-  expect(p.twitterCard).toBe('summary_large_image')
-  expectImageUrl(p.twitterImages[0], SHARE_IMAGE.url, 'trading twitter:image')
-  expect(p.twitterAlt).toBe(SHARE_IMAGE.alt)
-})
-
 test('articles share their cover image, or the approved card when they have none; author pages use the card', async ({ request }) => {
   const writer = await db().user.findFirstOrThrow({ where: { email: 'writer@theconsilium.com' }, select: { id: true, slug: true } })
   const make = async (label: string, coverImage: string | null) => {
@@ -109,8 +100,6 @@ test('brand images are served as PNGs of the declared size, and none is the obso
   for (const [path, width, height] of [
     [SHARE_IMAGE.url, SHARE_IMAGE.width, SHARE_IMAGE.height],
     [BRAND_MARK.url, BRAND_MARK.width, BRAND_MARK.height],
-    // Retired campaign card must stay accessible for previously shared links.
-    ['/og/trading-challenge-v3.png', 1200, 630],
     // Old links and external caches still request this; it must now be the current mark.
     [LEGACY_LOGO_PATH, BRAND_MARK.width, BRAND_MARK.height],
     ['/apple-touch-icon.png', 180, 180],

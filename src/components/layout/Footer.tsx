@@ -47,7 +47,6 @@ const sectionLinks = [
   { href: '/category/analysis', label: 'Analysis' },
   { href: '/category/interviews', label: 'Interviews' },
   { href: '/opinion-debate', label: 'Debate' },
-  { href: '/trading-challenge', label: 'Trading Challenge' },
   { href: '/pot-noodle-index', label: 'Pot Noodle Index' },
   { href: '/archive', label: 'Archive' },
 ]

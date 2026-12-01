@@ -10,7 +10,7 @@ import { useScrolled } from '@/hooks/useScrolled'
 import { usePresence } from '@/hooks/usePresence'
 import { isAllowedRole, ARTICLE_MUTATION_ROLES } from '@/lib/rbac'
 
-// The Trading Challenge and the Pot Noodle Index are separate projects, each with its own entry.
+// The Pot Noodle Index is a separate project with its own entry.
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/category/news', label: 'News' },
@@ -18,7 +18,6 @@ const navLinks = [
   { href: '/category/analysis', label: 'Analysis' },
   { href: '/category/interviews', label: 'Interviews' },
   { href: '/opinion-debate', label: 'Debate' },
-  { href: '/trading-challenge', label: 'Trading' },
   { href: '/pot-noodle-index', label: 'Pot Noodle Index' },
   { href: '/about', label: 'About' },
 ]
@@ -131,8 +130,8 @@ export function Navbar() {
           </Link>
 
           {/* Desktop nav */}
-          {/* When the bar is inline. Nine sections (the Trading Challenge and the Pot Noodle Index
-              each have their own entry) fit a signed-out bar from 1260px (78.75rem): 1260 rather
+          {/* When the bar is inline. Eight sections (the Pot Noodle Index has its own entry)
+              fit a signed-out bar from 1260px (78.75rem): 1260 rather
               than 1280 so a 1280px window still gets it after the browser reserves its scrollbar
               (WebKit reports 1274px; Windows Chrome 1263px). A signed-in account adds profile and
               sign-out controls, and staff add two shortcuts: about 1,330px in all, so for them the

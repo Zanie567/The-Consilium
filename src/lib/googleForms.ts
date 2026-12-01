@@ -1,6 +1,6 @@
 /**
- * Google Forms helpers shared by every page that embeds a form (the Trading Challenge registration,
- * the Pot Noodle Index submissions).
+ * Google Forms helpers shared by every page that embeds a form (currently the Pot Noodle Index
+ * submissions).
  *
  * Embed URL for a Google Forms responder link. Only docs.google.com form links are accepted, so a
  * mis-pasted URL can never put an arbitrary site in the page's iframe (the CSP's frame-src would block

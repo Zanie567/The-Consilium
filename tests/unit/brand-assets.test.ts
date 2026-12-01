@@ -171,8 +171,8 @@ describe('share metadata helpers', () => {
   })
 
   it('carry a page-specific promotional image through both objects', () => {
-    const promo = { url: '/og/trading-challenge.png', width: 1200, height: 630, type: 'image/png', alt: 'Promo' }
-    expect(pageOpenGraph('/trading-challenge', { image: promo })?.images).toEqual([promo])
+    const promo = { url: '/og/promo.png', width: 1200, height: 630, type: 'image/png', alt: 'Promo' }
+    expect(pageOpenGraph('/pot-noodle-index', { image: promo })?.images).toEqual([promo])
     expect(pageTwitter({ images: [promo] })?.images).toEqual([{ url: promo.url, alt: promo.alt }])
   })
 

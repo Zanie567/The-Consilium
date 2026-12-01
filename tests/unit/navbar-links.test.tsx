@@ -12,25 +12,23 @@ vi.mock('@/components/ui/ThemeToggle', () => ({ ThemeToggle: () => null }))
 import { Navbar } from '@/components/layout/Navbar'
 afterEach(() => { cleanup(); path.value = '/' })
 
-const LINKS = ['Home', 'News', 'Opinion', 'Analysis', 'Interviews', 'Debate', 'Trading', 'Pot Noodle Index', 'About']
+const LINKS = ['Home', 'News', 'Opinion', 'Analysis', 'Interviews', 'Debate', 'Pot Noodle Index', 'About']
 
 describe('header navigation', () => {
-  it('gives the Trading Challenge and the Pot Noodle Index their own entries, with no grouping', () => {
+  it('gives the Pot Noodle Index its own entry, with no grouping', () => {
     render(<Navbar />)
     const main = screen.getByRole('navigation', { name: 'Main navigation' })
     expect(within(main).getAllByRole('link').map((a) => a.textContent)).toEqual(LINKS)
-    expect(within(main).getByRole('link', { name: 'Trading' }).getAttribute('href')).toBe('/trading-challenge')
     expect(within(main).getByRole('link', { name: 'Pot Noodle Index' }).getAttribute('href')).toBe('/pot-noodle-index')
     expect(within(main).queryByRole('button')).toBeNull()
     expect(screen.queryByText('Projects')).toBeNull()
   })
 
-  it('marks each project page as current on its own', () => {
+  it('marks the project page as current', () => {
     path.value = '/pot-noodle-index'
     render(<Navbar />)
     const main = screen.getByRole('navigation', { name: 'Main navigation' })
     expect(within(main).getByRole('link', { name: 'Pot Noodle Index' }).getAttribute('aria-current')).toBe('page')
-    expect(within(main).getByRole('link', { name: 'Trading' }).getAttribute('aria-current')).toBeNull()
   })
 
   it('lists the same entries, in the same order, in the phone menu', () => {

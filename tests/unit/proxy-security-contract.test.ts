@@ -204,7 +204,7 @@ describe('matcher', () => {
   // Anonymous page views and prefetches: nothing for the proxy to do (no ban to enforce, no session).
   it.each([
     '/', '/articles/some-article', '/articles/draft-notes', '/category/news', '/tag/ai', '/author/abc', '/archive',
-    '/privacy', '/login', '/banned', '/profile', '/team', '/trading-challenge', '/x.php',
+    '/privacy', '/login', '/banned', '/profile', '/team', '/pot-noodle-index', '/x.php',
   ])('skips the proxy for an anonymous request to the page %s', (path) => {
     expect(matches(path)).toBe(false)
     expect(matches(path, 'GET', { rsc: '1', 'next-router-prefetch': '1' })).toBe(false)
