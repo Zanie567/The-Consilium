@@ -20,14 +20,13 @@ const openDialog = async (m: TeamCardMember) => {
 }
 const articlesLink = () => screen.queryByRole('link', { name: /read their articles/i })
 
-it('shows the author link, with the existing button styling, when they have published', async () => {
+it('shows the author link, styled as the shared button, when they have published', async () => {
   await openDialog(member({ authorPage: '/author/cm9annika' }))
   const link = articlesLink()!
   expect(link.getAttribute('href')).toBe('/author/cm9annika')
-  expect(link.textContent).toBe('Read their articles →')
-  for (const cls of ['border-gold/50', 'uppercase', 'text-gold', 'hover:bg-gold', 'hover:text-navy']) {
-    expect(link.className).toContain(cls)
-  }
+  expect(link.textContent).toBe('Read their articles')
+  // The redesign replaced the one-off gold outline with the site-wide .button (globals.css).
+  expect(link.className.split(/\s+/)).toContain('button')
 })
 
 it('shows no author link when they have not published, and keeps the email link', async () => {

@@ -63,7 +63,7 @@ describe('what each row shows', () => {
     const row = within(rowFor('Rent Controls in Scotland'))
     expect(row.getByText('Eleanor Hughes')).toBeTruthy()
     expect(row.getAllByText('News').length).toBeGreaterThan(0)
-    expect(row.getByText('PUBLISHED')).toBeTruthy()
+    expect(row.getByText('Published')).toBeTruthy()
     expect(row.getByText('Published 19 Oct 2026')).toBeTruthy()
     // Three tags are listed; the fourth is counted.
     const tags = within(row.getByRole('list', { name: 'Tags' }))
@@ -94,7 +94,7 @@ describe('search, filters and sorting', () => {
     fireEvent.change(search, { target: { value: 'scotland' } })
     expect(titles()).toEqual(['Rent Controls in Scotland'])
     expect(screen.getByRole('button', { name: /^All/ }).textContent).toBe('All1')
-    expect(screen.getByRole('button', { name: /^DRAFT/ }).textContent).toBe('DRAFT0')
+    expect(screen.getByRole('button', { name: /^Draft/ }).textContent).toBe('Draft0')
     fireEvent.change(search, { target: { value: 'other writer' } })
     expect(titles()).toEqual(['Budget Notes'])
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
@@ -103,9 +103,9 @@ describe('search, filters and sorting', () => {
 
   it('filters by status, by format and by missing cover', () => {
     render(<ArticlesList articles={ARTICLES} isEditor isWriter={false} />)
-    fireEvent.click(screen.getByRole('button', { name: /^PUBLISHED/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Published/ }))
     expect(titles()).toEqual(['Rent Controls in Scotland'])
-    expect(screen.getByRole('button', { name: /^PUBLISHED/ }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: /^Published/ }).getAttribute('aria-pressed')).toBe('true')
     fireEvent.click(screen.getByRole('button', { name: /^All/ }))
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Filter by format' }), { target: { value: 'none' } })

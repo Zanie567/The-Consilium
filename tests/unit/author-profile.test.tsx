@@ -22,11 +22,6 @@ vi.mock('next/image', () => ({
   // eslint-disable-next-line @next/next/no-img-element -- a test stub
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
 }))
-vi.mock('@/components/ui/AnimateIn', () => ({
-  StaggerContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  StaggerItem: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  AnimateIn: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}))
 
 import AuthorPage, { generateMetadata } from '@/app/author/[slug]/page'
 

@@ -67,7 +67,7 @@ test('every desktop header and footer destination, static call to action and cap
     await footer.getByRole('link', { name: label, exact: true }).click()
     await arrived(page, path, heading)
   }
-  for (const [label, destination] of [['Follow The Consilium on Instagram', INSTAGRAM_URL], ['Connect with The Consilium on LinkedIn', LINKEDIN_URL], ['Share Your Feedback', FEEDBACK_FORM_URL]]) {
+  for (const [label, destination] of [['Follow The Consilium on Instagram', INSTAGRAM_URL], ['Connect with The Consilium on LinkedIn', LINKEDIN_URL], ['feedback form (opens in a new tab)', FEEDBACK_FORM_URL]]) {
     await popup(page, footer.getByRole('link', { name: label, exact: true }), destination)
   }
   await page.evaluate(() => document.addEventListener('click', event => {
@@ -178,6 +178,8 @@ test('signed-in phone reader opens Profile and signs out; writer shortcuts open 
     if (role === 'writer') {
       await drawer.getByRole('link', { name: 'Dashboard', exact: true }).click()
       await expect(page).toHaveURL(new URL('/editorial', page.url()).href)
+      // On a phone the portal navigation is a drawer behind the menu button.
+      await page.getByRole('button', { name: 'Open navigation menu', exact: true }).click()
       await expect(page.getByRole('navigation', { name: 'Editorial navigation' })).toBeVisible()
       await page.goto('/', { waitUntil: 'networkidle' })
       await page.getByRole('button', { name: 'Open menu', exact: true }).click()
@@ -259,7 +261,7 @@ test('article section links, author/category/tag filters, series edges and relat
   await arrived(page, middle, articles[1].title)
   await page.getByRole('link', { name: prefix, exact: true }).click()
   await arrived(page, `/tag/${tag.slug}`, tag.name)
-  await expect(page.locator('main article a[aria-label]')).toHaveCount(3)
+  await expect(page.locator('main article')).toHaveCount(3) // one story unit per tagged article
   await expect(page.locator(`main a[href="/articles/${articles[3].slug}"]`)).toHaveCount(0)
   const tagCard = page.locator('main article').filter({ has: page.locator(`a[href="${middle}"]`) })
   await tagCard.getByRole('link', { name: categories[0].name, exact: true }).click()
@@ -277,17 +279,17 @@ test('article section links, author/category/tag filters, series edges and relat
   await expect(headings.nth(1)).toHaveAttribute('id', 'repeated-section-2')
   await expect(headings.nth(1).getByRole('link')).toHaveAttribute('href', '#repeated-section-2')
   await expect(page.getByText('Part 3 of 3', { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: /^Next →/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^Next in this series/ })).toHaveCount(0)
   await page.getByRole('link', { name: new RegExp(`Previous.*${articles[1].title}`) }).click()
   await arrived(page, middle, articles[1].title)
   await page.getByRole('link', { name: new RegExp(`Previous.*${articles[0].title}`) }).click()
   await arrived(page, `/articles/${articles[0].slug}`, articles[0].title)
   await expect(page.getByText('Part 1 of 3', { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: /^← Previous/ })).toHaveCount(0)
-  const related = page.getByRole('heading', { name: 'Continue Reading', exact: true }).locator('..').locator('..').locator('..').getByRole('link', { name: articles[1].title, exact: true })
+  await expect(page.getByRole('link', { name: /^Previous in this series/ })).toHaveCount(0)
+  const related = page.getByRole('region', { name: 'Continue reading', exact: true }).getByRole('link', { name: articles[1].title, exact: true })
   await related.click()
   await arrived(page, middle, articles[1].title)
-  await page.getByRole('link', { name: '← Back to Homepage', exact: true }).click()
+  await page.getByRole('link', { name: 'Back to the front page', exact: true }).click()
   await arrived(page, '/', 'The Consilium')
   expect(errors, errors.join('\n')).toEqual([])
   await ctx.close()
@@ -403,7 +405,7 @@ test('public team cards trap and restore focus, close by button/backdrop/Escape,
   }, true))
   await dialog.getByRole('link', { name: owner.email, exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('data-mailto', `mailto:${owner.email}`)
-  await dialog.getByRole('link', { name: 'Read their articles →', exact: true }).click()
+  await dialog.getByRole('link', { name: 'Read their articles', exact: true }).click()
   await arrived(page, `/author/${account.slug}`, owner.name)
   await expect(page.locator('main').getByRole('heading', { name: published })).toBeVisible()
   await ctx.close()
@@ -435,10 +437,10 @@ test('reading-position jump/dismiss and home continuation reopen server-saved pr
   const freshBanner = fresh.getByText('Continue where you left off', { exact: true }).locator('..').locator('..')
   await freshBanner.getByRole('button', { name: 'Dismiss', exact: true }).click()
   await expect(freshBanner).toBeHidden()
-  await fresh.getByRole('link', { name: '← Back to Homepage', exact: true }).click()
-  await expect(fresh.getByText('Continue Reading', { exact: true }).first()).toBeVisible()
+  await fresh.getByRole('link', { name: 'Back to the front page', exact: true }).click()
+  await expect(fresh.getByRole('heading', { name: 'Continue reading', exact: true })).toBeVisible()
   // The continuation row is distinct from the homepage's article cards.
-  const row = fresh.locator('a').filter({ has: fresh.locator('p', { hasText: title }) }).filter({ hasText: '%' })
+  const row = fresh.locator('a').filter({ hasText: title }).filter({ hasText: /\d+% read/ })
   await row.click()
   await arrived(fresh, `/articles/${article.slug}`, title)
   await expect(fresh.getByText('Continue where you left off', { exact: true })).toBeVisible()
@@ -481,7 +483,7 @@ test('guest reading-position nudge close/later/signup and homepage invitation ac
     await page.evaluate(({ id }) => localStorage.setItem(`consilium_rp_${id}`, JSON.stringify({ progress: 40, scrollY: 600 })), { id: article.id })
     if (action === 'home') {
       await page.reload({ waitUntil: 'networkidle' })
-      await expect(page.getByText('You have 1 article in progress', { exact: true })).toBeVisible()
+      await expect(page.getByText(/^You have 1 article in progress\./)).toBeVisible()
       await page.getByRole('link', { name: 'Create a free account', exact: true }).click()
     } else {
       await page.goto(`/articles/${article.slug}`, { waitUntil: 'networkidle' })
@@ -609,18 +611,21 @@ test('public glossary hover, keyboard, touch, learn-more and client article tran
 
 test('a root chrome exception exposes the real global boundary and its retry/home controls restore the application', async ({ browser }, testInfo) => {
   test.setTimeout(60_000)
-  for (const action of ['Try again', '← Back to Homepage']) {
+  for (const action of ['Try again', 'Back to the homepage']) {
     const ctx = await browser.newContext({ reducedMotion: 'reduce' })
     // Consent storage failures are handled locally. Inject one unhandled root
-    // navbar effect failure instead; never alter the server or database.
+    // chrome effect failure instead: the install prompt's display-mode check runs
+    // on every public page from the root layout. Never alter the server or database.
+    // (Until the editorial redesign the fault was a passive scroll listener, but
+    // the root chrome no longer registers one.)
     await ctx.addInitScript(() => {
-      const add = window.addEventListener
-      window.addEventListener = function(this: Window, type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) {
-        if (type === 'scroll' && typeof options === 'object' && options.passive && sessionStorage.getItem('consilium-e2e-root-fault-fired') !== '1') {
+      const matchMedia = window.matchMedia
+      window.matchMedia = function(this: Window, query: string) {
+        if (query === '(display-mode: standalone)' && sessionStorage.getItem('consilium-e2e-root-fault-fired') !== '1') {
           sessionStorage.setItem('consilium-e2e-root-fault-fired', '1')
           throw new Error('Controlled root chrome access failure')
         }
-        return add.call(this, type, listener, options)
+        return matchMedia.call(this, query)
       }
     })
     const page = await ctx.newPage()
@@ -656,7 +661,7 @@ test('a disposable database outage exposes the page boundary; retry/home recover
   const article = await db().article.create({ data: { title, slug: title.toLowerCase().replaceAll(' ', '-'), authorId: owner.id, content: 'Content retained through a real disposable database outage.', status: 'DRAFT', deletedAt: new Date() } })
   const ctx = await signInAs(browser, owner)
   try {
-    for (const action of ['Try again', '← Back to Homepage']) {
+    for (const action of ['Try again', 'Back to the homepage']) {
       const page = await ctx.newPage()
       const errors = collectConsoleErrors(page)
       // db() verifies the run-owned database. No credentials or production schema is used.

@@ -183,7 +183,8 @@ test('homepage carousel: an editor reorders it, the homepage follows, and the ne
       authorId: author.id, status: 'PUBLISHED', publishedAt: new Date(now - i * 10),
     } })
   }))
-  const dot = (position: number, title: string) => page.getByRole('button', { name: `Featured article ${position} of 3: ${title}`, exact: true })
+  // The lead stories, in display order (formerly the carousel's dots).
+  const leads = () => page.getByRole('region', { name: 'Lead stories' }).getByRole('heading', { level: 2 })
   try {
     await db().siteSetting.deleteMany({ where: { key: 'homepage_carousel_v1' } })
     await page.goto(`/editorial/articles/${newest.id}/edit`, { waitUntil: 'networkidle' })
@@ -200,9 +201,7 @@ test('homepage carousel: an editor reorders it, the homepage follows, and the ne
 
     // A fresh request reflects the saved order: the invalidation reached the cached homepage.
     await page.goto('/', { waitUntil: 'networkidle' })
-    await expect(dot(1, middle.title)).toBeVisible()
-    await expect(dot(2, newest.title)).toBeVisible()
-    await expect(dot(3, oldest.title)).toBeVisible()
+    await expect(leads()).toHaveText([middle.title, newest.title, oldest.title])
 
     // Publishing a newer story expires the manual order: newest-first comes back automatically.
     const latestTitle = uniqueTitle('carousel-latest')
@@ -217,9 +216,7 @@ test('homepage carousel: an editor reorders it, the homepage follows, and the ne
     await confirmPublicChange(page, 'Publish now')
     expect((await published).status()).toBe(200)
     await page.goto('/', { waitUntil: 'networkidle' })
-    await expect(dot(1, latest.title)).toBeVisible()
-    await expect(dot(2, newest.title)).toBeVisible()
-    await expect(dot(3, middle.title)).toBeVisible()
+    await expect(leads()).toHaveText([latest.title, newest.title, middle.title])
   } finally {
     await db().siteSetting.deleteMany({ where: { key: 'homepage_carousel_v1' } })
     if (previous) await db().siteSetting.create({ data: previous })

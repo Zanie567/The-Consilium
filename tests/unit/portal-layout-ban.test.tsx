@@ -8,7 +8,6 @@ vi.mock('next-auth', () => ({ getServerSession: vi.fn() }))
 vi.mock('@/lib/auth', () => ({ authOptions: {} }))
 vi.mock('@/lib/prisma', () => ({ prisma: { user: { findUnique: vi.fn() }, article: { count: vi.fn().mockResolvedValue(7) } } }))
 vi.mock('@/components/layout/EditorialSidebarWrapper', () => ({ EditorialSidebarWrapper: () => <aside>Restricted sidebar</aside> }))
-vi.mock('@/components/editorial/PortalTransition', () => ({ PortalTransition: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }))
 
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(getServerSession).mockResolvedValue({ user: { id: 'banned', role: 'READER' } } as never) })
 it.each(['ADMIN', 'EDITOR', 'WRITER', 'GROWTH'])('a currently banned %s cannot render portal chrome or query its trash count', async role => {

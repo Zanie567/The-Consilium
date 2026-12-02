@@ -536,7 +536,7 @@ test('wide tables and standard/wide/portrait figures remain contained in editor 
       await expect(headline).toHaveCount(1)
       const bounds = await headline.boundingBox()
       expect(bounds).not.toBeNull()
-      const paneLeft = await headline.evaluate(el => el.closest('.portal-page-enter')!.getBoundingClientRect().left)
+      const paneLeft = await headline.evaluate(el => el.closest('[data-portal-content]')!.getBoundingClientRect().left)
       expect(bounds!.x).toBeGreaterThanOrEqual(paneLeft)
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width)
       if (width >= 1100) {

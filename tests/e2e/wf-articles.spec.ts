@@ -42,10 +42,10 @@ test('an editor creates a draft that appears in the All Articles list with its f
   expect((await articleByTitle(TITLE))!.slug).toMatch(/^draft-\d+$/)
 
   await page.goto('/editorial/articles', { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: /^DRAFT\d*$/ }).click()
+  await page.getByRole('button', { name: /^Draft\d*$/ }).click()
   // Newest first, so the new draft is on the first page of the Draft filter.
   await expect(row(page)).toBeVisible()
-  await page.getByRole('button', { name: /^PUBLISHED\d*$/ }).click()
+  await page.getByRole('button', { name: /^Published\d*$/ }).click()
   await expect(row(page)).toHaveCount(0)
   await ctx.close()
 })

@@ -269,14 +269,14 @@ test('legacy editorial login/reset controls retain failed requests, validate con
       expect(message.html).toContain('expires in 1 hour')
       const url = message.html.match(/href="([^"]*\/editorial\/reset-password\?token=[^"]+)"/)![1]
       expect(new URL(url).origin).toBe(new URL(process.env.E2E_BASE_URL!).origin)
-      await page.getByRole('button', { name: '← Back to login' }).click()
+      await page.getByRole('button', { name: 'Back to sign in' }).click()
       await expect(page.getByLabel('Email', { exact: true })).toBeVisible()
       return url
     }
     await page.goto('/editorial/login', { waitUntil: 'networkidle' })
     await new ArticleEditorPage(page).dismissCookieBanner()
     await page.getByRole('button', { name: 'Forgot password?' }).click()
-    await page.getByRole('button', { name: '← Back to login' }).click()
+    await page.getByRole('button', { name: 'Back to sign in' }).click()
     await page.getByRole('button', { name: 'Forgot password?' }).click()
     const emailInput = page.getByPlaceholder('your@email.com')
     await emailInput.fill(writer.email)

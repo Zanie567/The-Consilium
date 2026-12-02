@@ -60,7 +60,7 @@ test('the editorial list shows each cover, says when one is missing or broken, a
   await page.getByRole('searchbox', { name: 'Search articles by title, author or tag' }).fill(MARK)
   await expect(page.getByRole('row')).toHaveCount(5) // header + the four fixtures
   await expect(page.getByRole('button', { name: /^All\d+$/ })).toHaveText('All4')
-  await expect(page.getByRole('button', { name: /^PUBLISHED\d+$/ })).toHaveText('PUBLISHED3')
+  await expect(page.getByRole('button', { name: /^Published\d+$/ })).toHaveText('Published3')
 
   // The article's own cover is drawn, cropped to the same landscape box as every other row.
   await coverLoaded(row(WITH_COVER))
@@ -76,14 +76,15 @@ test('the editorial list shows each cover, says when one is missing or broken, a
   await expect(row(WITH_COVER)).toContainText(writer.name)
   await expect(row(WITH_COVER)).toContainText('Analysis')
   await expect(row(WITH_COVER).getByRole('list', { name: 'Tags' })).toContainText(TOPIC)
-  await expect(row(WITH_COVER)).toContainText('PUBLISHED')
+  // The status word on its own (sentence case), separate from the "Published <date>" line below.
+  await expect(row(WITH_COVER).locator('span').filter({ hasText: /^Published$/ })).toHaveCount(1)
   await expect(row(WITH_COVER)).toContainText(/Published \d{1,2} \w+ \d{4}/)
 
   // Search also matches the tag and the author; filters narrow it; "without a cover" finds both gaps.
   await page.getByRole('searchbox').fill(`${TOPIC}`)
   await expect(page.getByRole('row')).toHaveCount(2)
   await page.getByRole('searchbox').fill(MARK)
-  await page.getByRole('button', { name: /^DRAFT\d+$/ }).click()
+  await page.getByRole('button', { name: /^Draft\d+$/ }).click()
   await expect(page.getByRole('row')).toHaveCount(2)
   await expect(row(DRAFT)).toBeVisible()
   await page.getByRole('button', { name: /^All\d+$/ }).click()
