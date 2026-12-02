@@ -6,6 +6,8 @@ import { prisma } from '@/lib/prisma'
 import { sendEmail } from '@/lib/email'
 import { CONTACT_EMAIL } from '@/lib/constants'
 import { ADMIN_ONLY } from '@/lib/rbac'
+import { removeDebatesForAuthor } from '@/lib/userDebateRemoval'
+import { revalidateDebateSurfaces } from '@/lib/debateLifecycle'
 
 interface Ctx { params: Promise<{ userId: string }> }
 
@@ -117,15 +119,19 @@ async function DELETEHandler(req: NextRequest, { params }: Ctx) {
   const adminName = adminId
 
   try {
-    await prisma.$transaction(async (tx) => {
+    const debatesRemoved = await prisma.$transaction(async (tx) => {
+      // Debates using this user's articles first, or their foreign keys refuse the article delete.
+      const { debates } = await removeDebatesForAuthor(tx, userId, adminId)
       await tx.articleNote.deleteMany({ where: { authorId: userId } })
       await tx.article.deleteMany({ where: { authorId: userId } })
       await tx.subscriber.deleteMany({ where: { email: target.email } })
       await tx.loginAttempt.deleteMany({ where: { email: target.email } })
       await tx.user.delete({ where: { id: userId } })
+      return debates.length
     })
     // Their articles are gone: expire the public lists, feed and sitemap (after the commit above).
     await revalidateArticleLists()
+    if (debatesRemoved > 0) await revalidateDebateSurfaces()
 
     // Audit log
     await prisma.auditLog.create({

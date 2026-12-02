@@ -7,6 +7,8 @@ import { sendEmail } from '@/lib/email'
 import { CONTACT_EMAIL } from '@/lib/constants'
 import { ADMIN_ONLY } from '@/lib/rbac'
 import { escapeHtml } from '@/lib/escapeHtml'
+import { removeDebatesForAuthor } from '@/lib/userDebateRemoval'
+import { revalidateDebateSurfaces } from '@/lib/debateLifecycle'
 
 async function POSTHandler(req: NextRequest) {
   const admin = await getVerifiedSessionUser(ADMIN_ONLY)
@@ -72,6 +74,10 @@ async function POSTHandler(req: NextRequest) {
         data: { status: 'REVOKED', revokedAt: new Date(), revokedById: admin.id },
       })
 
+      // Debates that use any of this user's articles go first: their foreign keys would
+      // otherwise refuse the article delete below and roll back the whole deletion.
+      const debates = await removeDebatesForAuthor(tx, target.id, admin.id)
+
       // Remove notes authored by this user on any article
       await tx.articleNote.deleteMany({ where: { authorId: target.id } })
 
@@ -88,7 +94,7 @@ async function POSTHandler(req: NextRequest) {
       // passwordResetTokens, categoryAssignments, readingProgress)
       await tx.user.delete({ where: { id: target.id } })
 
-      return { deleted: target } as const
+      return { deleted: target, debatesRemoved: debates.debates.length } as const
     })
 
     if ('error' in result) {
@@ -96,6 +102,7 @@ async function POSTHandler(req: NextRequest) {
     }
     // Their articles are gone: expire the public lists, feed and sitemap (after the commit above).
     await revalidateArticleLists()
+    if (result.debatesRemoved > 0) await revalidateDebateSurfaces()
 
     // Send confirmation to the deleted address
     await sendEmail({

@@ -48,6 +48,7 @@ const DB_BACKED_SUITES = [
   'tests/integration/public-article-api-db.test.ts',
   'tests/integration/article-slug-db.test.ts',
   'tests/integration/tag-taxonomy-db.test.ts',
+  'tests/integration/user-deletion-debates-db.test.ts',
 ]
 const isolatedLauncherRun = process.env.E2E_ISOLATED === '1' && Boolean(process.env.BASE_URL)
 
