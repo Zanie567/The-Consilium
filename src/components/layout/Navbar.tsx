@@ -6,7 +6,6 @@ import { Menu, X, Search, LayoutDashboard, PlusCircle, UserCog } from 'lucide-re
 import { useSession, signOut } from 'next-auth/react'
 import { usePathname, useRouter } from 'next/navigation'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
-import { useScrolled } from '@/hooks/useScrolled'
 import { usePresence } from '@/hooks/usePresence'
 import { isAllowedRole, ARTICLE_MUTATION_ROLES } from '@/lib/rbac'
 
@@ -41,8 +40,8 @@ function NavLink({
       href={href}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className={`relative text-xs font-semibold tracking-widest uppercase py-1 whitespace-nowrap transition-[color,transform] duration-100 active:scale-[0.95] active:opacity-75 ${
-        active ? 'text-gold' : 'text-cream/70 hover:text-cream'
+      className={`relative font-sans text-[0.9375rem] py-1 whitespace-nowrap transition-colors duration-100 ${
+        active ? 'text-cream' : 'text-cream/80 hover:text-cream'
       }`}
     >
       {label}
@@ -55,7 +54,6 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const { scrolled } = useScrolled(20)
   const { data: session } = useSession()
   const pathname = usePathname()
   const router = useRouter()
@@ -111,11 +109,8 @@ export function Navbar() {
     <>
       <header
         style={{ top: 'var(--testing-banner-height, 0px)' }}
-        className={`sticky top-0 z-50 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
-          scrolled
-            ? 'bg-navy/[0.85] backdrop-blur-[12px] shadow-[0_4px_24px_rgba(0,0,0,0.28)] border-b-2 border-gold/20'
-            : 'bg-navy border-b-2 border-gold'
-        }`}
+        // Solid navy with one gold hairline: the masthead is the brand's single strong use of gold.
+        className="on-navy sticky top-0 z-50 bg-navy border-b border-gold/70"
       >
         <div
           className="w-full h-16 pl-3 pr-4 sm:pl-5 sm:pr-6 lg:pl-7 lg:pr-8 flex items-center justify-between"
@@ -123,23 +118,21 @@ export function Navbar() {
           {/* Masthead */}
           <Link
             href="/"
-            className="text-gold font-serif font-bold tracking-widest text-xl sm:text-2xl uppercase hover:opacity-85 transition-opacity duration-200 whitespace-nowrap shrink-0"
-            style={{ fontFamily: 'var(--font-serif)' }}
+            className="font-serif text-gold text-[1.375rem] sm:text-[1.625rem] font-semibold leading-none whitespace-nowrap shrink-0"
           >
             The Consilium
           </Link>
 
           {/* Desktop nav */}
           {/* When the bar is inline. Eight sections (the Pot Noodle Index has its own entry)
-              fit a signed-out bar from 1260px (78.75rem): 1260 rather
-              than 1280 so a 1280px window still gets it after the browser reserves its scrollbar
+              fit a signed-out bar from 1260px (78.75rem): 1260 rather than 1280 so a 1280px window still gets it after the browser reserves its scrollbar
               (WebKit reports 1274px; Windows Chrome 1263px). A signed-in account adds profile and
               sign-out controls, and staff add two shortcuts: about 1,330px in all, so for them the
               bar goes inline from 1360px (85rem), which still covers 1366px and 1440px laptops.
               Narrower windows use the menu drawer, which carries every link and account action.
               The staff shortcuts show text labels only from 1720px, where they fit. Both class sets
               are written out in full so Tailwind generates them. */}
-          <nav className={`hidden ${bp.show} items-center gap-4 2xl:gap-7`} aria-label="Main navigation">
+          <nav className={`hidden ${bp.show} items-center gap-5 2xl:gap-7`} aria-label="Main navigation">
             {navLinks.map((link) => (
               <NavLink
                 key={link.href}
@@ -155,9 +148,9 @@ export function Navbar() {
             <button
               onClick={() => setSearchOpen((o) => !o)}
               aria-label="Search"
-              className="text-cream/60 hover:text-gold transition-colors duration-200 p-1"
+              className="text-cream/80 hover:text-cream transition-colors duration-100 p-1"
             >
-              <Search size={17} />
+              <Search size={18} aria-hidden />
             </button>
             <ThemeToggle />
             {session ? (
@@ -171,26 +164,26 @@ export function Navbar() {
                     <Link
                       href="/editorial"
                       aria-label="Dashboard"
-                      className="flex min-h-6 min-w-6 items-center justify-center gap-1 text-gold/70 text-[10px] font-semibold uppercase tracking-widest hover:text-gold transition-colors"
+                      className="flex min-h-6 min-w-6 items-center justify-center gap-1 text-cream/80 text-sm hover:text-cream transition-colors"
                       title="Editorial dashboard"
                     >
-                      <LayoutDashboard size={12} aria-hidden />
+                      <LayoutDashboard size={14} aria-hidden className="min-[107.5rem]:hidden" />
                       <span className="hidden min-[107.5rem]:inline">Dashboard</span>
                     </Link>
                     <Link
                       href="/editorial/articles/new"
                       aria-label="New Article"
-                      className="flex min-h-6 min-w-6 items-center justify-center gap-1 text-gold/70 text-[10px] font-semibold uppercase tracking-widest hover:text-gold transition-colors"
+                      className="flex min-h-6 min-w-6 items-center justify-center gap-1 text-cream/80 text-sm hover:text-cream transition-colors"
                       title="Write a new article"
                     >
-                      <PlusCircle size={12} aria-hidden />
+                      <PlusCircle size={14} aria-hidden className="min-[107.5rem]:hidden" />
                       <span className="hidden min-[107.5rem]:inline">New Article</span>
                     </Link>
                   </>
                 )}
                 <Link
                   href="/profile"
-                  className="text-cream/70 text-xs font-semibold uppercase tracking-widest hover:text-cream transition-colors"
+                  className="text-cream/80 text-sm hover:text-cream transition-colors"
                 >
                   Profile
                 </Link>
@@ -198,7 +191,7 @@ export function Navbar() {
                   href="/profile?tab=settings"
                   aria-label="Edit profile"
                   title="Edit profile"
-                  className="flex min-h-6 min-w-6 items-center justify-center text-cream/50 text-xs hover:text-cream/80 transition-colors"
+                  className="flex min-h-6 min-w-6 items-center justify-center text-cream/80 text-sm hover:text-cream transition-colors"
                 >
                   {/* Icon-only below 1720px, like the staff shortcuts. */}
                   <UserCog size={14} aria-hidden className="min-[107.5rem]:hidden" />
@@ -206,7 +199,7 @@ export function Navbar() {
                 </Link>
                 <button
                   onClick={() => signOut()}
-                  className="text-cream/50 text-xs hover:text-cream/80 transition-colors"
+                  className="text-cream/80 text-sm hover:text-cream transition-colors"
                 >
                   Sign out
                 </button>
@@ -214,7 +207,7 @@ export function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="ml-1 text-gold text-xs font-semibold border border-gold/60 px-3 py-1.5 hover:bg-gold hover:text-navy transition-all duration-200 tracking-widest uppercase btn-lift"
+                className="ml-1 text-cream text-sm underline decoration-gold/80 underline-offset-4 hover:decoration-2"
               >
                 Sign in
               </Link>
@@ -226,13 +219,13 @@ export function Navbar() {
             <button
               onClick={() => setSearchOpen((o) => !o)}
               aria-label="Search"
-              className="text-cream/60 hover:text-gold transition-colors w-11 h-11 flex items-center justify-center"
+              className="text-cream/80 hover:text-cream transition-colors w-11 h-11 flex items-center justify-center"
             >
-              <Search size={17} />
+              <Search size={18} aria-hidden />
             </button>
             <ThemeToggle />
             <button
-              className="menu-toggle relative text-cream w-11 h-11 flex items-center justify-center hover:text-gold transition-colors"
+              className="menu-toggle relative text-cream w-11 h-11 flex items-center justify-center"
               onClick={() => setMobileOpen((o) => !o)}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
@@ -248,23 +241,23 @@ export function Navbar() {
       {search.mounted && (
           <div
             data-shown={search.shown ? '' : undefined}
-            className="presence-rise fixed top-16 inset-x-0 z-40 bg-navy/[0.98] backdrop-blur-md border-b border-gold/30 shadow-[0_16px_32px_rgba(0,0,0,0.4)] py-4 px-4"
+            className="on-navy presence-rise fixed top-16 inset-x-0 z-40 bg-navy border-b border-gold/70 py-4 px-4"
             style={{ top: 'calc(4rem + var(--testing-banner-height, 0px))', '--presence-y': '-8px', '--presence-ms': '180ms' } as React.CSSProperties}
           >
             <form onSubmit={handleSearch} className="max-w-2xl mx-auto flex items-center gap-3">
-              <Search size={16} className="text-gold/60 shrink-0" />
               <input
                 ref={searchInputRef}
                 type="search"
+                aria-label="Search articles, authors and topics"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search articles, authors, topics…"
                 autoComplete="off"
-                className="flex-1 bg-transparent text-cream placeholder-cream/35 text-base sm:text-sm outline-none"
+                className="flex-1 bg-transparent text-cream placeholder-cream/60 text-base border-b border-cream/40 focus:border-cream py-1.5 outline-none"
               />
               <button
                 type="submit"
-                className="text-gold text-xs font-bold uppercase tracking-widest hover:text-gold/70 transition-colors shrink-0"
+                className="text-cream text-sm font-semibold underline decoration-gold/80 underline-offset-4 hover:decoration-2 shrink-0"
               >
                 Search
               </button>
@@ -272,9 +265,9 @@ export function Navbar() {
                 type="button"
                 aria-label="Close search"
                 onClick={() => setSearchOpen(false)}
-                className="text-cream/40 hover:text-cream transition-colors"
+                className="text-cream/80 hover:text-cream transition-colors"
               >
-                <X size={16} />
+                <X size={18} aria-hidden />
               </button>
             </form>
           </div>
@@ -286,7 +279,7 @@ export function Navbar() {
             {/* Backdrop */}
             <div
               data-shown={drawer.shown ? '' : undefined}
-              className={`presence-fade ${bp.hide} fixed inset-0 z-[94] bg-navy/60 backdrop-blur-sm`}
+              className={`presence-fade ${bp.hide} fixed inset-0 z-[94] bg-navy/60`}
               aria-hidden
               onClick={() => setMobileOpen(false)}
             />
@@ -295,36 +288,33 @@ export function Navbar() {
             <div
               ref={mobileMenuRef}
               data-shown={drawer.shown ? '' : undefined}
-              className={`presence-drawer ${bp.hide} fixed top-0 right-0 bottom-0 w-72 z-[95] bg-navy border-l border-gold/25 shadow-[-16px_0_40px_rgba(0,0,0,0.45)] overflow-y-auto flex flex-col`}
+              className={`on-navy presence-drawer ${bp.hide} fixed top-0 right-0 bottom-0 w-72 z-[95] bg-navy border-l border-gold/40 overflow-y-auto flex flex-col`}
               style={{ top: 'var(--testing-banner-height, 0px)' }}
             >
               {/* Drawer header */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
-                <span
-                  className="text-gold font-bold text-sm tracking-widest uppercase"
-                  style={{ fontFamily: 'var(--font-serif)' }}
-                >
+                <span className="font-serif text-gold text-lg font-semibold">
                   The Consilium
                 </span>
                 <button
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close menu"
-                  className="text-cream/50 hover:text-cream transition-colors p-1"
+                  className="text-cream/80 hover:text-cream transition-colors p-1"
                 >
-                  <X size={18} />
+                  <X size={18} aria-hidden />
                 </button>
               </div>
 
               {/* Nav links */}
               <nav className="flex-1 px-5 py-4 flex flex-col gap-0.5" aria-label="Mobile navigation">
-                {navLinks.map((link, i) => (
-                  <div key={link.href} className="presence-stagger" style={{ '--i': i } as React.CSSProperties}>
+                {navLinks.map((link) => (
+                  <div key={link.href}>
                     <Link
                       href={link.href}
                       onClick={() => setMobileOpen(false)}
                       aria-current={isActive(link.href) ? 'page' : undefined}
-                      className={`block py-3.5 text-sm font-semibold tracking-widest uppercase border-b border-white/8 transition-[color,transform] duration-100 active:scale-[0.97] active:opacity-80 ${
-                        isActive(link.href) ? 'text-gold' : 'text-cream/70 hover:text-gold'
+                      className={`block py-3 text-[1.0625rem] border-b border-white/10 ${
+                        isActive(link.href) ? 'text-cream font-semibold' : 'text-cream/80 hover:text-cream'
                       }`}
                     >
                       {link.label}
@@ -340,17 +330,17 @@ export function Navbar() {
                     <Link
                       href="/editorial"
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-1.5 text-gold/80 text-xs font-semibold uppercase tracking-widest hover:text-gold transition-colors"
+                      className="flex items-center gap-1.5 text-cream/80 text-sm hover:text-cream transition-colors"
                     >
-                      <LayoutDashboard size={13} />
+                      
                       <span>Dashboard</span>
                     </Link>
                     <Link
                       href="/editorial/articles/new"
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-1.5 text-gold/80 text-xs font-semibold uppercase tracking-widest hover:text-gold transition-colors"
+                      className="flex items-center gap-1.5 text-cream/80 text-sm hover:text-cream transition-colors"
                     >
-                      <PlusCircle size={13} />
+                      
                       <span>New Article</span>
                     </Link>
                   </div>
@@ -361,20 +351,20 @@ export function Navbar() {
                     <Link
                       href="/profile"
                       onClick={() => setMobileOpen(false)}
-                      className="text-cream/70 text-sm font-semibold uppercase tracking-widest hover:text-cream transition-colors"
+                      className="text-cream/80 text-sm hover:text-cream transition-colors"
                     >
                       Profile
                     </Link>
                     <Link
                       href="/profile?tab=settings"
                       onClick={() => setMobileOpen(false)}
-                      className="text-cream/70 text-sm font-semibold uppercase tracking-widest hover:text-cream transition-colors"
+                      className="text-cream/80 text-sm hover:text-cream transition-colors"
                     >
                       Edit profile
                     </Link>
                     <button
                       onClick={() => { signOut(); setMobileOpen(false) }}
-                      className="text-cream/50 text-sm hover:text-cream/80 transition-colors"
+                      className="text-cream/80 text-sm hover:text-cream transition-colors"
                     >
                       Sign out
                     </button>
@@ -383,7 +373,7 @@ export function Navbar() {
                   <Link
                     href="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="text-gold text-sm font-semibold border border-gold/50 px-4 py-2 uppercase tracking-widest hover:bg-gold hover:text-navy transition-all duration-200"
+                    className="text-cream text-sm underline decoration-gold/80 underline-offset-4"
                   >
                     Sign in
                   </Link>

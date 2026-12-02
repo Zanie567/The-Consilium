@@ -2,9 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useSession } from 'next-auth/react'
-import { BookOpen } from 'lucide-react'
 import { apiRequest, asApiError } from '@/lib/apiClient'
 
 interface ProgressItem {
@@ -84,85 +82,41 @@ export function ContinueReading() {
   if (!loaded || (items.length === 0 && !error)) return null
 
   return (
-    <div className="border-t border-[var(--border)] pt-10 mt-14">
-      <div className="flex items-center gap-3 mb-6">
-        <BookOpen size={14} className="text-gold/60" />
-        <span className="text-gold/50 text-[0.65rem] font-bold tracking-[0.3em] uppercase">Continue Reading</span>
-        <div className="flex-1 h-px bg-[var(--border)]" />
-      </div>
+    <section aria-labelledby="continue-reading-heading" className="section-open mt-16">
+      <h2 id="continue-reading-heading" className="section-heading">Continue reading</h2>
 
       {error ? (
-        <div role="alert" className="bg-red-500/10 border border-red-500/25 p-4">
-          <p className="text-red-600 text-sm">Reading progress could not be loaded: {error}</p>
+        <div role="alert" className="mt-3 border-l-2 border-[var(--error)] pl-4">
+          <p className="text-[var(--error)]">Reading progress could not be loaded: {error}</p>
         </div>
       ) : session?.user?.id ? (
-        <div className="space-y-3">
+        <ol className="story-list mt-3">
           {items.map((item) => (
-            <Link
-              key={item.article.id}
-              href={`/articles/${item.article.slug}`}
-              className="flex items-center gap-4 p-3 bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-gold/40 transition-colors group"
-            >
-              {/* Thumbnail */}
-              <div className="relative w-14 h-12 shrink-0 overflow-hidden bg-navy/10">
-                {item.article.coverImage ? (
-                  <Image src={item.article.coverImage} alt={item.article.title} fill className="object-cover" />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-navy to-navy-light flex items-center justify-center">
-                    <span className="text-gold/20 text-xs font-bold" style={{ fontFamily: 'var(--font-serif)' }}>TC</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Info */}
-              <div className="flex-1 min-w-0">
-                {item.article.category && (
-                  <p className="text-gold text-[0.6rem] font-bold uppercase tracking-widest mb-0.5">
-                    {item.article.category.name}
-                  </p>
-                )}
-                <p
-                  className="text-[var(--fg)] font-semibold text-sm leading-snug group-hover:text-gold transition-colors line-clamp-1"
-                  style={{ fontFamily: 'var(--font-serif)' }}
-                >
-                  {item.article.title}
-                </p>
-                <p className="text-[var(--fg-faint)] text-[10px] mt-0.5">
-                  {item.article.author.name}
-                </p>
-              </div>
-
-              {/* Progress bar */}
-              <div className="shrink-0 flex flex-col items-end gap-1">
-                <span className="text-[var(--fg-faint)] text-[10px] font-semibold">
-                  {Math.round(item.progress)}%
+            <li key={item.article.id}>
+              <Link href={`/articles/${item.article.slug}`} className="group flex items-baseline gap-4">
+                <span className="min-w-0 flex-1">
+                  {item.article.category && <span className="kicker block mb-1">{item.article.category.name}</span>}
+                  <span className="story-headline block group-hover:underline decoration-[var(--accent)] underline-offset-2">{item.article.title}</span>
+                  <span className="meta block mt-1">{item.article.author.name}</span>
                 </span>
-                <div className="w-20 h-1 bg-[var(--border)] overflow-hidden">
-                  <div
-                    className="h-full bg-gold transition-all"
-                    style={{ width: `${Math.min(item.progress, 100)}%` }}
-                  />
-                </div>
-              </div>
-            </Link>
+                {/* Progress: the number is the information; the bar is its picture. */}
+                <span className="shrink-0 flex flex-col items-end gap-1 meta">
+                  <span>{Math.round(item.progress)}% read</span>
+                  <span className="block w-20 h-0.5 bg-[var(--rule)]" aria-hidden>
+                    <span className="block h-full bg-[var(--fg-muted)]" style={{ width: `${Math.min(item.progress, 100)}%` }} />
+                  </span>
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ol>
       ) : (
         // Guest: just show a prompt to sign in
-        <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5 flex items-center gap-5">
-          <div className="shrink-0 w-10 h-10 bg-gold/10 flex items-center justify-center">
-            <BookOpen size={18} className="text-gold" />
-          </div>
-          <div className="flex-1">
-            <p className="text-[var(--fg)] text-sm font-semibold mb-0.5">
-              You have {items.length} article{items.length > 1 ? 's' : ''} in progress
-            </p>
-            <p className="text-[var(--fg-faint)] text-xs">
-              <Link href="/signup" className="text-gold hover:underline">Create a free account</Link> to save your progress across all your devices.
-            </p>
-          </div>
-        </div>
+        <p className="mt-3 text-[var(--fg-muted)]">
+          You have {items.length} article{items.length > 1 ? 's' : ''} in progress.{' '}
+          <Link href="/signup" className="text-link">Create a free account</Link> to save your progress across all your devices.
+        </p>
       )}
-    </div>
+    </section>
   )
 }

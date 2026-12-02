@@ -35,7 +35,7 @@ export function ConfirmPanel({ token }: { token: string }) {
   if (state === 'confirmed' || state === 'already_confirmed') {
     return (
       <div role="status" className="space-y-4">
-        <p className="text-gold-dark dark:text-gold text-xs font-bold uppercase tracking-widest">{state === 'confirmed' ? 'You are subscribed' : 'Already confirmed'}</p>
+        <p className="text-accent-ink dark:text-gold text-xs font-bold">{state === 'confirmed' ? 'You are subscribed' : 'Already confirmed'}</p>
         <p className="text-sm text-[var(--fg)] leading-relaxed">
           The weekly edition arrives on Fridays. Every email has a link to change topics or unsubscribe in one step.
         </p>
@@ -52,7 +52,7 @@ export function ConfirmPanel({ token }: { token: string }) {
       <div role="alert" className="space-y-3">
         <p className="text-sm text-[var(--fg)] leading-relaxed">
           {state === 'expired' ? 'This confirmation link has expired.' : 'This confirmation link is not valid (it may already have been replaced by a newer one).'} Subscribe again from the{' '}
-          <Link href="/#newsletter-heading" className="text-gold-dark dark:text-gold underline underline-offset-2">
+          <Link href="/#newsletter-heading" className="text-accent-ink dark:text-gold underline underline-offset-2">
             homepage
           </Link>{' '}
           and use the newest email we send.
@@ -74,7 +74,7 @@ export function ConfirmPanel({ token }: { token: string }) {
         {state === 'loading' ? 'Confirming…' : 'Confirm my subscription'}
       </button>
       {state === 'error' && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+        <p role="alert" className="text-sm text-error">
           Something went wrong. Please try again.
         </p>
       )}

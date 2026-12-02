@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { canonicalAlternates } from '@/lib/seo'
 import Link from 'next/link'
-import { AnimateIn, StaggerContainer, StaggerItem } from '@/components/ui/AnimateIn'
 
 export const metadata: Metadata = {
   title: 'About',
@@ -54,142 +53,74 @@ const values = [
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      {/* Header */}
-      <section className="bg-navy py-16 px-4 border-b border-gold/25 text-center relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.04] pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, #c9a227 1px, transparent 0)',
-            backgroundSize: '28px 28px',
-          }}
-        />
-        <div className="relative">
-          <AnimateIn variant="fade-in" duration={0.4}>
-            <p className="text-gold/60 text-[0.65rem] tracking-[0.4em] uppercase mb-3 font-semibold">
-              The Consilium
+    <div className="bg-[var(--bg)]">
+      <header className="page-wrap page-head">
+        <h1 className="page-title">About</h1>
+        <p className="standfirst mt-3 max-w-[40rem]">
+          The official publication of the University of Edinburgh Economics Society
+        </p>
+      </header>
+
+      <div className="page-wrap pt-10 pb-16">
+        <div className="max-w-[40rem] space-y-14">
+          <section aria-labelledby="mission">
+            <h2 id="mission" className="section-heading">Our Mission</h2>
+            <div className="mt-4 space-y-4 font-serif text-[length:var(--step-0)] leading-[1.5] text-[var(--fg)]">
+              <p>
+                The Consilium exists to provide a platform for rigorous economic thought at the
+                University of Edinburgh. We believe that economics is not merely an academic
+                discipline, but a lens through which to understand the forces that shape our world
+                from global financial markets to local policy decisions.
+              </p>
+              <p>
+                Founded by the University of Edinburgh Economics Society, we are committed to
+                editorial independence, intellectual honesty, and the highest standards of
+                analytical journalism. Our writers are students bringing fresh perspectives to The Consilium.
+              </p>
+              <p>
+                The name <em>Consilium</em> is Latin for &ldquo;council&rdquo; or
+                &ldquo;deliberation&rdquo;, and reflects our belief in the power of informed debate.
+                We do not seek to impose a single viewpoint, but to illuminate the complexity of
+                economic questions and foster thoughtful discourse.
+              </p>
+            </div>
+          </section>
+
+          <section aria-labelledby="publish" className="section-open">
+            <h2 id="publish" className="section-heading">What We Publish</h2>
+            <dl className="mt-4">
+              {sections.map((section) => (
+                <div key={section.title} className="grid gap-1 border-t border-[var(--rule)] py-4 first:border-t-0 sm:grid-cols-[10rem_1fr] sm:gap-6">
+                  <dt className="font-serif text-[length:var(--step-1)] font-semibold text-[var(--fg)] leading-snug">{section.title}</dt>
+                  <dd className="text-[var(--fg-muted)] leading-relaxed">{section.description}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section aria-labelledby="values" className="section-open">
+            <h2 id="values" className="section-heading">Our Values</h2>
+            <dl className="mt-4">
+              {values.map((val) => (
+                <div key={val.title} className="grid gap-1 border-t border-[var(--rule)] py-4 first:border-t-0 sm:grid-cols-[10rem_1fr] sm:gap-6">
+                  <dt className="font-serif text-[length:var(--step-1)] font-semibold text-[var(--fg)] leading-snug">{val.title}</dt>
+                  <dd className="text-[var(--fg-muted)] leading-relaxed">{val.desc}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section aria-labelledby="contribute" className="section-open">
+            <h2 id="contribute" className="section-heading">Write for us</h2>
+            <p className="mt-3 text-[var(--fg-muted)]">
+              Interested in contributing to The Consilium, or want to get in touch?
             </p>
-          </AnimateIn>
-          <AnimateIn variant="fade-up" delay={0.07} duration={0.65}>
-            <h1
-              className="text-4xl sm:text-5xl font-bold text-gold mb-4"
-              style={{ fontFamily: 'var(--font-serif)' }}
-            >
-              About
-            </h1>
-          </AnimateIn>
-          <AnimateIn variant="fade-in" delay={0.16} duration={0.55}>
-            <p className="text-cream/60 text-sm max-w-xl mx-auto">
-              The official publication of the University of Edinburgh Economics Society
-            </p>
-          </AnimateIn>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href="/contact" className="button button--primary">Contact Us</Link>
+              <Link href="/team" className="text-link">Meet the Team</Link>
+            </div>
+          </section>
         </div>
-      </section>
-
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        {/* Mission */}
-        <AnimateIn variant="fade-up" className="mb-14">
-          <div className="w-10 h-[2px] bg-gold mb-7" />
-          <h2
-            className="text-2xl font-bold text-[var(--fg)] mb-5"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            Our Mission
-          </h2>
-          <div className="space-y-4 text-[var(--fg-muted)] text-base leading-relaxed">
-            <p>
-              The Consilium exists to provide a platform for rigorous economic thought at the
-              University of Edinburgh. We believe that economics is not merely an academic
-              discipline, but a lens through which to understand the forces that shape our world
-              from global financial markets to local policy decisions.
-            </p>
-            <p>
-              Founded by the University of Edinburgh Economics Society, we are committed to
-              editorial independence, intellectual honesty, and the highest standards of
-              analytical journalism. Our writers are students bringing fresh perspectives to The Consilium.
-            </p>
-            <p>
-              The name <em>Consilium </em> is Latin for &ldquo;council&rdquo; or
-              &ldquo;deliberation&rdquo;, and reflects our belief in the power of informed debate.
-              We do not seek to impose a single viewpoint, but to illuminate the complexity of
-              economic questions and foster thoughtful discourse.
-            </p>
-          </div>
-        </AnimateIn>
-
-        <div className="h-px bg-[var(--border)] my-12" />
-
-        {/* What we publish */}
-        <AnimateIn variant="fade-up" className="mb-14">
-          <h2
-            className="text-2xl font-bold text-[var(--fg)] mb-8"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            What We Publish
-          </h2>
-          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 gap-4 auto-rows-fr">
-            {sections.map((section) => (
-              <StaggerItem key={section.title} className="h-full">
-                <div className="h-full p-6 border border-[var(--border)] bg-[var(--bg-elevated)] hover:border-gold/40 transition-colors duration-200 card-hover">
-                  <h3 className="text-[0.65rem] font-bold uppercase tracking-widest text-gold mb-2.5">
-                    {section.title}
-                  </h3>
-                  <p className="text-[var(--fg-muted)] text-sm leading-relaxed">
-                    {section.description}
-                  </p>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </AnimateIn>
-
-        <div className="h-px bg-[var(--border)] my-12" />
-
-        {/* Values */}
-        <AnimateIn variant="fade-up" className="mb-14">
-          <h2
-            className="text-2xl font-bold text-[var(--fg)] mb-8"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            Our Values
-          </h2>
-          <StaggerContainer className="space-y-5">
-            {values.map((val) => (
-              <StaggerItem key={val.title}>
-                <div className="flex gap-5">
-                  <div className="w-[3px] self-stretch bg-gold/30 rounded-full shrink-0 mt-1" />
-                  <div>
-                    <span className="font-semibold text-[var(--fg)] text-sm">{val.title}. </span>
-                    <span className="text-[var(--fg-muted)] text-sm">{val.desc}</span>
-                  </div>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </AnimateIn>
-
-        <div className="h-px bg-[var(--border)] my-12" />
-
-        {/* CTA */}
-        <AnimateIn variant="fade-up" className="text-center">
-          <p className="text-[var(--fg-muted)] text-base mb-8">
-            Interested in contributing to The Consilium, or want to get in touch?
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/contact"
-              className="inline-block bg-navy text-gold px-10 py-3.5 text-xs font-bold uppercase tracking-widest hover:bg-navy-dark transition-all duration-200 btn-lift"
-            >
-              Contact Us
-            </Link>
-            <Link
-              href="/team"
-              className="inline-block border border-[var(--fg)] text-[var(--fg)] px-10 py-3.5 text-xs font-bold uppercase tracking-widest hover:bg-navy hover:text-gold hover:border-navy transition-all duration-200 btn-lift"
-            >
-              Meet the Team
-            </Link>
-          </div>
-        </AnimateIn>
       </div>
     </div>
   )

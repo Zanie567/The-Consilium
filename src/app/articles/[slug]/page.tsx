@@ -9,7 +9,6 @@ import { prisma } from '@/lib/prisma'
 import { renderContent } from '@/lib/articleRender'
 import { safeJsonLd } from '@/lib/jsonLd'
 import { format } from 'date-fns'
-import { Clock } from 'lucide-react'
 import { ShareButtons } from '@/components/ui/ShareButtons'
 import { BookmarkButton } from '@/components/ui/BookmarkButton'
 import { ReadingTracker } from '@/components/ui/ReadingTracker'
@@ -18,7 +17,6 @@ import { ArticleAnchorLinks } from '@/components/ui/ArticleAnchorLinks'
 import { GlossaryTooltips } from '@/components/ui/GlossaryTooltips'
 import { FootnotePopovers } from '@/components/ui/FootnotePopovers'
 import { applyGlossaryLinks } from '@/lib/glossary/data'
-import { AnimateIn, StaggerContainer, StaggerItem } from '@/components/ui/AnimateIn'
 import { ViewCounter } from '@/components/ui/ViewCounter'
 import { PrintButton } from '@/components/ui/PrintButton'
 import { SaveAsPdfButton } from '@/components/ui/SaveAsPdfButton'
@@ -26,6 +24,7 @@ import { BlurImage } from '@/components/ui/BlurImage'
 import { CommentSection } from '@/components/ui/CommentSection'
 import { readTimeLabel } from '@/lib/readTime'
 import { getInitials, displayAuthorName } from '@/lib/authorUtils'
+import { ArticleCard } from '@/components/ui/ArticleCard'
 import type { Metadata } from 'next'
 import { articleDescription, articleShareImages, canonicalAlternates, pageTwitter } from '@/lib/seo'
 import { BRAND_MARK } from '@/lib/brand'
@@ -270,7 +269,7 @@ export default async function ArticlePage({ params }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
+    <div className="bg-[var(--bg)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}
@@ -302,109 +301,82 @@ export default async function ArticlePage({ params }: Props) {
             />
           </div>
           {coverMetadata && (
-            <figcaption className="mx-auto max-w-[1100px] px-6 sm:px-8 py-2.5 flex flex-col sm:flex-row gap-1 sm:gap-4 justify-between text-[11px] leading-relaxed text-[var(--fg-muted)] border-b border-[var(--border)]">
+            <figcaption className="page-wrap py-2 flex flex-col sm:flex-row gap-1 sm:gap-4 justify-between meta">
               <span>{coverMetadata.caption}</span>
               <span className="shrink-0">
                 Source:{' '}
                 {coverMetadata.sourceUrl ? (
                   <a href={coverMetadata.sourceUrl} target="_blank" rel="noopener noreferrer"
-                     className="underline underline-offset-2 hover:text-gold">
+                     className="underline underline-offset-2">
                     {coverMetadata.source}
                   </a>
                 ) : coverMetadata.source}
               </span>
             </figcaption>
           )}
-          <div className="mx-auto max-w-[1100px] px-6 sm:px-8 pb-2 pt-1 flex items-center justify-end gap-1.5 text-[10px] text-[var(--fg-faint)]" aria-label="Estimated reading time">
-            <Clock size={11} className="shrink-0" />
-            {readTimeLabel(article.content)}
-          </div>
         </figure>
       )}
 
-      <div className="max-w-[680px] mx-auto px-6 sm:px-8 lg:px-12 py-12 print-article-wrapper">
+      <div className="max-w-[44rem] mx-auto px-5 sm:px-8 pt-8 pb-16 sm:pt-12 print-article-wrapper">
 
         {/* One restrained notice above everything; the detail is in the Corrections section below. */}
         <CorrectionNotice corrections={corrections} />
 
-        {/* Category */}
-        {article.category && (
-          <AnimateIn variant="fade-in" duration={0.4}>
-            <Link
-              href={`/category/${article.category.slug}`}
-              className="inline-block category-badge mb-7 hover:opacity-80 transition-opacity no-print"
-            >
+        <header className="mb-10">
+          {/* Section, then series position: what a reader needs to place the piece. */}
+          {article.category && (
+            <Link href={`/category/${article.category.slug}`} className="kicker inline-block mb-3 no-print">
               {article.category.name}
             </Link>
-          </AnimateIn>
-        )}
+          )}
+          {article.series && (
+            <p className="series-nav meta mb-3 no-print">
+              <span>Part {seriesPosition + 1} of {seriesArticles.length}</span> in the series{' '}
+              <span className="text-[var(--fg-muted)] font-semibold">{article.series.title}</span>
+            </p>
+          )}
 
-        {/* Series badge */}
-        {article.series && (
-          <AnimateIn variant="fade-in" duration={0.4}>
-            <div className="series-nav mb-6 no-print">
-              <p className="text-xs font-bold text-gold uppercase tracking-widest mb-1">
-                Series: {article.series.title}
-              </p>
-              <p className="text-[var(--fg-faint)] text-xs">
-                Part {seriesPosition + 1} of {seriesArticles.length}
-              </p>
-            </div>
-          </AnimateIn>
-        )}
-
-        {/* Title */}
-        <AnimateIn variant="fade-up" delay={0.05} duration={0.6}>
-          <h1
-            data-article-opening-headline
-            className="font-bold text-[var(--fg)] leading-tight mb-6 tracking-tight"
-            style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: 'clamp(2rem, 4vw, 3.25rem)',
-              fontWeight: 800,
-            }}
-          >
+          <h1 data-article-opening-headline className="article-headline">
             {article.title}
           </h1>
-        </AnimateIn>
 
-        {/* Excerpt */}
-        {article.excerpt && (
-          <AnimateIn variant="fade-up" delay={0.1} duration={0.55}>
-            <p className="text-[var(--fg-muted)] text-lg sm:text-xl leading-relaxed mb-8 border-l-[3px] border-gold pl-5 italic">
+          {article.excerpt && (
+            <p className="standfirst mt-4">
               {article.excerpt}
             </p>
-          </AnimateIn>
-        )}
+          )}
 
-        {/* Author + Date + Share + Print */}
-        <AnimateIn variant="fade-up" delay={0.15} duration={0.5}>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-7 border-b border-[var(--border)] mb-12">
-            <div className="flex items-center gap-4">
-              <Link href={authorHref} className="shrink-0">
+          {/* Byline: author, date and read time, then the reader's tools. */}
+          <div className="mt-6 flex flex-col gap-3 border-y border-[var(--rule)] py-4">
+            <div className="flex items-center gap-3">
+              <Link href={authorHref} className="shrink-0" tabIndex={-1} aria-hidden>
                 {article.author.image ? (
                   <Image
                     src={article.author.image}
-                    alt={article.author.name ?? ''}
-                    width={44}
-                    height={44}
-                    className="rounded-full object-cover ring-2 ring-gold/20 hover:ring-gold/50 transition-all"
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="rounded-full object-cover"
                   />
                 ) : (
-                  <div className="w-11 h-11 rounded-full bg-navy flex items-center justify-center text-gold font-bold text-base ring-2 ring-gold/20 hover:ring-gold/50 transition-all">
+                  <div className="w-10 h-10 rounded-full bg-[var(--bg-subtle)] flex items-center justify-center font-serif text-[var(--fg-muted)] font-semibold">
                     {getInitials(article.author.name)}
                   </div>
                 )}
               </Link>
-              <div>
-                <Link
-                  href={authorHref}
-                  className="text-[var(--fg)] font-semibold text-sm hover:text-gold transition-colors"
-                >
-                  {displayAuthorName(article.author.name)}
-                </Link>
-                <p className="text-[var(--fg-faint)] text-xs mt-0.5">
-                  {article.publishedAt ? format(new Date(article.publishedAt), 'd MMMM yyyy') : ''}
+              <div className="font-sans text-[length:var(--step--1)] leading-snug">
+                <p>
+                  By{' '}
+                  <Link href={authorHref} className="font-semibold text-[var(--fg)] hover:underline underline-offset-2">
+                    {displayAuthorName(article.author.name)}
+                  </Link>
+                </p>
+                <p className="text-[var(--fg-faint)]">
+                  {article.publishedAt && (
+                    <time dateTime={new Date(article.publishedAt).toISOString()}>{format(new Date(article.publishedAt), 'd MMMM yyyy')}</time>
+                  )}
+                  {/* "6 min read" says what it is; an aria-label on a plain span is not allowed by ARIA. */}
+                  <span> · {readTimeLabel(article.content)}</span>
                 </p>
               </div>
             </div>
@@ -415,10 +387,10 @@ export default async function ArticlePage({ params }: Props) {
               <BookmarkButton articleId={article.id} />
             </div>
           </div>
-        </AnimateIn>
+        </header>
 
         {/* Article content */}
-        <AnimateIn variant="fade-up" delay={0.2} duration={0.6}>
+        <div>
           <div
             id="article-body"
             className="prose-consilium"
@@ -431,27 +403,26 @@ export default async function ArticlePage({ params }: Props) {
               the new #article-body markers (the div's innerHTML is swapped in
               place, which would otherwise leave listeners on detached nodes). */}
           {footnotes.length > 0 && <FootnotePopovers key={article.id} containerSelector="#article-body" />}
-        </AnimateIn>
+        </div>
 
         {/* Tags */}
         {article.tags.length > 0 && (
-          <div className="mt-8 pt-6 border-t border-[var(--border)] flex flex-wrap gap-2 items-center">
-            <span className="text-[var(--fg-faint)] text-xs uppercase tracking-widest mr-1">Topics</span>
-            {article.tags.map(({ tag }) => (
-              <Link
-                key={tag.id}
-                href={`/tag/${tag.slug}`}
-                className="text-xs font-semibold px-3 py-1 border border-[var(--border)] text-[var(--fg-muted)] hover:border-gold hover:text-gold transition-colors duration-200"
-              >
-                {tag.name}
-              </Link>
+          <div className="mt-10 pt-4 border-t border-[var(--rule)] meta">
+            <span className="font-semibold text-[var(--fg-muted)]">Topics: </span>
+            {article.tags.map(({ tag }, i) => (
+              <span key={tag.id}>
+                {i > 0 && ', '}
+                <Link href={`/tag/${tag.slug}`} className="text-[var(--fg)] underline decoration-[var(--rule-strong)] underline-offset-2 hover:decoration-[var(--accent)]">
+                  {tag.name}
+                </Link>
+              </span>
             ))}
           </div>
         )}
 
         {/* Footnotes */}
         {footnotes.length > 0 && (
-          <AnimateIn variant="fade-up" delay={0.05} className="mt-4">
+          <div className="mt-4">
             <div className="footnotes-section">
               <h4>References</h4>
               <ol>
@@ -469,7 +440,7 @@ export default async function ArticlePage({ params }: Props) {
                 ))}
               </ol>
             </div>
-          </AnimateIn>
+          </div>
         )}
 
         {/* Permanent public record of corrections, clarifications and updates */}
@@ -477,41 +448,37 @@ export default async function ArticlePage({ params }: Props) {
 
         {/* Series navigation */}
         {article.series && (prevInSeries || nextInSeries) && (
-          <AnimateIn variant="fade-up" delay={0.05} className="mt-10 no-print">
-            <div className="flex items-center justify-between gap-4 pt-7 border-t border-[var(--border)]">
+          <nav aria-label="Series" className="mt-10 no-print">
+            <div className="flex items-start justify-between gap-6 pt-4 border-t border-[var(--rule)]">
               {prevInSeries ? (
                 <Link href={`/articles/${prevInSeries.slug}`} className="flex flex-col group max-w-[48%]">
-                  <span className="text-[var(--fg-faint)] text-xs uppercase tracking-widest mb-1">← Previous</span>
-                  <span className="text-[var(--fg)] text-sm font-semibold group-hover:text-gold transition-colors line-clamp-2" style={{ fontFamily: 'var(--font-serif)' }}>
+                  <span className="meta mb-1">Previous in this series</span>
+                  <span className="font-serif text-[var(--fg)] font-semibold leading-snug group-hover:underline line-clamp-2">
                     {prevInSeries.title}
                   </span>
                 </Link>
               ) : <div />}
               {nextInSeries && (
                 <Link href={`/articles/${nextInSeries.slug}`} className="flex flex-col items-end group max-w-[48%]">
-                  <span className="text-[var(--fg-faint)] text-xs uppercase tracking-widest mb-1">Next →</span>
-                  <span className="text-[var(--fg)] text-sm font-semibold group-hover:text-gold transition-colors line-clamp-2 text-right" style={{ fontFamily: 'var(--font-serif)' }}>
+                  <span className="meta mb-1">Next in this series</span>
+                  <span className="font-serif text-[var(--fg)] font-semibold leading-snug group-hover:underline line-clamp-2 text-right">
                     {nextInSeries.title}
                   </span>
                 </Link>
               )}
             </div>
-          </AnimateIn>
+          </nav>
         )}
 
         {/* Author bio */}
         {article.author.bio && (
-          <AnimateIn variant="fade-up" delay={0.05} className="mt-14">
-            <div className="p-6 bg-[var(--bg-subtle)] border-l-[3px] border-gold rounded-r-sm">
-              <p className="text-[0.65rem] text-gold font-bold uppercase tracking-widest mb-2">
-                About the Author
-              </p>
-              <Link href={authorHref} className="font-semibold text-[var(--fg)] text-sm mb-1.5 hover:text-gold transition-colors block">
-                {displayAuthorName(article.author.name)}
-              </Link>
-              <p className="text-[var(--fg-muted)] text-sm leading-relaxed">{article.author.bio}</p>
-            </div>
-          </AnimateIn>
+          <aside aria-label="About the author" className="mt-12 pt-4 border-t-2 border-[var(--rule-strong)]">
+            <p className="meta mb-1">About the author</p>
+            <Link href={authorHref} className="font-serif text-[length:var(--step-1)] font-semibold text-[var(--fg)] hover:underline underline-offset-2">
+              {displayAuthorName(article.author.name)}
+            </Link>
+            <p className="mt-1 text-[var(--fg-muted)] leading-relaxed">{article.author.bio}</p>
+          </aside>
         )}
 
         {/* ── Comment Section ─────────────────────────────────────────────── */}
@@ -520,81 +487,28 @@ export default async function ArticlePage({ params }: Props) {
         </div>
 
         {/* Back link */}
-        <div className="mt-12 pt-7 border-t border-[var(--border)] no-print">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-gold text-xs font-bold uppercase tracking-widest hover:gap-3 transition-all duration-200 group"
-          >
-            <span className="transition-transform duration-200 group-hover:-translate-x-1">←</span>
-            Back to Homepage
-          </Link>
+        <div className="mt-12 pt-4 border-t border-[var(--rule)] no-print">
+          <Link href="/" className="text-link">Back to the front page</Link>
         </div>
       </div>
 
       {/* ── Related Articles ── */}
       {related.length > 0 && (
-        <div className="bg-[var(--bg-subtle)] border-t border-[var(--border)] py-16 px-4 no-print">
-          <div className="max-w-7xl mx-auto">
-            <AnimateIn variant="fade-up">
-              <div className="flex items-center gap-4 mb-10 max-w-5xl mx-auto">
-                <h2
-                  className="text-2xl font-bold text-[var(--fg)]"
-                  style={{ fontFamily: 'var(--font-serif)' }}
-                >
-                  Continue Reading
-                </h2>
-                <div className="flex-1 h-px bg-[var(--border)]" />
-              </div>
-            </AnimateIn>
-            <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <section aria-labelledby="related-heading" className="page-wrap pb-16 no-print">
+          <div className="section-open">
+            <h2 id="related-heading" className="section-heading">Continue reading</h2>
+            <ol className="story-list mt-4 lg:grid lg:grid-cols-3 lg:gap-x-10">
               {related.map((rel) => (
-                <StaggerItem key={rel.id}>
-                  <article className="relative bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden group card-hover shadow-[var(--shadow-card)] h-full flex flex-col">
-                    <Link href={`/articles/${rel.slug}`} className="absolute inset-0 z-0" aria-label={rel.title} />
-                    <div className="pointer-events-none relative h-44 bg-navy/10 overflow-hidden img-zoom flex-shrink-0">
-                      {rel.coverImage ? (
-                        <Image src={rel.coverImage} alt={rel.title} fill className="object-cover" />
-                      ) : (
-                        <div className="absolute inset-0 bg-gradient-to-br from-navy to-navy-light flex items-center justify-center">
-                          <span className="text-gold/15 text-3xl font-bold select-none" style={{ fontFamily: 'var(--font-serif)' }}>TC</span>
-                        </div>
-                      )}
-                      {rel.category && (
-                        <div className="absolute top-3 left-3 z-10">
-                          <span className="category-badge">{rel.category.name}</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="pointer-events-none relative z-10 p-5 flex flex-col flex-1">
-                      <h3
-                        className="font-bold text-[var(--fg)] text-base leading-snug group-hover:text-gold transition-colors duration-200 line-clamp-2 mb-2 flex-1"
-                        style={{ fontFamily: 'var(--font-serif)' }}
-                      >
-                        {rel.title}
-                      </h3>
-                      {rel.excerpt && (
-                        <p className="text-[var(--fg-muted)] text-sm leading-relaxed line-clamp-2 mb-3">
-                          {rel.excerpt}
-                        </p>
-                      )}
-                      <div className="flex items-center justify-between text-xs text-[var(--fg-faint)] mt-auto pt-3 border-t border-[var(--border)]">
-                        <Link
-                          href={`/author/${rel.author.slug ?? rel.author.id}`}
-                          className="pointer-events-auto relative z-10 font-semibold text-[var(--fg-muted)] hover:text-gold transition-colors"
-                        >
-                          {displayAuthorName(rel.author.name)}
-                        </Link>
-                        {rel.publishedAt && (
-                          <span>{format(new Date(rel.publishedAt), 'd MMM yyyy')}</span>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                </StaggerItem>
+                <li key={rel.id} className="lg:!border-t-0 lg:!pt-2">
+                  <ArticleCard
+                    article={{ ...rel, author: { name: rel.author.name, id: rel.author.id, slug: rel.author.slug } }}
+                    variant="secondary"
+                  />
+                </li>
               ))}
-            </StaggerContainer>
+            </ol>
           </div>
-        </div>
+        </section>
       )}
     </div>
   )

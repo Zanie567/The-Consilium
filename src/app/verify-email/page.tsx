@@ -24,29 +24,28 @@ export default async function VerifyEmailPage({ searchParams }: Props) {
   const message = status ? (MESSAGES[status] ?? MESSAGES.error) : null
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center px-4">
-      <div className="max-w-md text-center">
-        {message ? (
-          <>
-            <h1 className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>{message.title}</h1>
-            <p className="mt-3 text-sm text-[var(--fg-muted)]">{message.body}</p>
-            <Link href="/login" className="mt-6 inline-block text-sm font-bold uppercase tracking-widest text-gold">Continue</Link>
-          </>
-        ) : token ? (
-          <>
-            <h1 className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>Confirm your email</h1>
-            <p className="mt-3 text-sm text-[var(--fg-muted)]">Press the button to confirm this address.</p>
-            <form method="post" action="/api/auth/verify-email" className="mt-6">
-              <input type="hidden" name="token" value={token} />
-              <button type="submit" className="min-h-[44px] bg-navy px-6 text-xs font-bold uppercase tracking-widest text-cream">
-                Confirm email
-              </button>
-            </form>
-          </>
-        ) : (
-          <p className="text-sm text-[var(--fg-muted)]">This confirmation link is incomplete.</p>
-        )}
-      </div>
+    <div className="auth-page">
+      <p className="kicker">Your account</p>
+      {message ? (
+        <>
+          <h1 className="mt-2 font-serif text-[length:var(--step-3)] font-semibold leading-tight text-ink">{message.title}</h1>
+          <p className="mt-3 text-ui text-muted">{message.body}</p>
+          <Link href="/login" className="text-link mt-6 inline-block text-ui">Continue</Link>
+        </>
+      ) : token ? (
+        <>
+          <h1 className="mt-2 font-serif text-[length:var(--step-3)] font-semibold leading-tight text-ink">Confirm your email</h1>
+          <p className="mt-3 text-ui text-muted">Press the button to confirm this address.</p>
+          <form method="post" action="/api/auth/verify-email" className="mt-8 border-t border-rule-strong pt-8">
+            <input type="hidden" name="token" value={token} />
+            <button type="submit" className="button button--primary">
+              Confirm email
+            </button>
+          </form>
+        </>
+      ) : (
+        <p className="mt-2 text-ui text-muted">This confirmation link is incomplete.</p>
+      )}
     </div>
   )
 }

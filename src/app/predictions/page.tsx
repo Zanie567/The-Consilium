@@ -48,34 +48,26 @@ export default async function PredictionsPage() {
   const rest = events.filter((e) => isClosedForSubmissions(e, now))
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <section className="bg-navy py-14 px-4 border-b-2 border-gold text-center">
-        <p className="text-gold/60 text-xs tracking-[0.3em] uppercase mb-3">Reader League</p>
-        <h1
-          className="text-4xl sm:text-5xl font-bold text-gold"
-          style={{ fontFamily: 'var(--font-serif)' }}
-        >
-          Predictions
-        </h1>
-        <p className="text-cream/50 text-sm mt-4 max-w-xl mx-auto">
+    <div className="bg-[var(--bg)]">
+      <header className="page-wrap page-head">
+        <p className="kicker">Reader league</p>
+        <h1 className="page-title mt-2">Predictions</h1>
+        <p className="standfirst mt-3 max-w-[40rem]">
           Call the next UK macro releases before they land. Closest predictions take the points,
           and points build your semester ranking.
         </p>
-        <Link
-          href="/predictions/leaderboard"
-          className="inline-block mt-6 text-gold/80 hover:text-gold text-xs tracking-widest uppercase transition-colors"
-        >
-          View leaderboard →
-        </Link>
-      </section>
+        <p className="mt-4">
+          <Link href="/predictions/leaderboard" className="text-link">View leaderboard</Link>
+        </p>
+      </header>
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-12">
         <section>
-          <h2 className="text-xs uppercase tracking-[0.25em] text-[var(--fg-muted)] mb-4">
+          <h2 className="text-xs text-[var(--fg-muted)] mb-4">
             Open for predictions
           </h2>
           {open.length === 0 ? (
-            <p className="text-sm text-[var(--fg-faint)] border border-dashed border-[var(--border)] rounded-lg p-6 text-center">
+            <p className="text-sm text-[var(--fg-faint)] border border-dashed border-rule p-6 text-center">
               Nothing is open right now. New events appear here ahead of each release.
             </p>
           ) : (
@@ -86,11 +78,11 @@ export default async function PredictionsPage() {
                   <li key={event.id}>
                     <Link
                       href={`/predictions/${event.id}`}
-                      className="block rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-5 hover:border-gold/60 transition-colors"
+                      className="block border border-rule p-5 hover:border-ink transition-colors"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <span className="text-[10px] uppercase tracking-widest text-[var(--fg-faint)]">
+                          <span className="text-meta text-[var(--fg-faint)]">
                             {EVENT_TYPE_LABELS[event.type]}
                           </span>
                           <h3 className="text-lg font-semibold text-[var(--fg)] mt-1">
@@ -106,10 +98,10 @@ export default async function PredictionsPage() {
                           </p>
                         </div>
                         <div className="text-right shrink-0">
-                          <p className="text-[10px] uppercase tracking-widest text-[var(--fg-faint)]">
+                          <p className="text-meta text-[var(--fg-faint)]">
                             Closes in
                           </p>
-                          <p className="text-sm font-semibold text-gold mt-1">
+                          <p className="text-sm font-semibold text-accent-ink mt-1">
                             <CountdownTimer deadline={event.deadline.toISOString()} />
                           </p>
                         </div>
@@ -123,7 +115,7 @@ export default async function PredictionsPage() {
         </section>
 
         <section>
-          <h2 className="text-xs uppercase tracking-[0.25em] text-[var(--fg-muted)] mb-4">
+          <h2 className="text-xs text-[var(--fg-muted)] mb-4">
             Recent events
           </h2>
           {rest.length === 0 ? (
@@ -137,11 +129,11 @@ export default async function PredictionsPage() {
                   <li key={event.id}>
                     <Link
                       href={`/predictions/${event.id}`}
-                      className="block rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-5 hover:border-gold/60 transition-colors"
+                      className="block border border-rule p-5 hover:border-ink transition-colors"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <span className="text-[10px] uppercase tracking-widest text-[var(--fg-faint)]">
+                          <span className="text-meta text-[var(--fg-faint)]">
                             {EVENT_TYPE_LABELS[event.type]} · {format(event.releaseDate, 'd MMM yyyy')}
                           </span>
                           <h3 className="text-lg font-semibold text-[var(--fg)] mt-1">
@@ -158,7 +150,7 @@ export default async function PredictionsPage() {
                           </p>
                         </div>
                         <span
-                          className={`shrink-0 rounded-full px-3 py-1 text-[10px] uppercase tracking-widest ${STATE_BADGE_CLASSES[state]}`}
+                          className={`shrink-0 text-meta font-semibold ${STATE_BADGE_CLASSES[state]}`}
                         >
                           {state}
                         </span>

@@ -10,7 +10,7 @@ function shell(title: string, body: string): string {
 <body style="margin:0;padding:0;background:#faf8f3;color:#1a2744;font-family:Georgia,'Times New Roman',serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf8f3"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-top:3px solid #c9a227">
-<tr><td style="padding:28px 32px 8px;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:#8a6d12;font-family:Arial,Helvetica,sans-serif;font-weight:bold">The Consilium</td></tr>
+<tr><td style="padding:28px 32px 8px;font-size:13px;color:#8a6d12;font-family:Arial,Helvetica,sans-serif;font-weight:bold">The Consilium</td></tr>
 <tr><td style="padding:0 32px 28px;font-size:16px;line-height:1.6">${body}</td></tr>
 </table>
 <p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#5b6475;font-family:Arial,Helvetica,sans-serif">The Consilium, the publication of the University of Edinburgh Economics Society. You are receiving this one message because someone entered this address on theconsilium.co.uk.</p>
@@ -18,7 +18,7 @@ function shell(title: string, body: string): string {
 }
 
 function button(href: string, label: string): string {
-  return `<p style="margin:28px 0"><a href="${esc(href)}" style="display:inline-block;background:#1a2744;color:#c9a227;text-decoration:none;padding:14px 24px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;letter-spacing:0.12em;text-transform:uppercase">${esc(label)}</a></p>
+  return `<p style="margin:28px 0"><a href="${esc(href)}" style="display:inline-block;background:#1a2744;color:#c9a227;text-decoration:none;padding:14px 24px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;">${esc(label)}</a></p>
 <p style="font-size:13px;color:#5b6475;word-break:break-all">If the button does not work, copy this link into your browser:<br>${esc(href)}</p>`
 }
 

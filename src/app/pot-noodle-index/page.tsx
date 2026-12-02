@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
-import { AnimateIn } from '@/components/ui/AnimateIn'
 import { GoogleFormEmbed } from '@/components/ui/GoogleFormEmbed'
 import { ShelfLabel } from '@/components/pot-noodle/ShelfLabel'
 import { AwaitingResults, PublishedIndex } from '@/components/pot-noodle/IndexResults'
@@ -28,7 +26,7 @@ export const metadata: Metadata = {
 // Static: everything on the page comes from src/lib/potNoodleIndex.ts, so it is built once and
 // served from the CDN. Nothing here reads the database, cookies or the session.
 
-const sectionTitle = 'text-balance text-3xl font-bold leading-tight tracking-[-0.01em] text-[var(--fg)] sm:text-4xl'
+const sectionTitle = 'section-heading text-balance'
 const serif = { fontFamily: 'var(--font-serif)' }
 
 const QUESTIONS = [
@@ -52,34 +50,32 @@ export default function PotNoodleIndexPage() {
   return (
     <div className="pni-page bg-[var(--bg)]">
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <section aria-labelledby="pni-title" className="pni-hero relative overflow-clip border-b-2 border-gold bg-navy text-cream">
-        <div aria-hidden className="pni-hero-texture pointer-events-none absolute inset-0" />
+      <section aria-labelledby="pni-title" className="on-navy pni-hero relative overflow-clip border-b border-gold/70 bg-navy text-cream">
         <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-20 lg:pt-20">
           <div className="lg:col-span-7">
-            <AnimateIn variant="fade-up" duration={0.6}>
+            <div>
               <p className="pni-status" data-status={results ? 'published' : PNI.status}>
                 <span className="pni-status-dot" aria-hidden />
                 {results ? 'Results published' : 'Collecting prices now'}
               </p>
-              <h1 id="pni-title" className="mt-5 text-balance text-[2.75rem] font-bold leading-[1.02] tracking-[-0.02em] text-cream sm:text-6xl lg:text-[4.4rem]" style={serif}>
+              <h1 id="pni-title" className="mt-4 text-balance font-serif text-[length:var(--step-5)] font-semibold leading-[1.05] text-cream">
                 The Pot Noodle Index
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream/80">
+              <p className="mt-5 max-w-xl font-serif text-[length:var(--step-1)] leading-snug text-cream/85">
                 How far does a student budget actually stretch? We’re comparing everyday student costs across cities and
                 universities, from the weekly shop to a pint at the student bar, using prices you send us.
               </p>
-            </AnimateIn>
-            <AnimateIn variant="fade-up" delay={0.1} duration={0.6}>
+            </div>
+            <div>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a href="#take-part" className="btn-lift group inline-flex min-h-12 items-center gap-2 bg-gold px-6 text-sm font-bold uppercase tracking-[0.16em] text-navy hover:bg-gold-light">
+                <a href="#take-part" className="inline-flex min-h-11 items-center bg-gold px-5 font-sans text-[length:var(--step--1)] font-semibold text-navy hover:bg-gold-light">
                   Add your prices
-                  <ArrowRight size={16} aria-hidden className="transition-transform duration-200 group-hover:translate-x-1" />
                 </a>
-                <a href="#about" className="btn-press inline-flex min-h-12 items-center border border-gold/60 px-6 text-sm font-bold uppercase tracking-[0.16em] text-gold transition-colors hover:border-gold hover:bg-gold/10">
+                <a href="#about" className="inline-flex min-h-11 items-center px-1 font-sans text-[length:var(--step--1)] font-semibold text-cream underline decoration-gold/80 underline-offset-4 hover:decoration-2">
                   What we’re measuring
                 </a>
               </div>
-            </AnimateIn>
+            </div>
           </div>
           <div className="flex justify-center lg:col-span-5 lg:justify-end">
             <ShelfLabel results={results} />
@@ -90,14 +86,14 @@ export default function PotNoodleIndexPage() {
       {/* ── What the index investigates ───────────────────────────────────── */}
       <section id="about" aria-labelledby="about-title" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
         <div className="grid gap-12 lg:grid-cols-12">
-          <AnimateIn className="lg:col-span-5">
+          <div className="lg:col-span-5">
             <h2 id="about-title" className={sectionTitle} style={serif}>A cost-of-living index for students</h2>
             <p className="mt-5 max-w-md leading-relaxed text-[var(--fg-muted)]">
               Economists have long used everyday purchases to compare prices across places and over time.{' '}
               <em>The Economist</em>’s Big Mac Index, started in 1986, is the best known. The Pot Noodle Index, named for the most
               basic of student staples, applies the idea to what students actually spend.
             </p>
-          </AnimateIn>
+          </div>
           <div className="lg:col-span-7">
             <ul className="pni-questions" aria-label="What we want to find out">
               {QUESTIONS.map((item) => (
@@ -118,19 +114,19 @@ export default function PotNoodleIndexPage() {
       {/* ── Take part ─────────────────────────────────────────────────────── */}
       <section id="take-part" aria-labelledby="take-part-title" className="scroll-mt-20 border-y border-[var(--border)] bg-[var(--bg-subtle)]">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-          <AnimateIn>
+          <div>
             <h2 id="take-part-title" className={sectionTitle} style={serif}>Add your prices</h2>
             <p className="mt-4 max-w-2xl leading-relaxed text-[var(--fg-muted)]">
               The Pot Noodle Index is collecting data now and will be updated once we have enough responses. Please fill in the
               form and share it with others.
             </p>
-          </AnimateIn>
+          </div>
 
           <ol className="pni-steps mt-10 grid gap-8 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.title}>
-                <span className="pni-step-number" aria-hidden>{i + 1}</span>
-                <h3 className="mt-4 text-lg font-bold text-[var(--fg)]" style={serif}>
+                <span className="pni-step-number" aria-hidden>{i + 1}.</span>
+                <h3 className="mt-1 text-[length:var(--step-1)] font-semibold text-[var(--fg)]" style={serif}>
                   <span className="sr-only">Step {i + 1}: </span>{s.title}
                 </h3>
                 <p className="mt-1.5 text-[0.95rem] leading-relaxed text-[var(--fg-muted)]">{s.body}</p>
@@ -153,7 +149,7 @@ export default function PotNoodleIndexPage() {
                   <p className="text-lg font-semibold text-[var(--fg)]" style={serif}>The form opens here soon</p>
                   <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--fg-muted)]">
                     We’re finishing the submission form. Check back shortly, or{' '}
-                    <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--fg)] underline decoration-gold/60 underline-offset-4 hover:decoration-gold">
+                    <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--fg)] underline decoration-[var(--accent)] underline-offset-4 hover:decoration-2">
                       follow The Consilium on Instagram<span className="sr-only"> (opens in a new tab)</span>
                     </a>{' '}
                     for the launch.
@@ -175,7 +171,7 @@ export default function PotNoodleIndexPage() {
                   name and email address; please don’t include anything else personal it doesn’t ask for.
                 </p>
                 <p className="mt-3">
-                  How we handle data: <Link href="/privacy" className="font-semibold text-[var(--fg)] underline decoration-gold/60 underline-offset-4 hover:decoration-gold">Privacy Policy</Link>.
+                  How we handle data: <Link href="/privacy" className="font-semibold text-[var(--fg)] underline decoration-[var(--accent)] underline-offset-4 hover:decoration-2">Privacy Policy</Link>.
                 </p>
               </div>
             </aside>
@@ -186,14 +182,14 @@ export default function PotNoodleIndexPage() {
       {/* ── Results ───────────────────────────────────────────────────────── */}
       <section id="results" aria-labelledby="results-title" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
         <div className="grid items-start gap-12 lg:grid-cols-12">
-          <AnimateIn className="lg:col-span-5">
+          <div className="lg:col-span-5">
             <h2 id="results-title" className={sectionTitle} style={serif}>The index</h2>
             <p className="mt-5 max-w-md leading-relaxed text-[var(--fg-muted)]">
               {results
                 ? 'The latest verified figures, with the dates they cover and the method behind them.'
                 : 'No figures yet. The index will be published here, and in The Consilium’s newsletter, once there are enough responses for the numbers to mean something.'}
             </p>
-          </AnimateIn>
+          </div>
           <div className="lg:col-span-7">{results ? <PublishedIndex results={results} /> : <AwaitingResults />}</div>
         </div>
       </section>
@@ -233,7 +229,7 @@ export default function PotNoodleIndexPage() {
               </p>
               <p className="mt-4 text-[0.95rem] leading-relaxed text-[var(--fg-muted)]">
                 Questions or a correction?{' '}
-                <Link href="/contact" className="font-semibold text-[var(--fg)] underline decoration-gold/60 underline-offset-4 hover:decoration-gold">Contact us</Link>.
+                <Link href="/contact" className="font-semibold text-[var(--fg)] underline decoration-[var(--accent)] underline-offset-4 hover:decoration-2">Contact us</Link>.
               </p>
             </div>
           </div>

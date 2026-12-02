@@ -28,8 +28,8 @@ export function eventDisplayState(
 }
 
 export const STATE_BADGE_CLASSES: Record<EventDisplayState, string> = {
-  Open: 'bg-emerald-500/10 text-emerald-600',
-  'Awaiting result': 'bg-amber-500/10 text-amber-600',
-  Resolved: 'bg-gold/10 text-gold',
-  Cancelled: 'bg-[var(--bg-subtle)] text-[var(--fg-faint)]',
+  Open: 'text-ok',
+  'Awaiting result': 'text-warn',
+  Resolved: 'text-accent-ink',
+  Cancelled: 'text-faint',
 }

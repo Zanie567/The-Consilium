@@ -31,7 +31,6 @@ export default function GlobalError({
   }, [error])
 
   const NAVY = '#1a2744'
-  const NAVY_DARK = '#111b33'
   const GOLD = '#c9a227'
   const CREAM = '#faf8f3'
   const serif = "'Playfair Display', Georgia, 'Times New Roman', serif"
@@ -48,7 +47,7 @@ export default function GlobalError({
           justifyContent: 'center',
           padding: '24px',
           textAlign: 'center',
-          background: `radial-gradient(circle at 50% 30%, ${NAVY} 0%, ${NAVY_DARK} 70%)`,
+          background: NAVY,
           color: CREAM,
           fontFamily:
             "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
@@ -76,8 +75,7 @@ export default function GlobalError({
           style={{
             color: GOLD,
             fontSize: '0.7rem',
-            letterSpacing: '0.4em',
-            textTransform: 'uppercase',
+            textTransform: '',
             fontWeight: 600,
             margin: '0 0 16px',
           }}
@@ -154,8 +152,7 @@ export default function GlobalError({
               padding: '13px 32px',
               fontSize: '0.72rem',
               fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.15em',
+              textTransform: '',
               cursor: 'pointer',
             }}
           >
@@ -177,11 +174,10 @@ export default function GlobalError({
               padding: '13px 8px',
               fontSize: '0.72rem',
               fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.15em',
+              textTransform: '',
             }}
           >
-            ← Back to Homepage
+            Back to the homepage
           </a>
         </div>
       </body>

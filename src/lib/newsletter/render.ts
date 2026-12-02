@@ -37,7 +37,7 @@ function itemHtml(item: EditionItem, index: number, lead: boolean): string {
   const image = item.imageUrl
     ? `<tr><td style="padding:0 0 16px"><a href="${esc(item.url)}"><img src="${esc(item.imageUrl)}" alt="${esc(item.imageAlt)}" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:0"></a></td></tr>`
     : ''
-  const kicker = item.category ? `<p style="margin:0 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:${GOLD_TEXT};font-weight:bold">${esc(item.category)}</p>` : ''
+  const kicker = item.category ? `<p style="margin:0 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:${GOLD_TEXT};font-weight:bold">${esc(item.category)}</p>` : ''
   const summary = item.summary ? `<p style="margin:0 0 12px;font-size:16px;line-height:1.6;color:#2b3345">${esc(item.summary)}</p>` : ''
   return `<tr><td style="padding:${index === 0 ? '8px' : '28px'} 0 0;${index === 0 ? '' : 'border-top:1px solid #e6e1d3;'}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${lead ? image : ''}
@@ -53,7 +53,7 @@ function contents(items: EditionItem[]): string {
   const rows = items
     .map((item) => `<li style="margin:0 0 6px"><a href="${esc(item.url)}" style="color:${NAVY};text-decoration:none;font-weight:bold">${esc(item.title)}</a> <span style="color:${MUTED};font-family:Arial,Helvetica,sans-serif;font-size:13px">by ${esc(item.author)}</span></li>`)
     .join('')
-  return `<div style="margin:0 0 20px;padding:16px 18px;background:${CREAM};border:1px solid #e6e1d3"><p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:${GOLD_TEXT};font-weight:bold">In this edition</p><ol style="margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.5">${rows}</ol></div>`
+  return `<div style="margin:0 0 20px;padding:16px 18px;background:${CREAM};border:1px solid #e6e1d3"><p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:${GOLD_TEXT};font-weight:bold">In this edition</p><ol style="margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.5">${rows}</ol></div>`
 }
 
 export function renderNewsletterHtml(input: RenderInput, options: { unsubscribeUrl?: string } = {}): string {
@@ -81,12 +81,12 @@ export function renderNewsletterHtml(input: RenderInput, options: { unsubscribeU
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CREAM}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
 <tr><td class="c-pad" style="background:${NAVY};padding:26px 32px;border-bottom:3px solid ${GOLD}">
-<p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.35em;text-transform:uppercase;color:${GOLD};font-weight:bold">${input.kind === 'WEEKLY' ? 'The Weekly Edition' : 'Special Article'}</p>
+<p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:${GOLD};font-weight:bold">${input.kind === 'WEEKLY' ? 'The Weekly Edition' : 'Special Article'}</p>
 <p class="c-masthead" style="margin:8px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;color:${CREAM};font-weight:bold">The Consilium</p>
 <p style="margin:6px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#d9d4c5">${esc(input.heading)}</p>
 </td></tr>
 <tr><td class="c-pad c-body" style="background:#ffffff;padding:28px 32px 32px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.6;color:#2b3345">
-${input.intro ? `<div style="margin:0 0 24px;padding:0 0 0 16px;border-left:3px solid ${GOLD}"><p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:${GOLD_TEXT};font-weight:bold">From the editors</p>${paragraphs(input.intro)}</div>` : ''}
+${input.intro ? `<div style="margin:0 0 24px;padding:0 0 0 16px;border-left:3px solid ${GOLD}"><p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:${GOLD_TEXT};font-weight:bold">From the editors</p>${paragraphs(input.intro)}</div>` : ''}
 ${contents(input.items)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${input.items.map((item, i) => itemHtml(item, i, i === 0)).join('')}</table>
 </td></tr>

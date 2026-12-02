@@ -93,36 +93,35 @@ export function SignupPrompt() {
       {presence.mounted && (
         <div
           data-shown={presence.shown ? '' : undefined}
-          className="presence-rise fixed bottom-6 right-4 sm:right-6 z-[90] w-[300px] bg-navy border border-gold/30 shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+          className="presence-rise fixed bottom-6 right-4 sm:right-6 z-[90] w-[300px] on-navy bg-navy border border-gold/30"
           style={{ '--presence-y': '32px', '--presence-scale': 0.96, '--presence-ms': '350ms' } as React.CSSProperties}
           role="dialog"
           aria-label="Create an account"
         >
           {/* Gold top accent */}
-          <div className="h-[2px] bg-gradient-to-r from-gold/30 via-gold to-gold/30" />
+          <div className="h-[2px]" />
 
           <div className="p-5">
             {/* Dismiss */}
             <button
               onClick={dismiss}
               aria-label="Dismiss"
-              className="absolute top-1.5 right-1.5 z-10 flex h-9 w-9 items-center justify-center text-cream/30 hover:text-cream/70 transition-colors"
+              className="absolute top-1.5 right-1.5 z-10 flex h-9 w-9 items-center justify-center text-cream/70 hover:text-cream/70 transition-colors"
             >
               <X size={16} />
             </button>
 
             {/* Masthead micro */}
-            <p className="text-gold text-[0.55rem] font-bold tracking-[0.35em] uppercase mb-3 opacity-70">
+            <p className="text-accent-ink text-meta font-semibold mb-3">
               The Consilium
             </p>
 
             <h3
-              className="text-cream text-base font-bold leading-snug mb-2"
-              style={{ fontFamily: 'var(--font-serif)' }}
+              className="text-cream text-base font-bold leading-snug mb-2 font-serif"
             >
               Make The Consilium yours.
             </h3>
-            <p className="text-cream/60 text-xs leading-relaxed mb-4">
+            <p className="text-cream/80 text-xs leading-relaxed mb-4">
               Create a free account to save articles, track your reading progress, and pick up exactly where you left off, on any device.
             </p>
 
@@ -130,19 +129,19 @@ export function SignupPrompt() {
               <Link
                 href="/signup"
                 onClick={dismiss}
-                className="block w-full bg-gold text-navy text-xs font-bold uppercase tracking-widest py-2.5 text-center hover:bg-gold/85 transition-colors"
+                className="button button--primary w-full text-center"
               >
                 Create Account
               </Link>
               <button
                 onClick={dismiss}
-                className="w-full border border-cream/15 text-cream/40 text-xs font-bold uppercase tracking-widest py-2 hover:border-cream/30 hover:text-cream/60 transition-colors"
+                className="w-full border border-cream/15 text-cream/70 text-xs font-bold py-2 hover:border-cream/30 hover:text-cream/80 transition-colors"
               >
                 Maybe Later
               </button>
             </div>
 
-            <p className="text-cream/25 text-[10px] text-center mt-3">
+            <p className="text-cream/70 text-meta text-center mt-3">
               Free forever. No spam.
             </p>
           </div>

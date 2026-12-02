@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
 import { signIn } from 'next-auth/react'
 import Link from 'next/link'
 
@@ -84,56 +83,58 @@ export function LoginForm({
     <div className="space-y-4">
       <form
         onSubmit={handleSubmit}
-        className="bg-white/5 border border-cream/10 p-8 space-y-5"
+        className="space-y-5"
       >
         {error && (
-          <div className="bg-red-900/20 border border-red-500/30 px-4 py-3 text-red-400 text-sm">
+          <div className="form-error">
             {error}
           </div>
         )}
 
         <div>
-          <label className="block text-cream/70 text-xs font-bold uppercase tracking-widest mb-2">
+          <label htmlFor="login-email" className="form-label mb-2">
             Email
           </label>
           <input
+            id="login-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full bg-white/10 border border-cream/20 px-4 py-3 text-cream text-base sm:text-sm placeholder:text-cream/30 focus:outline-none focus:border-gold transition-colors"
+            className="field w-full"
             placeholder="editor@example.com"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="text-cream/70 text-xs font-bold uppercase tracking-widest">
+            <label htmlFor="login-password" className="form-label">
               Password
             </label>
             <Link
               href="/forgot-password"
-              className="text-gold/60 text-xs hover:text-gold transition-colors"
+              className="text-link text-meta"
             >
               Forgot password?
             </Link>
           </div>
           <div className="relative">
             <input
+            id="login-password"
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full bg-white/10 border border-cream/20 px-4 py-3 pr-11 text-cream text-base sm:text-sm placeholder:text-cream/30 focus:outline-none focus:border-gold transition-colors"
+              className="field w-full pr-16"
               placeholder="••••••••"
             />
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center text-cream/40 hover:text-cream/70 transition-colors"
+              className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 items-center px-3 text-meta font-semibold text-muted hover:text-ink"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? 'Hide' : 'Show'}
             </button>
           </div>
         </div>
@@ -141,23 +142,23 @@ export function LoginForm({
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-gold text-navy py-3 text-sm font-bold uppercase tracking-widest hover:bg-gold-light transition-colors disabled:opacity-60"
+          className="button button--primary w-full disabled:opacity-60"
         >
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
       </form>
 
       <div className="relative flex items-center gap-4">
-        <div className="flex-1 h-px bg-cream/10" />
-        <span className="text-cream/30 text-xs uppercase tracking-widest">or</span>
-        <div className="flex-1 h-px bg-cream/10" />
+        <div className="flex-1 h-px bg-rule" />
+        <span className="text-faint text-meta">or</span>
+        <div className="flex-1 h-px bg-rule" />
       </div>
 
       <button
         type="button"
         onClick={handleGoogleSignIn}
         disabled={googleLoading}
-        className="w-full bg-white/5 border border-cream/10 px-4 py-3 text-cream text-sm font-bold uppercase tracking-widest hover:bg-white/10 transition-colors disabled:opacity-60 flex items-center justify-center gap-3"
+        className="button w-full gap-3 disabled:opacity-60"
       >
         <GoogleIcon />
         {googleLoading ? 'Redirecting...' : 'Continue with Google'}

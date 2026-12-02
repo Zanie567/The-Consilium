@@ -2,12 +2,15 @@
 
 import { useState } from 'react'
 import { useSession } from 'next-auth/react'
-import { Bookmark } from 'lucide-react'
 import Link from 'next/link'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { useBookmarks } from '@/hooks/useBookmarks'
 
-export function BookmarkButton({ articleId }: { articleId: string }) {
+/**
+ * `articleTitle`: pass it wherever several stories share a page (cards), so each button's accessible
+ * name says which article it saves. The article page's own button leaves it out.
+ */
+export function BookmarkButton({ articleId, articleTitle }: { articleId: string; articleTitle?: string }) {
   const { data: session } = useSession()
   // Shared across every BookmarkButton on the page → one /api/bookmarks fetch,
   // not one per card. See useBookmarks for why.
@@ -21,10 +24,10 @@ export function BookmarkButton({ articleId }: { articleId: string }) {
       <Tooltip content="Sign in to save this article to your reading list">
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 text-[var(--fg-faint)] text-xs hover:text-gold transition-colors"
+          aria-label={articleTitle ? `Sign in to save: ${articleTitle}` : undefined}
+          className="inline-flex items-center gap-1.5 text-[var(--fg-faint)] text-xs hover:text-accent-ink transition-colors"
         >
-          <Bookmark size={16} />
-          <span className="hidden sm:inline">Save</span>
+          Save
         </Link>
       </Tooltip>
     )
@@ -32,9 +35,8 @@ export function BookmarkButton({ articleId }: { articleId: string }) {
 
   if (!isLoaded) {
     return (
-      <div className="inline-flex items-center gap-1.5 text-xs opacity-0 pointer-events-none">
-        <Bookmark size={16} />
-        <span className="hidden sm:inline">Save</span>
+      <div className="inline-flex items-center gap-1.5 text-xs opacity-0 pointer-events-none" aria-hidden>
+        Save
       </div>
     )
   }
@@ -50,15 +52,14 @@ export function BookmarkButton({ articleId }: { articleId: string }) {
       <button
         onClick={handleToggle}
         disabled={loading}
-        aria-label={bookmarked ? 'Remove bookmark' : 'Save article'}
+        aria-label={`${bookmarked ? 'Remove bookmark' : 'Save article'}${articleTitle ? `: ${articleTitle}` : ''}`}
         className={`inline-flex items-center gap-1.5 text-xs transition-colors ${
           bookmarked
-            ? 'text-gold hover:text-gold/70'
-            : 'text-[var(--fg-faint)] hover:text-gold'
+            ? 'text-accent-ink hover:text-accent-ink'
+            : 'text-[var(--fg-faint)] hover:text-accent-ink'
         }`}
       >
-        <Bookmark size={16} className={bookmarked ? 'fill-gold' : ''} />
-        <span className="hidden sm:inline">{bookmarked ? 'Saved' : 'Save'}</span>
+        {bookmarked ? 'Saved' : 'Save'}
       </button>
     </Tooltip>
   )

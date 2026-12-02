@@ -110,127 +110,74 @@ export function DebatePanel({ initialData, compact = false, personalise = false 
 
   return (
     <section
-      className={`${compact ? '' : 'mt-14 '}border-t border-[var(--border)] pt-10`}
+      className={`${compact ? '' : 'mt-16 '}section-open`}
       aria-label="Opinion debate"
     >
-      {/* Section header */}
-      <div className="flex items-center gap-3 mb-6">
-        <span className="text-gold/50 text-[0.65rem] font-bold tracking-[0.3em] uppercase">
-          Debate
-        </span>
-        <div className="flex-1 h-px bg-[var(--border)]" />
-        {data.isClosed && (
-          <span className="text-[var(--fg-faint)] text-[0.65rem] uppercase tracking-widest">
-            Voting closed
-          </span>
-        )}
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="kicker">The debate</p>
+        {data.isClosed && <p className="meta">Voting closed</p>}
       </div>
 
-      <div className="mb-4">
-        <h2
-          className="text-2xl sm:text-3xl font-bold text-[var(--fg)] leading-tight mb-2"
-          style={{ fontFamily: 'var(--font-serif)' }}
-        >
+      <div className="mt-2 mb-6">
+        <h2 className="section-heading">
           {data.title}
         </h2>
         {data.description && (
-          <p className="text-[var(--fg-muted)] text-sm">{data.description}</p>
+          <p className="mt-2 max-w-[60ch] text-[var(--fg-muted)]">{data.description}</p>
         )}
       </div>
 
-      {/* Article cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        {/* FOR side */}
-        <div className="bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)] overflow-hidden card-hover group/for">
-          <div className="h-1 bg-navy" />
-          <div className="p-5">
-            <span className="text-navy text-[0.6rem] font-bold uppercase tracking-[0.25em] mb-2 block">
-              The Case For
-            </span>
-            <h3
-              className="font-bold text-[var(--fg)] group-hover/for:text-navy text-base leading-snug mb-2 transition-colors duration-200"
-              style={{ fontFamily: 'var(--font-serif)' }}
-            >
-              {data.forArticle.title}
-            </h3>
-            {data.forArticle.excerpt && (
-              <p className="text-[var(--fg-muted)] text-sm leading-relaxed line-clamp-3 mb-3">
-                {data.forArticle.excerpt}
-              </p>
-            )}
-            <div className="flex items-center justify-between text-xs text-[var(--fg-faint)]">
-              <span>{data.forArticle.author}</span>
-              <span>{data.forArticle.readTime}</span>
-            </div>
-            <Link
-              href={`/articles/${data.forArticle.slug}`}
-              className="mt-3 inline-flex items-center gap-2 text-navy text-xs font-bold uppercase tracking-widest group/link hover:gap-3 transition-all duration-200"
-            >
-              Read the argument
-              <span className="inline-block transition-transform duration-200 group-hover/link:translate-x-1">→</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* AGAINST side */}
-        <div className="bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)] overflow-hidden card-hover group/against">
-          <div className="h-1 bg-gold" />
-          <div className="p-5">
-            <span className="text-gold text-[0.6rem] font-bold uppercase tracking-[0.25em] mb-2 block">
-              The Case Against
-            </span>
-            <h3
-              className="font-bold text-[var(--fg)] group-hover/against:text-gold text-base leading-snug mb-2 transition-colors duration-200"
-              style={{ fontFamily: 'var(--font-serif)' }}
-            >
-              {data.againstArticle.title}
-            </h3>
-            {data.againstArticle.excerpt && (
-              <p className="text-[var(--fg-muted)] text-sm leading-relaxed line-clamp-3 mb-3">
-                {data.againstArticle.excerpt}
-              </p>
-            )}
-            <div className="flex items-center justify-between text-xs text-[var(--fg-faint)]">
-              <span>{data.againstArticle.author}</span>
-              <span>{data.againstArticle.readTime}</span>
-            </div>
-            <Link
-              href={`/articles/${data.againstArticle.slug}`}
-              className="mt-3 inline-flex items-center gap-2 text-gold text-xs font-bold uppercase tracking-widest group/link hover:gap-3 transition-all duration-200"
-            >
-              Read the argument
-              <span className="inline-block transition-transform duration-200 group-hover/link:translate-x-1">→</span>
-            </Link>
-          </div>
-        </div>
+      {/* The two sides. Navy and gold mark which side is which, here and in the results: colour
+          with a meaning, which is why it stays. */}
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 mb-8">
+        <article className="border-t-[3px] border-navy dark:border-cream pt-3">
+          <p className="font-sans text-[length:var(--step--1)] font-semibold text-[var(--fg)]">The case for</p>
+          <h3 className="story-headline mt-1">
+            <Link href={`/articles/${data.forArticle.slug}`}>{data.forArticle.title}</Link>
+          </h3>
+          {data.forArticle.excerpt && (
+            <p className="story-standfirst">{data.forArticle.excerpt}</p>
+          )}
+          <p className="meta mt-2">{data.forArticle.author} · {data.forArticle.readTime}</p>
+        </article>
+        <article className="border-t-[3px] border-gold pt-3">
+          <p className="font-sans text-[length:var(--step--1)] font-semibold text-[var(--accent-ink)]">The case against</p>
+          <h3 className="story-headline mt-1">
+            <Link href={`/articles/${data.againstArticle.slug}`}>{data.againstArticle.title}</Link>
+          </h3>
+          {data.againstArticle.excerpt && (
+            <p className="story-standfirst">{data.againstArticle.excerpt}</p>
+          )}
+          <p className="meta mt-2">{data.againstArticle.author} · {data.againstArticle.readTime}</p>
+        </article>
       </div>
 
       {/* Voting row */}
       {!showResults ? (
         <div>
-          <p className="text-[var(--fg-muted)] text-xs text-center mb-3 uppercase tracking-widest">
+          <p className="text-[var(--fg-muted)] mb-3">
             Read both sides, then cast your vote
           </p>
-          <div className="flex gap-3 justify-center">
+          <div className="flex flex-wrap gap-3">
             <button
               onClick={() => vote('FOR')}
               disabled={isPending || checkingVote}
               aria-label="Vote for the For side of this debate"
-              className="flex-1 max-w-[220px] bg-navy text-cream text-xs font-bold uppercase tracking-widest py-3 px-6 hover:bg-navy/90 disabled:opacity-50 transition-colors"
+              className="button min-w-[12rem] bg-navy border-navy text-cream hover:bg-navy-light dark:bg-cream dark:border-cream dark:text-navy disabled:opacity-50"
             >
-              {isPending ? '…' : "I'm For This"}
+              {isPending ? '…' : "I'm for this"}
             </button>
             <button
               onClick={() => vote('AGAINST')}
               disabled={isPending || checkingVote}
               aria-label="Vote for the Against side of this debate"
-              className="flex-1 max-w-[220px] bg-gold text-navy text-xs font-bold uppercase tracking-widest py-3 px-6 hover:bg-gold/90 disabled:opacity-50 transition-colors"
+              className="button min-w-[12rem] bg-gold border-gold text-navy hover:bg-gold-light disabled:opacity-50"
             >
-              {isPending ? '…' : "I'm Against This"}
+              {isPending ? '…' : "I'm against this"}
             </button>
           </div>
           {error && (
-            <p className="text-red-600 text-xs text-center mt-2">{error}</p>
+            <p className="text-[var(--error)] text-[length:var(--step--1)] mt-2">{error}</p>
           )}
         </div>
       ) : (
@@ -239,9 +186,9 @@ export function DebatePanel({ initialData, compact = false, personalise = false 
           <div className="space-y-2 mb-3">
             {/* FOR bar */}
             <div>
-              <div className="flex items-center justify-between text-xs mb-1">
+              <div className="flex items-center justify-between font-sans text-[length:var(--step--1)] mb-1">
                 <span
-                  className={`font-bold uppercase tracking-wider ${data.userSide === 'FOR' ? 'text-navy' : 'text-[var(--fg-muted)]'}`}
+                  className={`font-semibold ${data.userSide === 'FOR' ? 'text-[var(--fg)]' : 'text-[var(--fg-muted)]'}`}
                 >
                   For{data.userSide === 'FOR' && ' ✓'}
                 </span>
@@ -256,7 +203,7 @@ export function DebatePanel({ initialData, compact = false, personalise = false 
                 className="h-3 bg-[var(--bg-subtle)] overflow-hidden"
               >
                 <div
-                  className="h-full bg-navy transition-all duration-700 ease-out"
+                  className="h-full bg-navy dark:bg-cream transition-[width] duration-500 ease-out motion-reduce:transition-none"
                   style={{ width: `${data.forPct ?? 0}%` }}
                 />
               </div>
@@ -264,9 +211,9 @@ export function DebatePanel({ initialData, compact = false, personalise = false 
 
             {/* AGAINST bar */}
             <div>
-              <div className="flex items-center justify-between text-xs mb-1">
+              <div className="flex items-center justify-between font-sans text-[length:var(--step--1)] mb-1">
                 <span
-                  className={`font-bold uppercase tracking-wider ${data.userSide === 'AGAINST' ? 'text-gold' : 'text-[var(--fg-muted)]'}`}
+                  className={`font-semibold ${data.userSide === 'AGAINST' ? 'text-[var(--accent-ink)]' : 'text-[var(--fg-muted)]'}`}
                 >
                   Against{data.userSide === 'AGAINST' && ' ✓'}
                 </span>
@@ -281,19 +228,19 @@ export function DebatePanel({ initialData, compact = false, personalise = false 
                 className="h-3 bg-[var(--bg-subtle)] overflow-hidden"
               >
                 <div
-                  className="h-full bg-gold transition-all duration-700 ease-out"
+                  className="h-full bg-gold transition-[width] duration-500 ease-out motion-reduce:transition-none"
                   style={{ width: `${data.againstPct ?? 0}%` }}
                 />
               </div>
             </div>
           </div>
 
-          <p className="text-[var(--fg-faint)] text-xs text-center">
+          <p className="meta">
             {(data.totalVotes ?? 0).toLocaleString()} vote{data.totalVotes !== 1 ? 's' : ''}
             {data.isClosed ? ' · Voting closed' : ''}
           </p>
           {error && (
-            <p className="text-red-600 text-xs text-center mt-1">{error}</p>
+            <p className="text-[var(--error)] text-[length:var(--step--1)] mt-1">{error}</p>
           )}
         </div>
       )}

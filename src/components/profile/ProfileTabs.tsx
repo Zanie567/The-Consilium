@@ -1,16 +1,13 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { roleLabel } from '@/lib/roleLabel'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 import { format } from 'date-fns'
-import {
-  BookOpen, Bookmark, MessageSquare, Vote, Settings, History,
-  Trash2, Pencil, Check, X, AlertTriangle, Copy, CheckCheck,
-  ChevronRight, TrendingUp, Clock, Flame, Star, BookMarked,
-} from 'lucide-react'
+import { X } from 'lucide-react'
 import { readTimeLabel } from '@/lib/readTime'
 import { getInitials } from '@/lib/authorUtils'
 import { apiRequest, asApiError } from '@/lib/apiClient'
@@ -96,37 +93,34 @@ interface Stats {
 
 type TabId = 'history' | 'reading' | 'saved' | 'debates' | 'comments' | 'settings'
 
-const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
-  { id: 'history',  label: 'Reading History',    icon: <History size={14} /> },
-  { id: 'reading',  label: 'Currently Reading',  icon: <BookOpen size={14} /> },
-  { id: 'saved',    label: 'Saved Articles',      icon: <Bookmark size={14} /> },
-  { id: 'debates',  label: 'Debate Votes',        icon: <Vote size={14} /> },
-  { id: 'comments', label: 'My Comments',         icon: <MessageSquare size={14} /> },
-  { id: 'settings', label: 'Account Settings',    icon: <Settings size={14} /> },
+const TABS: { id: TabId; label: string }[] = [
+  { id: 'history',  label: 'Reading History' },
+  { id: 'reading',  label: 'Currently Reading' },
+  { id: 'saved',    label: 'Saved Articles' },
+  { id: 'debates',  label: 'Debate Votes' },
+  { id: 'comments', label: 'My Comments' },
+  { id: 'settings', label: 'Account Settings' },
 ]
 
 // ─── Small shared components ─────────────────────────────────────────────────
 
 function ArticleThumbnail({ src, title }: { src: string | null; title: string }) {
   return (
-    <div className="relative w-16 h-14 shrink-0 overflow-hidden bg-navy/10">
+    <div className="relative w-16 h-14 shrink-0 overflow-hidden bg-[var(--bg-subtle)]">
       {src ? (
         <Image src={src} alt={title} fill className="object-cover" sizes="64px" />
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-navy to-navy-light flex items-center justify-center">
-          <span className="text-gold/20 text-xs font-bold" style={{ fontFamily: 'var(--font-serif)' }}>TC</span>
-        </div>
+        <div className="absolute inset-0" aria-hidden="true" />
       )}
     </div>
   )
 }
 
-function EmptyState({ icon, title, body, cta }: { icon: React.ReactNode; title: string; body: string; cta?: React.ReactNode }) {
+function EmptyState({ title, body, cta }: { title: string; body: string; cta?: React.ReactNode }) {
   return (
-    <div className="py-20 text-center border border-dashed border-[var(--border)]">
-      <div className="w-10 h-10 mx-auto mb-4 flex items-center justify-center text-gold/30">{icon}</div>
-      <p className="text-xl font-bold text-[var(--fg-faint)] mb-2" style={{ fontFamily: 'var(--font-serif)' }}>{title}</p>
-      <p className="text-[var(--fg-faint)] text-sm mb-6">{body}</p>
+    <div className="border-t border-rule py-8">
+      <p className="text-[1.25rem] font-semibold text-ink mb-1 font-serif">{title}</p>
+      <p className="text-muted text-ui mb-5">{body}</p>
       {cta}
     </div>
   )
@@ -136,7 +130,7 @@ function TabLoader() {
   return (
     <div className="space-y-3 py-4">
       {[1, 2, 3].map((i) => (
-        <div key={i} className="h-20 bg-[var(--bg-elevated)] border border-[var(--border)] animate-pulse" />
+        <div key={i} className="h-20 border-b border-rule bg-[var(--bg-subtle)]" />
       ))}
     </div>
   )
@@ -144,7 +138,7 @@ function TabLoader() {
 
 function TabError({ message }: { message: string }) {
   return (
-    <div role="alert" className="border border-red-500/20 bg-red-500/10 px-4 py-5 text-sm text-red-500">
+    <div role="alert" className="border border-rule px-4 py-5 text-sm text-error">
       {message}
     </div>
   )
@@ -177,11 +171,11 @@ function ReadingHistoryTab() {
   if (items.length === 0) {
     return (
       <EmptyState
-        icon={<History size={28} />}
+
         title="No articles read yet"
         body="Articles you finish reading will appear here."
         cta={
-          <Link href="/" className="inline-block border border-[var(--fg-faint)] text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest px-8 py-3 hover:border-gold hover:text-gold transition-colors">
+          <Link href="/" className="button">
             Browse Articles
           </Link>
         }
@@ -196,22 +190,22 @@ function ReadingHistoryTab() {
           <Link
             key={id}
             href={`/articles/${article.slug}`}
-            className="flex items-center gap-4 p-3 bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-gold/40 transition-colors group"
+            className="flex items-center gap-4 py-3 border-b border-rule group"
           >
             <ArticleThumbnail src={article.coverImage} title={article.title} />
             <div className="flex-1 min-w-0">
               {article.category && (
-                <p className="text-gold text-[0.6rem] font-bold uppercase tracking-widest mb-0.5">{article.category.name}</p>
+                <p className="text-accent-ink text-meta font-bold mb-0.5">{article.category.name}</p>
               )}
-              <p className="text-[var(--fg)] font-semibold text-sm leading-snug group-hover:text-gold transition-colors line-clamp-1" style={{ fontFamily: 'var(--font-serif)' }}>
+              <p className="text-[var(--fg)] font-semibold text-sm leading-snug group-hover:text-accent-ink transition-colors line-clamp-1 font-serif">
                 {article.title}
               </p>
-              <p className="text-[var(--fg-faint)] text-[10px] mt-0.5">{article.author.name}</p>
+              <p className="text-[var(--fg-faint)] text-meta mt-0.5">{article.author.name}</p>
             </div>
             <div className="shrink-0 text-right">
-              <span className="text-[var(--fg-faint)] text-[10px] block">{format(new Date(updatedAt), 'd MMM yyyy')}</span>
-              <span className="text-gold text-[10px] font-semibold flex items-center gap-1 justify-end mt-1">
-                <Check size={10} /> Read
+              <span className="text-[var(--fg-faint)] text-meta block">{format(new Date(updatedAt), 'd MMM yyyy')}</span>
+              <span className="text-accent-ink text-meta font-semibold flex items-center gap-1 justify-end mt-1">
+                 Read
               </span>
             </div>
           </Link>
@@ -222,7 +216,7 @@ function ReadingHistoryTab() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="text-xs font-bold uppercase tracking-widest text-[var(--fg-faint)] hover:text-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="text-xs font-bold text-[var(--fg-faint)] hover:text-accent-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             Previous
           </button>
@@ -230,7 +224,7 @@ function ReadingHistoryTab() {
           <button
             onClick={() => setPage((p) => Math.min(pages, p + 1))}
             disabled={page === pages}
-            className="text-xs font-bold uppercase tracking-widest text-[var(--fg-faint)] hover:text-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="text-xs font-bold text-[var(--fg-faint)] hover:text-accent-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             Next
           </button>
@@ -259,11 +253,11 @@ function CurrentlyReadingTab() {
   if (items.length === 0) {
     return (
       <EmptyState
-        icon={<BookOpen size={28} />}
+
         title="Nothing in progress"
         body="Start reading an article and come back here to pick up where you left off."
         cta={
-          <Link href="/" className="inline-block border border-[var(--fg-faint)] text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest px-8 py-3 hover:border-gold hover:text-gold transition-colors">
+          <Link href="/" className="button">
             Browse Articles
           </Link>
         }
@@ -277,20 +271,20 @@ function CurrentlyReadingTab() {
         <Link
           key={item.article.id}
           href={`/articles/${item.article.slug}`}
-          className="flex items-center gap-4 p-3 bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-gold/40 transition-colors group"
+          className="flex items-center gap-4 py-3 border-b border-rule group"
         >
           <ArticleThumbnail src={item.article.coverImage} title={item.article.title} />
           <div className="flex-1 min-w-0">
             {item.article.category && (
-              <p className="text-gold text-[0.6rem] font-bold uppercase tracking-widest mb-0.5">{item.article.category.name}</p>
+              <p className="text-accent-ink text-meta font-bold mb-0.5">{item.article.category.name}</p>
             )}
-            <p className="text-[var(--fg)] font-semibold text-sm leading-snug group-hover:text-gold transition-colors line-clamp-1" style={{ fontFamily: 'var(--font-serif)' }}>
+            <p className="text-[var(--fg)] font-semibold text-sm leading-snug group-hover:text-accent-ink transition-colors line-clamp-1 font-serif">
               {item.article.title}
             </p>
-            <p className="text-[var(--fg-faint)] text-[10px] mt-0.5">{item.article.author.name}</p>
+            <p className="text-[var(--fg-faint)] text-meta mt-0.5">{item.article.author.name}</p>
           </div>
           <div className="shrink-0 flex flex-col items-end gap-1">
-            <span className="text-[var(--fg-faint)] text-[10px] font-semibold">{Math.round(item.progress)}%</span>
+            <span className="text-[var(--fg-faint)] text-meta font-semibold">{Math.round(item.progress)}%</span>
             <div className="w-20 h-1 bg-[var(--border)] overflow-hidden">
               <div className="h-full bg-gold transition-all" style={{ width: `${Math.min(item.progress, 100)}%` }} />
             </div>
@@ -336,11 +330,11 @@ function SavedArticlesTab() {
   if (items.length === 0) {
     return (
       <EmptyState
-        icon={<Bookmark size={28} />}
+
         title="No saved articles yet"
         body="Bookmark articles while reading to find them here."
         cta={
-          <Link href="/" className="inline-block border border-[var(--fg-faint)] text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest px-8 py-3 hover:border-gold hover:text-gold transition-colors">
+          <Link href="/" className="button">
             Browse Articles
           </Link>
         }
@@ -352,32 +346,30 @@ function SavedArticlesTab() {
     <div className="space-y-3">
       {actionError && <TabError message={actionError} />}
       {items.map(({ id, createdAt, article }) => (
-        <div key={id} className="flex items-center gap-4 p-3 bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-gold/40 transition-colors group">
+        <div key={id} className="flex items-center gap-4 py-3 border-b border-rule group">
           <ArticleThumbnail src={article.coverImage} title={article.title} />
           <div className="flex-1 min-w-0">
             {article.category && (
-              <p className="text-gold text-[0.6rem] font-bold uppercase tracking-widest mb-0.5">{article.category.name}</p>
+              <p className="text-accent-ink text-meta font-bold mb-0.5">{article.category.name}</p>
             )}
             <Link href={`/articles/${article.slug}`}>
-              <p className="text-[var(--fg)] font-semibold text-sm leading-snug hover:text-gold transition-colors line-clamp-1" style={{ fontFamily: 'var(--font-serif)' }}>
+              <p className="text-[var(--fg)] font-semibold text-sm leading-snug hover:text-accent-ink transition-colors line-clamp-1 font-serif">
                 {article.title}
               </p>
             </Link>
-            <p className="text-[var(--fg-faint)] text-[10px] mt-0.5">
+            <p className="text-[var(--fg-faint)] text-meta mt-0.5">
               {article.author.name}
               {article.content && <span className="ml-2 text-[var(--fg-faint)]">{readTimeLabel(article.content)}</span>}
             </p>
           </div>
           <div className="shrink-0 flex flex-col items-end gap-2">
-            <span className="text-[var(--fg-faint)] text-[10px]">{format(new Date(createdAt), 'd MMM yyyy')}</span>
+            <span className="text-[var(--fg-faint)] text-meta">{format(new Date(createdAt), 'd MMM yyyy')}</span>
             <button
               onClick={() => handleRemove(article.id)}
               disabled={removing === article.id}
-              className="flex h-8 w-8 items-center justify-center text-[var(--fg-faint)] hover:text-red-500 transition-colors opacity-100 sm:opacity-0 sm:group-hover:opacity-100 disabled:opacity-50"
+              className="flex h-8 items-center text-[var(--fg-faint)] hover:text-error transition-colors opacity-100 sm:opacity-0 sm:group-hover:opacity-100 disabled:opacity-50"
               aria-label="Remove bookmark"
-            >
-              <Trash2 size={14} />
-            </button>
+            >Remove</button>
           </div>
         </div>
       ))}
@@ -404,11 +396,11 @@ function DebateVotesTab() {
   if (items.length === 0) {
     return (
       <EmptyState
-        icon={<Vote size={28} />}
+
         title="No debate votes yet"
         body="Vote in an Opinion Debate and your votes will be recorded here."
         cta={
-          <Link href="/opinion-debate" className="inline-block border border-[var(--fg-faint)] text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest px-8 py-3 hover:border-gold hover:text-gold transition-colors">
+          <Link href="/opinion-debate" className="button">
             View Debates
           </Link>
         }
@@ -424,34 +416,34 @@ function DebateVotesTab() {
         const winning = winningPct > 50
 
         return (
-          <div key={item.id} className="bg-[var(--bg-elevated)] border border-[var(--border)] p-4">
+          <div key={item.id} className="border border-rule p-4">
             <div className="flex items-start justify-between gap-4 mb-3">
               <div className="flex-1 min-w-0">
-                <p className="text-[var(--fg)] font-bold text-sm leading-snug" style={{ fontFamily: 'var(--font-serif)' }}>
+                <p className="text-[var(--fg)] font-bold text-sm leading-snug font-serif">
                   {item.debate.title}
                 </p>
-                <p className="text-[var(--fg-faint)] text-[10px] mt-1">{format(new Date(item.createdAt), 'd MMM yyyy')}</p>
+                <p className="text-[var(--fg-faint)] text-meta mt-1">{format(new Date(item.createdAt), 'd MMM yyyy')}</p>
               </div>
-              <span className={`shrink-0 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 ${isFor ? 'bg-emerald-500/15 text-emerald-500' : 'bg-red-500/15 text-red-500'}`}>
+              <span className={`shrink-0 text-meta font-bold px-2 py-0.5 ${isFor ? 'text-ok' : 'text-error'}`}>
                 Voted {isFor ? 'For' : 'Against'}
               </span>
             </div>
 
             {/* Vote bar */}
-            <div className="flex items-center gap-2 text-[10px] mb-2">
-              <span className="text-emerald-500 font-bold w-8 text-right">{item.forPct}%</span>
+            <div className="flex items-center gap-2 text-meta mb-2">
+              <span className="text-ok font-bold w-8 text-right">{item.forPct}%</span>
               <div className="flex-1 h-1.5 bg-[var(--border)] overflow-hidden flex">
-                <div className="h-full bg-emerald-500 transition-all" style={{ width: `${item.forPct}%` }} />
-                <div className="h-full bg-red-500 transition-all flex-1" />
+                <div className="h-full bg-navy dark:bg-cream transition-all" style={{ width: `${item.forPct}%` }} />
+                <div className="h-full bg-gold transition-all flex-1" />
               </div>
-              <span className="text-red-500 font-bold w-8">{item.againstPct}%</span>
+              <span className="text-error font-bold w-8">{item.againstPct}%</span>
             </div>
 
-            <div className="flex items-center gap-4 text-[10px] text-[var(--fg-faint)]">
+            <div className="flex items-center gap-4 text-meta text-[var(--fg-faint)]">
               <span>{item.debate._count.votes} votes total</span>
-              {winning && <span className="text-gold font-semibold">Your side is winning</span>}
-              <Link href="/opinion-debate" className="ml-auto flex items-center gap-1 hover:text-gold transition-colors">
-                View debate <ChevronRight size={10} />
+              {winning && <span className="text-accent-ink font-semibold">Your side is winning</span>}
+              <Link href="/opinion-debate" className="ml-auto flex items-center gap-1 hover:text-accent-ink transition-colors">
+                View debate 
               </Link>
             </div>
           </div>
@@ -480,11 +472,11 @@ function MyCommentsTab() {
   if (items.length === 0) {
     return (
       <EmptyState
-        icon={<MessageSquare size={28} />}
+
         title="No comments yet"
         body="Join the conversation by leaving a comment on any article."
         cta={
-          <Link href="/" className="inline-block border border-[var(--fg-faint)] text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest px-8 py-3 hover:border-gold hover:text-gold transition-colors">
+          <Link href="/" className="button">
             Browse Articles
           </Link>
         }
@@ -495,21 +487,21 @@ function MyCommentsTab() {
   return (
     <div className="space-y-3">
       {items.map((item) => (
-        <div key={item.id} className="bg-[var(--bg-elevated)] border border-[var(--border)] p-4">
+        <div key={item.id} className="border border-rule p-4">
           <div className="flex items-start justify-between gap-4 mb-2">
             <div className="flex-1 min-w-0">
               {item.article.category && (
-                <p className="text-gold text-[0.6rem] font-bold uppercase tracking-widest mb-0.5">{item.article.category.name}</p>
+                <p className="text-accent-ink text-meta font-bold mb-0.5">{item.article.category.name}</p>
               )}
-              <Link href={`/articles/${item.article.slug}`} className="text-[var(--fg-muted)] text-xs font-semibold hover:text-gold transition-colors line-clamp-1">
+              <Link href={`/articles/${item.article.slug}`} className="text-[var(--fg-muted)] text-xs font-semibold hover:text-accent-ink transition-colors line-clamp-1">
                 {item.article.title}
               </Link>
             </div>
-            <span className="shrink-0 text-[var(--fg-faint)] text-[10px]">{format(new Date(item.createdAt), 'd MMM yyyy')}</span>
+            <span className="shrink-0 text-[var(--fg-faint)] text-meta">{format(new Date(item.createdAt), 'd MMM yyyy')}</span>
           </div>
           <p className="text-[var(--fg)] text-sm leading-relaxed line-clamp-3">{item.body}</p>
           {item._count.upvotedBy > 0 && (
-            <p className="text-[var(--fg-faint)] text-[10px] mt-2">{item._count.upvotedBy} upvote{item._count.upvotedBy !== 1 ? 's' : ''}</p>
+            <p className="text-[var(--fg-faint)] text-meta mt-2">{item._count.upvotedBy} upvote{item._count.upvotedBy !== 1 ? 's' : ''}</p>
           )}
         </div>
       ))}
@@ -725,7 +717,7 @@ function AccountSettingsTab({
       <div className="min-w-0 space-y-8">
       {/* Profile details */}
       <section>
-        <h3 className="text-[var(--fg)] font-bold text-sm uppercase tracking-widest mb-4">Profile Details</h3>
+        <h3 className="text-[var(--fg)] font-bold text-sm mb-4">Profile Details</h3>
         <div className="space-y-4">
           {linked && <LinkedProfileBanner where="account" published={publicNow} />}
           <DifferingDetails
@@ -735,10 +727,10 @@ function AccountSettingsTab({
             onUseShown={(field) => void chooseVersion(field, savedView.values[field])}
           />
           {choiceMessage && (
-            <p role="status" className={`text-xs ${choiceMessage.ok ? 'text-emerald-600' : 'text-red-500'}`}>{choiceMessage.text}</p>
+            <p role="status" className={`text-xs ${choiceMessage.ok ? 'text-ok' : 'text-error'}`}>{choiceMessage.text}</p>
           )}
           <div>
-            <span className="block text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-widest mb-1.5">
+            <span className="block text-[var(--fg-faint)] text-xs font-semibold mb-1.5">
               Profile Photo
             </span>
             <div className="flex items-center gap-4">
@@ -748,10 +740,10 @@ function AccountSettingsTab({
                   alt=""
                   width={64}
                   height={64}
-                  className="h-16 w-16 rounded-full object-cover ring-2 ring-gold/30 shrink-0"
+                  className="h-16 w-16 rounded-full object-cover shrink-0"
                 />
               ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gold/20 text-xl font-bold text-gold">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-xl font-bold text-accent-ink">
                   {getInitials(name || email)}
                 </div>
               )}
@@ -767,7 +759,7 @@ function AccountSettingsTab({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
-                  className="border border-[var(--border-strong)] px-4 py-2 text-xs font-bold uppercase tracking-widest text-[var(--fg)] transition-colors hover:border-gold hover:text-gold disabled:opacity-60"
+                  className="button disabled:opacity-60"
                 >
                   {uploading ? 'Uploading…' : image ? 'Change Photo' : 'Upload Photo'}
                 </button>
@@ -776,21 +768,21 @@ function AccountSettingsTab({
                     type="button"
                     onClick={handleRemoveImage}
                     disabled={uploading}
-                    className="px-2 py-2 text-xs font-semibold uppercase tracking-widest text-[var(--fg-faint)] transition-colors hover:text-red-500 disabled:opacity-60"
+                    className="px-2 py-2 text-xs font-semibold text-[var(--fg-faint)] transition-colors hover:text-error disabled:opacity-60"
                   >
                     Remove
                   </button>
                 )}
               </div>
             </div>
-            {imageError && <p className="mt-2 text-xs text-red-500">{imageError}</p>}
-            <p className="mt-2 text-[10px] leading-relaxed text-[var(--fg-faint)]">
+            {imageError && <p className="mt-2 text-xs text-error">{imageError}</p>}
+            <p className="mt-2 text-meta leading-relaxed text-[var(--fg-faint)]">
               JPEG, PNG or WebP, up to {MAX_AVATAR_BYTES / (1024 * 1024)} MB. Saved as
               soon as you choose it{linked ? ', and used on your team profile too' : ''}.
             </p>
           </div>
           <div>
-            <label className="block text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-widest mb-1.5">
+            <label className="block text-[var(--fg-faint)] text-xs font-semibold mb-1.5">
               Display Name
             </label>
             <input
@@ -799,11 +791,11 @@ function AccountSettingsTab({
               onChange={(e) => setName(e.target.value)}
               placeholder="Your name"
               maxLength={60}
-              className="w-full bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg)] text-sm px-3 py-2 outline-none focus:border-gold/60 transition-colors"
+              className="w-full border border-rule text-[var(--fg)] text-sm px-3 py-2 outline-none focus:border-ink transition-colors"
             />
           </div>
           <div>
-            <label className="block text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-widest mb-1.5">
+            <label className="block text-[var(--fg-faint)] text-xs font-semibold mb-1.5">
               Bio
             </label>
             <textarea
@@ -812,15 +804,15 @@ function AccountSettingsTab({
               placeholder="Tell us a little about yourself..."
               maxLength={MAX_BIO_LENGTH}
               rows={5}
-              className="w-full bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg)] text-sm px-3 py-2 outline-none focus:border-gold/60 transition-colors resize-none"
+              className="w-full border border-rule text-[var(--fg)] text-sm px-3 py-2 outline-none focus:border-ink transition-colors resize-none"
             />
             <div className="mt-1 flex items-start justify-between gap-3">
-              <p className="text-[var(--fg-faint)] text-[10px] leading-relaxed">
+              <p className="text-[var(--fg-faint)] text-meta leading-relaxed">
                 {linked
                   ? 'Shown on the Our Team page, your author page and under your articles.'
                   : 'Shown on your author page and under your articles. Write whatever you like.'}
               </p>
-              <p className="text-[var(--fg-faint)] text-[10px] shrink-0">
+              <p className="text-[var(--fg-faint)] text-meta shrink-0">
                 {bio.length}/{MAX_BIO_LENGTH}
               </p>
             </div>
@@ -830,51 +822,51 @@ function AccountSettingsTab({
               <DisplayTitlesPicker value={titles} onChange={setTitles} />
             ) : (
               <>
-                <span className="block text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-widest mb-1.5">
+                <span className="block text-[var(--fg-faint)] text-xs font-semibold mb-1.5">
                   Display titles
                 </span>
                 <p className="text-sm text-[var(--fg)]">
                   {titles.length > 0 ? titles.join(' \u00b7 ') : 'None set'}
                 </p>
-                <p className="text-[var(--fg-faint)] text-[10px] mt-1">
+                <p className="text-[var(--fg-faint)] text-meta mt-1">
                   Only an administrator can change your display titles.
                 </p>
               </>
             )}
           </div>
           <div>
-            <label className="block text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-widest mb-1.5">
+            <label className="block text-[var(--fg-faint)] text-xs font-semibold mb-1.5">
               Email Address
             </label>
             <input
               type="email"
               value={email}
               disabled
-              className="w-full bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-faint)] text-sm px-3 py-2 opacity-60 cursor-not-allowed"
+              className="w-full border border-rule text-[var(--fg-faint)] text-sm px-3 py-2 opacity-60 cursor-not-allowed"
             />
-            <p className="text-[var(--fg-faint)] text-[10px] mt-1">Email address cannot be changed here.</p>
+            <p className="text-[var(--fg-faint)] text-meta mt-1">Email address cannot be changed here.</p>
           </div>
           <div>
-            <label className="block text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-widest mb-1.5">
+            <label className="block text-[var(--fg-faint)] text-xs font-semibold mb-1.5">
               Role
             </label>
             <input
               type="text"
               value={role}
               disabled
-              className="w-full bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-faint)] text-sm px-3 py-2 opacity-60 cursor-not-allowed"
+              className="w-full border border-rule text-[var(--fg-faint)] text-sm px-3 py-2 opacity-60 cursor-not-allowed"
             />
-            <p className="text-[var(--fg-faint)] text-[10px] mt-1">
+            <p className="text-[var(--fg-faint)] text-meta mt-1">
               Only an administrator can change your role.
             </p>
           </div>
-          {saveError && <p role="alert" className="text-red-500 text-xs">{saveError}</p>}
+          {saveError && <p role="alert" className="text-error text-xs">{saveError}</p>}
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 bg-gold text-navy text-xs font-bold uppercase tracking-widest px-5 py-2.5 hover:bg-gold/90 disabled:opacity-60 transition-colors"
+            className="button button--primary gap-2 disabled:opacity-60"
           >
-            {saved ? <><Check size={13} /> Saved</> : saving ? 'Saving...' : <><Pencil size={13} /> Save Changes</>}
+            {saved ? <> Saved</> : saving ? 'Saving...' : <> Save Changes</>}
           </button>
         </div>
       </section>
@@ -882,29 +874,29 @@ function AccountSettingsTab({
       {/* Share the public author page (only for roles that have one) */}
       {authorPath && (
         <section>
-          <h3 className="text-[var(--fg)] font-bold text-sm uppercase tracking-widest mb-4">Share Your Author Page</h3>
+          <h3 className="text-[var(--fg)] font-bold text-sm mb-4">Share Your Author Page</h3>
           <p className="text-[var(--fg-faint)] text-xs mb-3">
             Anyone with this link can see your name, photo, biography and published articles, without signing in.
             Your email address and account settings are never shown.
           </p>
-          <div className="flex items-center gap-3 p-3 bg-[var(--bg-elevated)] border border-[var(--border)]">
+          <div className="flex items-center gap-3 p-3 border border-rule">
             <p className="flex-1 text-[var(--fg-faint)] text-xs truncate">{origin}{authorPath}</p>
             <button
               onClick={handleCopyProfile}
-              className="shrink-0 flex items-center gap-1.5 text-[var(--fg-faint)] hover:text-gold text-xs font-semibold transition-colors"
+              className="shrink-0 flex items-center gap-1.5 text-[var(--fg-faint)] hover:text-accent-ink text-xs font-semibold transition-colors"
             >
-              {copied ? <><CheckCheck size={13} className="text-gold" /> Copied</> : <><Copy size={13} /> Copy link</>}
+              {copied ? <> Copied</> : <> Copy link</>}
             </button>
           </div>
         </section>
       )}
 
-      {copyError && <p role="alert" className="text-red-500 text-xs">{copyError}</p>}
+      {copyError && <p role="alert" className="text-error text-xs">{copyError}</p>}
 
       {/* Danger zone */}
       <section>
-        <h3 className="text-red-500 font-bold text-sm uppercase tracking-widest mb-4">Danger Zone</h3>
-        <div className="border border-red-500/20 p-4">
+        <h3 className="text-error font-bold text-sm mb-4">Danger Zone</h3>
+        <div className="border border-rule p-4">
           <p className="text-[var(--fg)] text-sm font-semibold mb-1">Delete your account</p>
           <p className="text-[var(--fg-faint)] text-xs mb-4 leading-relaxed">
             Permanently delete your account and all associated data. This action cannot be undone.
@@ -912,14 +904,14 @@ function AccountSettingsTab({
           {!deleteOpen ? (
             <button
               onClick={() => setDeleteOpen(true)}
-              className="flex items-center gap-2 border border-red-500/40 text-red-500 text-xs font-bold uppercase tracking-widest px-4 py-2 hover:bg-red-500/10 transition-colors"
+              className="flex items-center gap-2 border border-error text-error text-xs font-bold px-4 py-2 hover:bg-wash transition-colors"
             >
-              <Trash2 size={13} /> Delete Account
+               Delete Account
             </button>
           ) : (
             <div className="space-y-3">
-              <div className="flex items-start gap-2 text-amber-500 bg-amber-500/10 p-3">
-                <AlertTriangle size={14} className="shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 text-warn p-3">
+                
                 <p className="text-xs leading-relaxed">
                   This will permanently delete your account, reading history, bookmarks, comments, and all other data. Type your email address to confirm.
                 </p>
@@ -929,20 +921,20 @@ function AccountSettingsTab({
                 value={confirmEmail}
                 onChange={(e) => setConfirmEmail(e.target.value)}
                 placeholder={`Type "${email}" to confirm`}
-                className="w-full bg-[var(--bg-elevated)] border border-red-500/40 text-[var(--fg)] text-sm px-3 py-2 outline-none focus:border-red-500 transition-colors"
+                className="w-full border border-error text-[var(--fg)] text-sm px-3 py-2 outline-none focus:border-error transition-colors"
               />
-              {deleteError && <p className="text-red-500 text-xs">{deleteError}</p>}
+              {deleteError && <p className="text-error text-xs">{deleteError}</p>}
               <div className="flex gap-3">
                 <button
                   onClick={handleDelete}
                   disabled={deleting || confirmEmail.toLowerCase() !== email.toLowerCase()}
-                  className="flex items-center gap-2 bg-red-600 text-white text-xs font-bold uppercase tracking-widest px-4 py-2 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="flex items-center gap-2 bg-[#9b1c1c] text-white text-xs font-bold px-4 py-2 hover:bg-[#7f1616] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
-                  <Trash2 size={13} /> {deleting ? 'Deleting...' : 'Permanently Delete'}
+                   {deleting ? 'Deleting...' : 'Permanently Delete'}
                 </button>
                 <button
                   onClick={() => { setDeleteOpen(false); setConfirmEmail(''); setDeleteError('') }}
-                  className="flex items-center gap-2 border border-[var(--border)] text-[var(--fg-faint)] text-xs font-bold uppercase tracking-widest px-4 py-2 hover:border-gold/40 hover:text-gold transition-colors"
+                  className="button gap-2"
                 >
                   <X size={13} /> Cancel
                 </button>
@@ -967,12 +959,11 @@ function AccountSettingsTab({
 
 // ─── Stats bar ────────────────────────────────────────────────────────────────
 
-function StatPill({ icon, value, label }: { icon: React.ReactNode; value: string | number; label: string }) {
+function StatPill({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="flex flex-col items-center gap-1 px-4 py-3 bg-[var(--bg-elevated)] border border-[var(--border)] min-w-[80px]">
-      <span className="text-gold/60">{icon}</span>
-      <span className="text-[var(--fg)] font-bold text-lg leading-none">{value}</span>
-      <span className="text-[var(--fg-faint)] text-[9px] font-semibold uppercase tracking-widest text-center leading-tight">{label}</span>
+    <div className="border-t border-rule-strong pt-2">
+      <dt className="text-meta text-muted">{label}</dt>
+      <dd className="mt-0.5 font-serif text-[1.5rem] font-semibold leading-none text-ink tabular-nums">{value}</dd>
     </div>
   )
 }
@@ -1018,64 +1009,54 @@ export function ProfileTabs({ initialName, email, image, createdAt, initialTab, 
 
   return (
     <div>
-      {/* Profile header */}
-      <section className="bg-navy py-12 px-4 border-b border-gold/25">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-5 mb-6">
+      {/* Profile header: paper, like the page heads elsewhere */}
+      <header className="page-wrap max-w-4xl pt-10 pb-6 sm:pt-14">
+          <div className="flex items-center gap-5 mb-8">
             {avatar ? (
-              <Image src={avatar} alt={displayName ?? ''} width={72} height={72} className="rounded-full object-cover ring-2 ring-gold/30 shrink-0" />
+              <Image src={avatar} alt={displayName ?? ''} width={72} height={72} className="h-[72px] w-[72px] rounded-full object-cover shrink-0" />
             ) : (
-              <div className="w-16 h-16 rounded-full bg-gold/20 flex items-center justify-center text-gold text-2xl font-bold shrink-0">
+              <div className="w-16 h-16 rounded-full flex items-center justify-center bg-[var(--bg-subtle)] font-serif text-ink text-2xl font-semibold shrink-0" aria-hidden="true">
                 {initials}
               </div>
             )}
             <div>
-              <h1 className="text-2xl font-bold text-cream" style={{ fontFamily: 'var(--font-serif)' }}>
+              <p className="kicker">Your profile</p>
+              <h1 className="mt-1 font-serif text-[length:var(--step-3)] font-semibold leading-tight text-ink">
                 {displayName ?? email}
               </h1>
-              <p className="text-cream/50 text-sm mt-0.5">{email}</p>
-              <div className="flex items-center gap-3 mt-1.5">
-                <p className="text-cream/35 text-xs">Member since {format(new Date(createdAt), 'MMMM yyyy')}</p>
-                {['ADMIN', 'EDITOR', 'WRITER', 'GROWTH'].includes(role) && (
-                  <span className="text-gold text-[9px] font-bold uppercase tracking-widest border border-gold/30 px-1.5 py-0.5">
-                    {role}
-                  </span>
-                )}
-                {stats?.favouriteCategory && (
-                  <span className="text-cream/40 text-[9px] font-semibold uppercase tracking-widest flex items-center gap-1">
-                    <Star size={9} className="text-gold/50" /> {stats.favouriteCategory}
-                  </span>
-                )}
-              </div>
+              <p className="mt-1 text-meta text-muted">
+                {email} · Member since {format(new Date(createdAt), 'MMMM yyyy')}
+                {['ADMIN', 'EDITOR', 'WRITER', 'GROWTH'].includes(role) && <> · {roleLabel(role)}</>}
+                {stats?.favouriteCategory && <> · Reads most in {stats.favouriteCategory}</>}
+              </p>
             </div>
           </div>
 
           {/* Stats pills */}
           {stats && (
-            <div className="flex flex-wrap gap-2">
-              <StatPill icon={<BookMarked size={14} />} value={stats.totalRead} label="Read" />
-              <StatPill icon={<BookOpen size={14} />} value={stats.totalInProgress} label="In Progress" />
-              <StatPill icon={<Bookmark size={14} />} value={stats.totalSaved} label="Saved" />
-              <StatPill icon={<Vote size={14} />} value={stats.totalDebateVotes} label="Votes" />
-              <StatPill icon={<MessageSquare size={14} />} value={stats.totalComments} label="Comments" />
+            <dl className="grid grid-cols-3 gap-x-6 gap-y-4 sm:grid-cols-7">
+              <StatPill value={stats.totalRead} label="Read" />
+              <StatPill value={stats.totalInProgress} label="In Progress" />
+              <StatPill value={stats.totalSaved} label="Saved" />
+              <StatPill value={stats.totalDebateVotes} label="Votes" />
+              <StatPill value={stats.totalComments} label="Comments" />
               {stats.readingStreak > 1 && (
-                <StatPill icon={<Flame size={14} />} value={`${stats.readingStreak}d`} label="Streak" />
+                <StatPill value={`${stats.readingStreak}d`} label="Streak" />
               )}
               {stats.readingTimeSavedMins >= 5 && (
-                <StatPill icon={<Clock size={14} />} value={stats.readingTimeSavedMins >= 60 ? `${Math.round(stats.readingTimeSavedMins / 60)}h` : `${stats.readingTimeSavedMins}m`} label="Reading time" />
+                <StatPill value={stats.readingTimeSavedMins >= 60 ? `${Math.round(stats.readingTimeSavedMins / 60)}h` : `${stats.readingTimeSavedMins}m`} label="Reading time" />
               )}
-            </div>
+            </dl>
           )}
           {statsError && (
-            <p role="alert" className="mt-3 text-xs text-red-300">
+            <p role="alert" className="mt-3 text-xs text-error">
               Profile statistics could not be loaded: {statsError}
             </p>
           )}
-        </div>
-      </section>
+      </header>
 
       {/* Tab nav */}
-      <div className="border-b border-[var(--border)] bg-[var(--bg)]">
+      <div className="border-b border-rule bg-[var(--bg)]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex gap-0 overflow-x-auto" aria-label="Profile tabs">
             {TABS.map((tab) => (
@@ -1083,14 +1064,13 @@ export function ProfileTabs({ initialName, email, image, createdAt, initialTab, 
                 key={tab.id}
                 aria-label={tab.label}
                 onClick={() => handleTabChange(tab.id)}
-                className={`flex items-center gap-2 px-4 py-3.5 text-[11px] font-bold uppercase tracking-widest whitespace-nowrap border-b-2 transition-colors duration-150 ${
+                className={`px-3 py-3 text-ui whitespace-nowrap border-b-2 transition-colors duration-150 ${
                   activeTab === tab.id
-                    ? 'border-gold text-gold'
+                    ? 'border-ink text-ink font-semibold'
                     : 'border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]'
                 }`}
               >
-                {tab.icon}
-                <span className="hidden sm:inline">{tab.label}</span>
+                {tab.label}
               </button>
             ))}
           </nav>
@@ -1123,16 +1103,16 @@ export function ProfileTabs({ initialName, email, image, createdAt, initialTab, 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
           <Link
             href={`/category/${stats.favouriteCategory.toLowerCase()}`}
-            className="flex items-center gap-3 p-4 border border-[var(--border)] hover:border-gold/40 transition-colors group"
+            className="flex items-center gap-3 py-4 border-b border-rule group"
           >
-            <TrendingUp size={16} className="text-gold/60 shrink-0" />
+            
             <div>
-              <p className="text-[var(--fg)] text-sm font-semibold group-hover:text-gold transition-colors">
+              <p className="text-[var(--fg)] text-sm font-semibold group-hover:text-accent-ink transition-colors">
                 More from {stats.favouriteCategory}
               </p>
               <p className="text-[var(--fg-faint)] text-xs">Your most read category</p>
             </div>
-            <ChevronRight size={14} className="text-[var(--fg-faint)] ml-auto group-hover:text-gold transition-colors" />
+            
           </Link>
         </div>
       )}

@@ -2,7 +2,6 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Link2 } from 'lucide-react'
 import type { SharedField, SharedProfileView } from '@/lib/profileFields'
 
 /**
@@ -19,17 +18,16 @@ export function LinkedProfileBanner({
   published: boolean
 }) {
   return (
-    <div className="border border-gold/40 bg-navy p-4 sm:p-5 text-cream" data-testid="linked-profile-banner">
+    <div className="border-l-2 border-gold py-1 pl-4 text-ink" data-testid="linked-profile-banner">
       <div className="flex items-start gap-3">
-        <Link2 size={18} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
         <div className="min-w-0 space-y-2">
-          <p className="text-sm font-bold uppercase tracking-widest text-gold">One profile, everywhere</p>
-          <p className="text-sm leading-relaxed text-cream/80">
+          <p className="text-ui font-semibold text-ink">One profile, everywhere</p>
+          <p className="text-ui leading-relaxed text-muted">
             Your name, photo and biography {where === 'account' ? 'here' : 'on this page'} are the same ones used on the
             Our Team page, your author page and under your articles. Saving them {where === 'account' ? 'here' : 'on this page'} or{' '}
             {where === 'account' ? 'in your editorial Team Profile' : 'on your account page'} updates all of them.
           </p>
-          <p className="text-xs text-cream/55">
+          <p className="text-meta text-muted">
             {published
               ? 'Your team profile is published on the Our Team page.'
               : 'Your team profile is hidden: it is not on the Our Team page. Only an administrator can publish it.'}{' '}
@@ -37,10 +35,10 @@ export function LinkedProfileBanner({
           </p>
           <Link
             href={where === 'account' ? '/editorial/team-profile' : '/profile?tab=settings'}
-            className="inline-flex min-h-[40px] items-center gap-2 border border-gold/50 px-4 text-xs font-bold uppercase tracking-widest text-gold transition-colors hover:bg-gold hover:text-navy"
+            className="text-link text-ui"
           >
             {where === 'account' ? 'Open your Team Profile' : 'Open your account page'}
-            <ArrowRight size={13} aria-hidden="true" />
+            
           </Link>
         </div>
       </div>
@@ -72,7 +70,7 @@ export function DifferingDetails({
   return (
     <section
       aria-labelledby="differing-details-heading"
-      className="border border-amber-500/40 bg-amber-500/5 p-4"
+      className="border border-warn p-4"
       data-testid="differing-details"
     >
       <h4 id="differing-details-heading" className="text-sm font-bold text-[var(--fg)]">
@@ -87,8 +85,8 @@ export function DifferingDetails({
           const accountValue = view.accountDiffers[field] ?? null
           const shownValue = view.values[field]
           return (
-            <li key={field} className="border-t border-amber-500/20 pt-3" data-testid={`differs-${field}`}>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--fg-faint)]">{LABEL[field]} under your articles</p>
+            <li key={field} className="border-t border-rule pt-3" data-testid={`differs-${field}`}>
+              <p className="text-meta font-bold text-[var(--fg-faint)]">{LABEL[field]} under your articles</p>
               {field === 'image' ? (
                 accountValue ? (
                   <Image src={accountValue} alt="Your account photo" width={48} height={48} className="mt-1 h-12 w-12 rounded-full object-cover" />
@@ -106,7 +104,7 @@ export function DifferingDetails({
                     type="button"
                     disabled={busy}
                     onClick={() => onUseAccount(field, accountValue)}
-                    className="min-h-[36px] border border-[var(--border-strong)] px-3 text-[11px] font-bold uppercase tracking-widest text-[var(--fg)] hover:border-gold hover:text-gold disabled:opacity-60"
+                    className="button disabled:opacity-60"
                   >
                     Use this version
                   </button>
@@ -116,7 +114,7 @@ export function DifferingDetails({
                     type="button"
                     disabled={busy}
                     onClick={() => onUseShown(field)}
-                    className="min-h-[36px] border border-[var(--border-strong)] px-3 text-[11px] font-bold uppercase tracking-widest text-[var(--fg)] hover:border-gold hover:text-gold disabled:opacity-60"
+                    className="button disabled:opacity-60"
                   >
                     {field === 'image' ? 'Use your team photo everywhere' : `Use the team profile ${field === 'bio' ? 'biography' : 'name'} everywhere`}
                   </button>

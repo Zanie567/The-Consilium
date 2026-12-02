@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -77,84 +76,87 @@ export function SignUpForm() {
         type="button"
         onClick={handleGoogleSignUp}
         disabled={googleLoading}
-        className="w-full bg-[var(--bg-elevated)] border border-[var(--border)] px-4 py-3 text-[var(--fg)] text-sm font-bold uppercase tracking-widest hover:bg-[var(--bg-hover,var(--bg-elevated))] transition-colors disabled:opacity-60 flex items-center justify-center gap-3 shadow-[var(--shadow-card)]"
+        className="button w-full gap-3 disabled:opacity-60"
       >
         <GoogleIcon />
         {googleLoading ? 'Redirecting...' : 'Continue with Google'}
       </button>
 
-      <p className="text-center text-[var(--fg-faint)] text-xs">
+      <p className="text-meta text-faint">
         By continuing with Google you agree to our{' '}
-        <Link href="/privacy" className="text-gold hover:underline" target="_blank">Privacy Policy</Link>{' '}
+        <Link href="/privacy" className="underline" target="_blank">Privacy Policy</Link>{' '}
         and{' '}
-        <Link href="/terms" className="text-gold hover:underline" target="_blank">Terms of Service</Link>.
+        <Link href="/terms" className="underline" target="_blank">Terms of Service</Link>.
       </p>
 
       <div className="relative flex items-center gap-4">
-        <div className="flex-1 h-px bg-[var(--border)]" />
-        <span className="text-[var(--fg-faint)] text-xs uppercase tracking-widest">or</span>
-        <div className="flex-1 h-px bg-[var(--border)]" />
+        <div className="flex-1 h-px bg-rule" />
+        <span className="text-faint text-meta">or</span>
+        <div className="flex-1 h-px bg-rule" />
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-[var(--bg-elevated)] border border-[var(--border)] p-8 space-y-5 shadow-[var(--shadow-card)]"
+        className="space-y-5"
       >
         {error && (
-          <div className="bg-red-50 border border-red-200 px-4 py-3 text-red-700 text-sm dark:bg-red-900/20 dark:border-red-500/30 dark:text-red-400">
+          <div className="form-error">
             {error}
           </div>
         )}
 
         <div>
-          <label className="block text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest mb-2">
+          <label htmlFor="signup-name" className="form-label mb-2">
             Full Name
           </label>
           <input
+            id="signup-name"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="w-full bg-[var(--bg)] border border-[var(--border)] px-4 py-3 text-[var(--fg)] text-base sm:text-sm placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-gold transition-colors"
+            className="field w-full"
             placeholder="Your name"
           />
         </div>
 
         <div>
-          <label className="block text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest mb-2">
+          <label htmlFor="signup-email" className="form-label mb-2">
             Email
           </label>
           <input
+            id="signup-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full bg-[var(--bg)] border border-[var(--border)] px-4 py-3 text-[var(--fg)] text-base sm:text-sm placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-gold transition-colors"
+            className="field w-full"
             placeholder="you@example.com"
           />
         </div>
 
         <div>
-          <label className="block text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest mb-2">
+          <label htmlFor="signup-password" className="form-label mb-2">
             Password
           </label>
           <div className="relative">
             <input
+            id="signup-password"
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={8}
-              className="w-full bg-[var(--bg)] border border-[var(--border)] px-4 py-3 pr-11 text-[var(--fg)] text-base sm:text-sm placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-gold transition-colors"
+              className="field w-full pr-16"
               placeholder="At least 8 characters"
             />
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center text-[var(--fg-faint)] hover:text-[var(--fg-muted)] transition-colors"
+              className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 items-center px-3 text-meta font-semibold text-muted hover:text-ink transition-colors"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? 'Hide' : 'Show'}
             </button>
           </div>
         </div>
@@ -168,13 +170,13 @@ export function SignUpForm() {
               required
               className="mt-0.5 w-4 h-4 shrink-0 accent-navy cursor-pointer"
             />
-            <span className="text-[var(--fg-muted)] text-xs leading-relaxed">
+            <span className="text-muted text-meta leading-relaxed">
               I have read and agree to the{' '}
-              <Link href="/privacy" className="text-gold hover:underline" target="_blank">
+              <Link href="/privacy" className="underline" target="_blank">
                 Privacy Policy
               </Link>{' '}
               and{' '}
-              <Link href="/terms" className="text-gold hover:underline" target="_blank">
+              <Link href="/terms" className="underline" target="_blank">
                 Terms of Service
               </Link>
               .
@@ -185,7 +187,7 @@ export function SignUpForm() {
         <button
           type="submit"
           disabled={loading || !agreed}
-          className="w-full bg-navy text-gold py-3 text-sm font-bold uppercase tracking-widest hover:bg-navy-dark transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          className="button button--primary w-full disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {loading ? 'Creating account...' : 'Create Account'}
         </button>

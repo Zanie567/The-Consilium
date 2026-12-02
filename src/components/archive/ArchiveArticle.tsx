@@ -11,20 +11,11 @@ export type ArchiveArticleData = Prisma.ArticleGetPayload<{ select: typeof DISCO
 const MAX_ROW_TOPICS = 3
 
 /**
- * What fills the picture box when an article has no cover (or its cover cannot be shown): the
- * publication's monogram on navy. Never a stock photograph standing in for a real cover.
+ * What fills the picture box when an article has no cover (or its cover cannot be shown): an empty
+ * frame in the page's subtle tone. No monogram and never a stock photograph standing in for a cover.
  */
-function CoverPlaceholder({ large = false }: { large?: boolean }) {
-  return (
-    <div className="archive-placeholder absolute inset-0 flex items-center justify-center" aria-hidden="true">
-      <span
-        className={`select-none font-bold ${large ? 'text-6xl sm:text-7xl' : 'text-2xl sm:text-4xl'}`}
-        style={{ fontFamily: 'var(--font-serif)' }}
-      >
-        TC
-      </span>
-    </div>
-  )
+function CoverPlaceholder() {
+  return <div className="archive-placeholder absolute inset-0" aria-hidden="true" />
 }
 
 /**
@@ -36,7 +27,7 @@ function Byline({ article, className = '' }: { article: ArchiveArticleData; clas
   const topics = article.tags.slice(0, MAX_ROW_TOPICS)
   const hiddenTopics = article.tags.length - topics.length
   return (
-    <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.8rem] text-[var(--fg-muted)] ${className}`}>
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 text-meta text-[var(--fg-muted)] ${className}`}>
       <span>
         By{' '}
         <Link
@@ -95,15 +86,14 @@ export function ArchiveLead({ article }: { article: ArchiveArticleData }) {
           alt=""
           eager
           sizes="(min-width: 1280px) 660px, (min-width: 1024px) 56vw, 100vw"
-          fallback={<CoverPlaceholder large />}
+          fallback={<CoverPlaceholder />}
         />
       </div>
       <div className="flex flex-col justify-center lg:col-span-5">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--fg-muted)]">Latest</p>
+        <p className="mb-4 text-xs font-semibold text-[var(--fg-muted)]">Latest</p>
         <Kicker article={article} />
         <h2
-          className="mt-4 text-balance text-3xl font-bold leading-[1.12] text-[var(--fg)] sm:text-4xl lg:text-[2.6rem]"
-          style={{ fontFamily: 'var(--font-serif)' }}
+          className="mt-4 text-balance text-3xl font-bold leading-[1.12] text-[var(--fg)] sm:text-4xl lg:text-[2.6rem] font-serif"
         >
           <Link href={`/articles/${article.slug}`} className="archive-title">
             {article.title}
@@ -136,8 +126,7 @@ export function ArchiveRow({ article, eager = false }: { article: ArchiveArticle
       <div className="order-1 min-w-0 sm:order-2">
         <Kicker article={article} />
         <h3
-          className="mt-2.5 text-pretty text-[1.2rem] font-bold leading-snug text-[var(--fg)] sm:text-2xl sm:leading-[1.2]"
-          style={{ fontFamily: 'var(--font-serif)' }}
+          className="mt-2.5 text-pretty text-[1.2rem] font-bold leading-snug text-[var(--fg)] sm:text-2xl sm:leading-[1.2] font-serif"
         >
           <Link href={`/articles/${article.slug}`} className="archive-title">
             {article.title}

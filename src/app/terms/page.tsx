@@ -11,24 +11,17 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="mb-12 pb-8 border-b border-[var(--border)]">
-          <p className="text-gold text-[0.65rem] font-bold uppercase tracking-[0.3em] mb-4">
-            Legal
-          </p>
-          <h1
-            className="text-4xl sm:text-5xl font-bold text-[var(--fg)] leading-tight mb-5"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            Terms of Service
-          </h1>
-          <p className="text-[var(--fg-muted)] text-lg leading-relaxed">
+    <div className="bg-[var(--bg)]">
+      <div className="page-wrap page-wrap--text pt-10 pb-20 lg:pt-14">
+        <header className="mb-10 pb-8 border-b border-rule">
+          <p className="kicker">Legal</p>
+          <h1 className="page-title mt-2">Terms of Service</h1>
+          <p className="standfirst mt-4">
             These are the terms for using The Consilium. They are short and written in plain
             English. By using the site, you are agreeing to them.
           </p>
-          <p className="text-[var(--fg-faint)] text-sm mt-4">Last updated: 7 April 2026</p>
-        </div>
+          <p className="meta mt-4">Last updated: 7 April 2026</p>
+        </header>
 
         <div className="prose-consilium space-y-10">
 
@@ -68,7 +61,7 @@ export default function TermsPage() {
             <p>
               We may edit, correct, or remove any content where we consider it necessary.
               Significant changes to published articles are handled according to our{' '}
-              <Link href="/corrections" className="text-gold hover:underline">
+              <Link href="/corrections" className="text-accent-ink hover:underline">
                 Corrections Policy
               </Link>
               .
@@ -104,7 +97,7 @@ export default function TermsPage() {
             </p>
             <p>
               These terms are governed by the laws of Scotland. You may also want to read our{' '}
-              <Link href="/privacy" className="text-gold hover:underline">
+              <Link href="/privacy" className="text-accent-ink hover:underline">
                 Privacy Policy
               </Link>
               , which explains how we handle any personal data.
@@ -113,12 +106,12 @@ export default function TermsPage() {
 
         </div>
 
-        <div className="mt-14 pt-8 border-t border-[var(--border)]">
+        <div className="mt-14 pt-8 border-t border-rule">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-gold text-xs font-bold uppercase tracking-widest hover:gap-3 transition-all duration-200 group"
+            className="inline-flex items-center gap-2 text-accent-ink text-xs font-bold hover:gap-3 transition-all duration-200 group"
           >
-            <span className="transition-transform duration-200 group-hover:-translate-x-1">&larr;</span>
+            <span className="transition-transform duration-200">&larr;</span>
             Back to Homepage
           </Link>
         </div>

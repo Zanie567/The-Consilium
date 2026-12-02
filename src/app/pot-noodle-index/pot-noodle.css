@@ -6,33 +6,18 @@
 @layer components {
   .pni-page { --pni-label: #f7d94c; --pni-label-ink: #1a2744; }
 
-  /* Hero: a faint woven texture, like a noodle block seen very close, kept below 5% contrast. */
-  .pni-hero-texture {
-    background-image:
-      repeating-radial-gradient(circle at 18% 120%, rgba(201, 162, 39, 0.07) 0 1px, transparent 1px 22px),
-      repeating-radial-gradient(circle at 82% -20%, rgba(250, 248, 243, 0.035) 0 1px, transparent 1px 18px);
-  }
 
   .pni-status {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    font-size: 0.8rem;
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
     color: #c9a227;
   }
   .pni-status-dot { position: relative; width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: #c9a227; }
-  .pni-status-dot::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    border-radius: 9999px;
-    border: 1px solid rgba(201, 162, 39, 0.6);
-    animation: pni-pulse 2.4s ease-out infinite;
-  }
-  @keyframes pni-pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  /* A still dot: the words say whether prices are being collected; a pulse added nothing. */
 
   /* ── The shelf-edge label ──────────────────────────────────────────── */
   .pni-label-wrap { position: relative; margin: 0; width: min(100%, 22rem); padding-top: 1.25rem; }
@@ -53,13 +38,7 @@
     border-top: 5px solid #e4c42f;
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(26, 39, 68, 0.12);
     transform-origin: 50% 0;
-    animation: pni-swing 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-  }
-  @keyframes pni-swing {
-    0% { transform: rotate(-9deg); opacity: 0; }
-    35% { transform: rotate(4deg); opacity: 1; }
-    65% { transform: rotate(-1.6deg); }
-    100% { transform: rotate(-0.6deg); }
+    transform: rotate(-0.6deg);
   }
   .pni-label-top, .pni-label-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
   .pni-label-top { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; }
@@ -96,22 +75,18 @@
   }
 
   /* ── Sections ──────────────────────────────────────────────────────── */
-  .pni-questions { border-top: 2px solid #c9a227; }
+  .pni-questions { border-top: 2px solid var(--rule-strong); }
   .pni-questions li { padding: 1.25rem 0; border-bottom: 1px solid var(--border-strong); }
 
+  /* Step numbers as plain numerals: the order matters, a ringed badge did not. */
   .pni-step-number {
-    display: inline-flex;
-    width: 2.5rem;
-    height: 2.5rem;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #c9a227;
-    background: var(--bg);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: #8a6d14;
+    display: block;
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1;
+    font-variant-numeric: lining-nums;
+    color: var(--fg-faint);
   }
-  .dark .pni-step-number { color: #c9a227; }
 
   .pni-form-pending {
     border: 1px dashed var(--border-strong);

@@ -11,24 +11,17 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="mb-12 pb-8 border-b border-[var(--border)]">
-          <p className="text-gold text-[0.65rem] font-bold uppercase tracking-[0.3em] mb-4">
-            Legal
-          </p>
-          <h1
-            className="text-4xl sm:text-5xl font-bold text-[var(--fg)] leading-tight mb-5"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            Privacy Policy
-          </h1>
-          <p className="text-[var(--fg-muted)] text-lg leading-relaxed">
+    <div className="bg-[var(--bg)]">
+      <div className="page-wrap page-wrap--text pt-10 pb-20 lg:pt-14">
+        <header className="mb-10 pb-8 border-b border-rule">
+          <p className="kicker">Legal</p>
+          <h1 className="page-title mt-2">Privacy Policy</h1>
+          <p className="standfirst mt-4">
             This policy sets out what data we collect, why we collect it, how long we keep it, and
             what rights you have over it.
           </p>
-          <p className="text-[var(--fg-faint)] text-sm mt-4">Last updated: 27 October 2026</p>
-        </div>
+          <p className="meta mt-4">Last updated: 27 October 2026</p>
+        </header>
 
         <div className="prose-consilium space-y-10">
           <section>
@@ -297,12 +290,12 @@ export default function PrivacyPage() {
           </section>
         </div>
 
-        <div className="mt-14 pt-8 border-t border-[var(--border)]">
+        <div className="mt-14 pt-8 border-t border-rule">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-gold text-xs font-bold uppercase tracking-widest hover:gap-3 transition-all duration-200 group"
+            className="inline-flex items-center gap-2 text-accent-ink text-xs font-bold hover:gap-3 transition-all duration-200 group"
           >
-            <span className="transition-transform duration-200 group-hover:-translate-x-1">
+            <span className="transition-transform duration-200">
               &larr;
             </span>
             Back to Homepage

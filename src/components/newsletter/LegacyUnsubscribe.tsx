@@ -30,7 +30,7 @@ export function LegacyUnsubscribe({ email, legacyToken }: { email: string; legac
         {state === 'loading' ? 'Unsubscribing…' : 'Unsubscribe'}
       </button>
       {state === 'error' && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+        <p role="alert" className="text-sm text-error">
           This link is not valid any more. Request a preferences link below instead.
         </p>
       )}

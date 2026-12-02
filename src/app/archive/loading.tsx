@@ -3,25 +3,25 @@
  * sent at once and the list streams in after) and while moving between pages or filters.
  *
  * It mirrors the page's own boxes (header, filter bar, a lead article, then rows) so nothing
- * jumps when the real content replaces it. The shimmer stops under prefers-reduced-motion
+ * jumps when the real content replaces it. The placeholders are flat and do not move
  * (globals.css).
  */
 export default function ArchiveLoading() {
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <header className="border-b-2 border-gold bg-navy">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <h1 className="text-5xl font-bold text-gold sm:text-6xl" style={{ fontFamily: 'var(--font-serif)' }}>
+    <div className="bg-[var(--bg)]">
+      <header className="page-wrap page-head">
+        <div>
+          <h1 className="page-title">
             Archive
           </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-cream/75 sm:text-lg">
+          <p className="standfirst mt-3 max-w-[40rem]">
             Every article The Consilium has published, newest first. Search by headline, author or topic, or narrow
             the list by format.
           </p>
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8" role="status" aria-label="Loading the archive">
+      <div className="page-wrap pb-16 pt-8 sm:pt-10" role="status" aria-label="Loading the archive">
         <div aria-hidden="true">
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="skeleton-shimmer h-12 flex-1" />

@@ -48,7 +48,7 @@ export function PredictionForm({ eventId, unitLabel, minValue, maxValue, current
     <form onSubmit={submit} className="space-y-3">
       <label
         htmlFor="prediction-value"
-        className="block text-xs uppercase tracking-widest text-[var(--fg-muted)]"
+        className="block text-xs text-[var(--fg-muted)]"
       >
         Your prediction
       </label>
@@ -67,7 +67,7 @@ export function PredictionForm({ eventId, unitLabel, minValue, maxValue, current
             }}
             min={minValue}
             max={maxValue}
-            className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 pr-14 text-lg text-[var(--fg)] focus:border-gold focus:outline-none"
+            className="w-full border border-rule bg-[var(--bg)] px-3 py-2 pr-14 text-lg text-[var(--fg)] focus:border-ink focus:outline-none"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[var(--fg-faint)]">
             {unitLabel}
@@ -76,7 +76,7 @@ export function PredictionForm({ eventId, unitLabel, minValue, maxValue, current
         <button
           type="submit"
           disabled={saving || refreshing}
-          className="rounded bg-gold px-5 py-2.5 text-sm font-semibold text-navy transition-opacity hover:opacity-85 disabled:opacity-50"
+          className="button button--primary disabled:opacity-50"
         >
           {saving ? 'Saving...' : currentValue !== null ? 'Update prediction' : 'Submit prediction'}
         </button>
@@ -85,9 +85,9 @@ export function PredictionForm({ eventId, unitLabel, minValue, maxValue, current
         Allowed range: {minValue} to {maxValue} {unitLabel}. You can revise your answer any time
         before the deadline.
       </p>
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-error">{error}</p>}
       {saved && !error && (
-        <p className="text-sm text-emerald-600">Saved. Good luck with the release.</p>
+        <p className="text-sm text-ok">Saved. Good luck with the release.</p>
       )}
     </form>
   )

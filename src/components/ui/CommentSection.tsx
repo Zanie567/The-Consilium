@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { formatDistanceToNow, format, isAfter, subDays } from 'date-fns'
-import { ThumbsUp, Reply, Trash2, Flag, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 import { apiRequest, asApiError } from '@/lib/apiClient'
 
@@ -54,8 +54,8 @@ function initials(name: string | null | undefined): string {
 
 function Avatar({ user }: { user: CommentUser }) {
   return (
-    <div className="w-7 h-7 rounded-full bg-gold/20 flex items-center justify-center shrink-0">
-      <span className="text-gold text-[10px] font-bold">{initials(user.name)}</span>
+    <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 bg-[var(--bg-subtle)]" aria-hidden="true">
+      <span className="text-muted text-meta font-semibold">{initials(user.name)}</span>
     </div>
   )
 }
@@ -109,16 +109,16 @@ function Composer({ articleId, parentId, onSuccess, onCancel, autoFocus }: Compo
         placeholder={parentId ? 'Write a reply…' : 'Join the discussion…'}
         maxLength={1000}
         rows={3}
-        className="w-full bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] text-sm p-3 resize-none focus:outline-none focus:border-gold transition-colors"
+        className="field w-full resize-none"
       />
       <div className="flex items-center justify-between mt-1.5">
-        <span className="text-[var(--fg-faint)] text-[10px]">{body.length}/1000</span>
+        <span className="text-[var(--fg-faint)] text-meta">{body.length}/1000</span>
         <div className="flex gap-2">
           {onCancel && (
             <button
               type="button"
               onClick={onCancel}
-              className="text-[var(--fg-faint)] text-xs px-3 py-1.5 hover:text-[var(--fg)] transition-colors"
+              className="text-muted text-meta font-semibold px-3 py-1.5 hover:text-ink"
             >
               Cancel
             </button>
@@ -126,13 +126,13 @@ function Composer({ articleId, parentId, onSuccess, onCancel, autoFocus }: Compo
           <button
             type="submit"
             disabled={loading || body.trim().length < 3}
-            className="bg-navy text-cream text-xs font-bold uppercase tracking-widest px-4 py-1.5 hover:bg-navy/90 disabled:opacity-50 transition-colors"
+            className="button button--primary disabled:opacity-50"
           >
             {loading ? '…' : 'Post'}
           </button>
         </div>
       </div>
-      {error && <p className="text-red-600 text-xs mt-1">{error}</p>}
+      {error && <p className="form-error mt-2">{error}</p>}
     </form>
   )
 }
@@ -217,22 +217,23 @@ function SingleComment({
       <Avatar user={comment.user} />
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2 mb-1">
-          <span className="text-xs font-semibold text-[var(--fg)]">{comment.user.name ?? 'Anonymous'}</span>
-          <span className="text-[var(--fg-faint)] text-[10px]">{timeLabel(comment.createdAt)}</span>
+          <span className="text-ui font-semibold text-ink">{comment.user.name ?? 'Anonymous'}</span>
+          <span className="text-[var(--fg-faint)] text-meta">{timeLabel(comment.createdAt)}</span>
         </div>
-        <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{comment.body}</p>
+        <p className="text-ui text-ink leading-relaxed">{comment.body}</p>
 
         {/* Actions */}
         <div className="flex items-center gap-3 mt-2">
           <button
             onClick={toggleUpvote}
             disabled={!currentUser || actionPending}
-            className={`flex items-center gap-1 text-[10px] font-semibold transition-colors ${
-              upvoted ? 'text-gold' : 'text-[var(--fg-faint)] hover:text-gold'
+            aria-pressed={upvoted}
+            className={`flex items-center gap-1 text-meta font-semibold transition-colors ${
+              upvoted ? 'text-accent-ink' : 'text-[var(--fg-faint)] hover:text-accent-ink'
             }`}
           >
-            <ThumbsUp size={11} />
-            {upvotes > 0 && upvotes}
+            Upvote
+            {upvotes > 0 && <span className="tabular-nums">{upvotes}</span>}
           </button>
 
           {!isReply && currentUser && (
@@ -240,9 +241,9 @@ function SingleComment({
               onClick={() => {
                 setShowReply((v) => !v)
               }}
-              className="flex items-center gap-1 text-[10px] font-semibold text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors"
+              className="flex items-center gap-1 text-meta font-semibold text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors"
             >
-              <Reply size={11} />
+              
               Reply
             </button>
           )}
@@ -251,10 +252,8 @@ function SingleComment({
             <button
               onClick={handleDelete}
               disabled={actionPending}
-              className="flex items-center gap-1 text-[10px] font-semibold text-[var(--fg-faint)] hover:text-red-500 transition-colors"
-            >
-              <Trash2 size={11} />
-            </button>
+              className="flex items-center gap-1 text-meta font-semibold text-[var(--fg-faint)] hover:text-error transition-colors"
+            >Delete</button>
           )}
 
           {currentUser && !isOwner && (
@@ -263,17 +262,16 @@ function SingleComment({
               disabled={reported || actionPending}
               aria-label={reported ? 'Comment reported' : 'Report this comment'}
               title={reported ? 'You reported this comment' : 'Report this comment'}
-              className={`flex items-center gap-1 text-[10px] font-semibold transition-colors ${
-                reported ? 'text-gold' : 'text-[var(--fg-faint)] hover:text-[var(--fg)]'
+              className={`flex items-center gap-1 text-meta font-semibold transition-colors ${
+                reported ? 'text-accent-ink' : 'text-[var(--fg-faint)] hover:text-[var(--fg)]'
               }`}
             >
-              <Flag size={11} />
-              {reported ? 'Reported' : ''}
+              {reported ? 'Reported' : 'Report'}
             </button>
           )}
         </div>
         {actionError && (
-          <p role="alert" className="text-red-600 text-xs mt-2">{actionError}</p>
+          <p role="alert" className="form-error mt-2">{actionError}</p>
         )}
 
         {/* Reply composer */}
@@ -299,13 +297,13 @@ function SingleComment({
             {!showReplies ? (
               <button
                 onClick={() => setShowReplies(true)}
-                className="flex items-center gap-1 mt-2 text-[10px] font-semibold text-[var(--fg-faint)] hover:text-gold transition-colors"
+                className="flex items-center gap-1 mt-2 text-meta font-semibold text-[var(--fg-faint)] hover:text-accent-ink transition-colors"
               >
                 <ChevronDown size={11} />
                 Show {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
               </button>
             ) : (
-              <div className="mt-2 border-l border-[var(--border)] pl-3">
+              <div className="mt-2 border-l border-rule pl-3">
                 {(comment.replies ?? []).map((reply) => (
                   <SingleComment
                     key={reply.id}
@@ -390,14 +388,11 @@ export function CommentSection({ articleId }: Props) {
   }
 
   return (
-    <div className="mt-14 pt-10 border-t border-[var(--border)]">
-      <h2
-        className="text-lg font-bold text-[var(--fg)] mb-6"
-        style={{ fontFamily: 'var(--font-serif)' }}
-      >
+    <div className="mt-14 pt-8 border-t border-rule-strong">
+      <h2 className="section-heading mb-6">
         Discussion
         {total > 0 && (
-          <span className="ml-2 text-[var(--fg-faint)] text-sm font-normal">({total})</span>
+          <span className="ml-2 font-sans text-ui font-normal text-muted">{total}</span>
         )}
       </h2>
 
@@ -410,9 +405,9 @@ export function CommentSection({ articleId }: Props) {
           <Composer articleId={articleId} onSuccess={handleNewComment} />
         </div>
       ) : (
-        <div className="mb-8 p-4 bg-[var(--bg-subtle)] border border-[var(--border)] text-center">
-          <p className="text-[var(--fg-muted)] text-sm">
-            <a href="/login" className="text-gold hover:underline font-semibold">Sign in</a>
+        <div className="mb-8 border-y border-rule py-3">
+          <p className="text-muted text-ui">
+            <a href="/login" className="text-link">Sign in</a>
             {' '}to join the discussion.
           </p>
         </div>
@@ -439,13 +434,13 @@ export function CommentSection({ articleId }: Props) {
           </p>
           <button
             onClick={fetchComments}
-            className="text-gold text-xs font-bold uppercase tracking-widest border border-gold/50 px-4 py-2 hover:bg-gold hover:text-navy transition-colors"
+            className="button"
           >
             Retry
           </button>
         </div>
       ) : comments.length === 0 ? (
-        <p className="text-[var(--fg-faint)] text-sm text-center py-8">
+        <p className="text-muted text-ui py-6">
           No comments yet. Be the first to share your thoughts.
         </p>
       ) : (

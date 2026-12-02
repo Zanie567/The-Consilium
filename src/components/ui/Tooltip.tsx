@@ -15,8 +15,8 @@ interface TooltipProps {
 }
 
 const variantClass = {
-  dark:       'bg-gray-900 text-white border border-gray-700/60 shadow-xl',
-  editorial:  'bg-navy text-gold border border-gold/25 shadow-xl',
+  dark:       'bg-gray-900 text-white border border-gray-700/60',
+  editorial:  'bg-navy text-gold border border-gold/25',
 }
 
 export function Tooltip({

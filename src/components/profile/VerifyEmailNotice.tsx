@@ -27,19 +27,19 @@ export function VerifyEmailNotice({ email }: { email: string }) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
-      <div role="status" className="flex flex-wrap items-center justify-between gap-3 border border-gold/40 bg-[var(--bg-elevated)] p-4">
+      <div role="status" className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-gold py-1 pl-4">
         <div>
-          <p className="text-sm font-bold text-[var(--fg)]">Confirm your email</p>
-          <p className="text-sm text-[var(--fg-muted)]">
+          <p className="text-ui font-semibold text-ink">Confirm your email</p>
+          <p className="text-ui text-muted">
             If you have been invited to join The Consilium team, confirming {email} switches your access on.
           </p>
-          {state && <p className={`mt-1 text-sm ${state.ok ? 'text-emerald-600' : 'text-red-500'}`}>{state.text}</p>}
+          {state && <p className={`mt-1 text-sm ${state.ok ? 'text-ok' : 'text-error'}`}>{state.text}</p>}
         </div>
         <button
           type="button"
           onClick={send}
           disabled={sending}
-          className="min-h-[44px] bg-navy px-5 text-xs font-bold uppercase tracking-widest text-cream disabled:opacity-60"
+          className="button button--primary disabled:opacity-60"
         >
           {sending ? 'Sending…' : 'Send confirmation email'}
         </button>

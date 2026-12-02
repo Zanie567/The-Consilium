@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
 import { getCookieConsent } from '@/components/ui/CookieConsent'
 
 const SLOW_MS = 12_000
@@ -80,15 +79,15 @@ export function GoogleFormEmbed({ responderUrl, embedUrl, title, label, intentHa
       className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--fg)] underline decoration-gold/60 underline-offset-4 hover:decoration-gold"
     >
       Open in Google Forms
-      <ArrowUpRight size={15} aria-hidden />
+      
       <span className="sr-only">(opens in a new tab)</span>
     </a>
   )
 
   return (
-    <div className="border border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-[var(--shadow-card)]">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[var(--border)] px-4 py-3 sm:px-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--fg-muted)]">{label}</p>
+    <div className="border border-[var(--border-strong)]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-rule px-4 py-3 sm:px-5">
+        <p className="text-xs font-semibold text-[var(--fg-muted)]">{label}</p>
         {direct}
       </div>
 
@@ -141,7 +140,7 @@ export function GoogleFormEmbed({ responderUrl, embedUrl, title, label, intentHa
               <button
                 type="button"
                 onClick={() => setRequested(true)}
-                className="btn-lift inline-flex min-h-12 items-center gap-2 bg-navy px-6 text-sm font-bold uppercase tracking-[0.16em] text-gold hover:bg-navy-light dark:bg-gold dark:text-navy dark:hover:bg-gold-light"
+                className="button button--primary gap-2"
               >
                 Load the form here
               </button>

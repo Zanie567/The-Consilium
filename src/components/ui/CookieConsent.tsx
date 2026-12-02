@@ -50,27 +50,28 @@ export function CookieConsentBanner() {
       {presence.mounted && (
         <div
           data-shown={presence.shown ? '' : undefined}
-          className="presence-rise fixed bottom-0 left-0 right-0 z-[100] bg-navy border-t border-gold/20 shadow-[0_-8px_32px_rgba(0,0,0,0.4)]"
+          className="on-navy presence-rise fixed bottom-0 left-0 right-0 z-[100] bg-navy border-t border-gold/70"
           role="dialog"
           aria-label="Cookie consent"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
-            <p className="text-cream/70 text-xs leading-relaxed text-center sm:text-left flex-1">
+            <p className="text-cream/85 text-sm leading-relaxed flex-1">
               This site uses cookies to improve your experience.{' '}
-              <Link href="/privacy" className="text-gold hover:underline">
+              <Link href="/privacy" className="text-cream underline decoration-gold/80 underline-offset-4">
                 Privacy Policy
               </Link>
             </p>
+            {/* Equal weight for both choices: declining must be as easy as accepting. */}
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={decline}
-                className="text-cream/50 text-xs font-bold uppercase tracking-widest px-4 py-2 border border-cream/15 hover:border-cream/30 hover:text-cream/70 transition-colors"
+                className="min-h-10 px-4 text-sm font-semibold text-cream border border-cream/60 hover:bg-white/10"
               >
                 Decline
               </button>
               <button
                 onClick={accept}
-                className="text-navy text-xs font-bold uppercase tracking-widest px-4 py-2 bg-gold hover:bg-gold/85 transition-colors"
+                className="min-h-10 px-4 text-sm font-semibold text-cream border border-cream/60 hover:bg-white/10"
               >
                 Accept
               </button>

@@ -9,17 +9,11 @@ export const metadata: Metadata = {
 
 export default function BannedPage() {
   return (
-    <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center px-4">
-      <div className="max-w-md w-full text-center">
-        <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-red-500/10 flex items-center justify-center">
-          <svg className="w-8 h-8 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
-          </svg>
-        </div>
+    <div className="bg-[var(--bg)] px-4 pt-16 pb-24">
+      <div className="mx-auto max-w-md">
 
         <h1
-          className="text-3xl font-bold text-[var(--fg)] mb-3"
-          style={{ fontFamily: 'var(--font-serif)' }}
+          className="page-title mb-3"
         >
           Account Suspended
         </h1>
@@ -31,7 +25,7 @@ export default function BannedPage() {
           If you believe this is an error or would like to appeal, please contact us at{' '}
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="text-gold hover:underline"
+            className="text-accent-ink hover:underline"
           >
             {CONTACT_EMAIL}
           </a>
@@ -41,13 +35,13 @@ export default function BannedPage() {
         <div className="flex flex-col gap-3 items-center">
           <Link
             href="/api/auth/signout"
-            className="border border-[var(--border)] text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest px-6 py-2.5 hover:border-gold/40 hover:text-gold transition-colors"
+            className="button"
           >
             Sign Out
           </Link>
           <Link
             href="/"
-            className="text-[var(--fg-faint)] text-xs hover:text-gold transition-colors"
+            className="text-[var(--fg-faint)] text-xs hover:text-accent-ink transition-colors"
           >
             Return to home page
           </Link>

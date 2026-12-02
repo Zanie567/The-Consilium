@@ -25,7 +25,7 @@ export function CorrectionNotice({ corrections }: { corrections: readonly Public
   const plural = summary.total > 1
   return (
     <p className="correction-notice mb-8" role="note" aria-label={`${label} notice`} data-testid="correction-notice">
-      <strong className="text-gold font-bold">{label}</strong>
+      <strong className="text-accent-ink font-bold">{label}</strong>
       {summary.latestAt && (
         <>
           <span aria-hidden="true" className="mx-2 text-[var(--fg-faint)]">|</span>
@@ -34,7 +34,7 @@ export function CorrectionNotice({ corrections }: { corrections: readonly Public
       )}
       <span className="block sm:inline sm:ml-2">
         This article has been {VERB[summary.type]} since it was first published.{' '}
-        <a href="#corrections" className="text-gold underline underline-offset-2 hover:no-underline font-semibold">
+        <a href="#corrections" className="text-accent-ink underline underline-offset-2 hover:no-underline font-semibold">
           {plural ? `Read the ${summary.total} notes` : 'Read the note'}
           <span className="sr-only"> at the end of the article</span>
         </a>
@@ -62,7 +62,7 @@ export function CorrectionsSection({ corrections }: { corrections: readonly Publ
       <span id="correction-note" aria-hidden="true" />
       <h2
         id="corrections-heading"
-        className="text-[0.7rem] text-gold font-bold uppercase tracking-[0.2em] mb-4"
+        className="text-meta text-accent-ink font-bold mb-4"
       >
         {heading}
       </h2>
@@ -73,7 +73,7 @@ export function CorrectionsSection({ corrections }: { corrections: readonly Publ
           const amends = c.supersedesId ? byId.get(c.supersedesId) : undefined
           return (
             <li key={c.id} id={`correction-${c.id}`} className="text-sm leading-relaxed" data-correction-type={c.type}>
-              <p className="text-[var(--fg)] font-semibold text-xs uppercase tracking-wider mb-1">
+              <p className="text-[var(--fg)] font-semibold text-xs mb-1">
                 {label}
                 <span aria-hidden="true" className="mx-2 font-normal text-[var(--fg-faint)]">|</span>
                 {c.publishedAt
@@ -93,7 +93,7 @@ export function CorrectionsSection({ corrections }: { corrections: readonly Publ
                 <p className="text-[var(--fg-faint)] text-xs mt-1">
                   This note was itself amended
                   {amendment.publishedAt ? ` on ${formatCorrectionDate(amendment.publishedAt)}` : ''}
-                  ; <a href={`#correction-${amendment.id}`} className="text-gold hover:underline">see the amendment</a>.
+                  ; <a href={`#correction-${amendment.id}`} className="text-accent-ink hover:underline">see the amendment</a>.
                 </p>
               )}
             </li>
@@ -101,7 +101,7 @@ export function CorrectionsSection({ corrections }: { corrections: readonly Publ
         })}
       </ol>
       <p className="text-[var(--fg-faint)] text-xs mt-5">
-        <Link href="/corrections" className="text-gold hover:underline">Read our corrections policy</Link>
+        <Link href="/corrections" className="text-accent-ink hover:underline">Read our corrections policy</Link>
         <span className="no-print">, including how to report an error.</span>
       </p>
     </section>

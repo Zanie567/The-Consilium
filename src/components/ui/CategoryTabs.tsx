@@ -20,9 +20,9 @@ export function CategoryTabs({ categories, currentSlug }: CategoryTabsProps) {
   ]
 
   return (
-    <div className="border-b border-navy/10 dark:border-white/10 mb-6">
+    <div className="border-b border-[var(--rule)]">
       <div
-        className="flex overflow-x-auto scrollbar-none gap-0"
+        className="flex overflow-x-auto scrollbar-none gap-6"
         role="tablist"
         aria-label="Article categories"
       >
@@ -40,15 +40,15 @@ export function CategoryTabs({ categories, currentSlug }: CategoryTabsProps) {
               prefetch={false}
               role="tab"
               aria-selected={isActive}
-              className={`relative flex-shrink-0 px-5 py-3 text-[0.7rem] font-bold tracking-[-0.01em] uppercase whitespace-nowrap transition-colors duration-150 ${
+              className={`relative flex-shrink-0 py-2.5 font-sans text-[length:var(--step--1)] whitespace-nowrap transition-colors duration-100 ${
                 isActive
-                  ? 'text-gold'
+                  ? 'text-[var(--fg)] font-semibold'
                   : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
               }`}
             >
               {tab.label}
               {/* Grows in under the selected tab (globals.css .tab-indicator). */}
-              <span aria-hidden className="tab-indicator absolute bottom-0 left-0 right-0 h-[2px] bg-gold" data-active={isActive ? '' : undefined} />
+              <span aria-hidden className="tab-indicator absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--accent)]" data-active={isActive ? '' : undefined} />
             </Link>
           )
         })}

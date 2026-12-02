@@ -87,63 +87,45 @@ export default async function PredictionEventPage({ params }: Props) {
     : [[], []]
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <section className="bg-navy py-12 px-4 border-b-2 border-gold">
-        <div className="max-w-3xl mx-auto">
-          <Link
-            href="/predictions"
-            className="text-cream/40 hover:text-cream/70 text-xs tracking-widest uppercase transition-colors"
-          >
-            ← All events
-          </Link>
-          <div className="flex items-center gap-3 mt-4">
-            <span className="text-gold/60 text-xs tracking-[0.3em] uppercase">
-              {EVENT_TYPE_LABELS[event.type]}
-            </span>
-            <span
-              className={`rounded-full px-3 py-1 text-[10px] uppercase tracking-widest ${STATE_BADGE_CLASSES[state]}`}
-            >
-              {state}
-            </span>
-          </div>
-          <h1
-            className="text-3xl sm:text-4xl font-bold text-gold mt-3"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            {event.title}
-          </h1>
+    <div className="bg-[var(--bg)]">
+      <header className="page-wrap page-head">
+        <div className="max-w-3xl">
+          <Link href="/predictions" className="text-link meta">All events</Link>
+          <p className="mt-4 flex items-baseline gap-3">
+            <span className="kicker">{EVENT_TYPE_LABELS[event.type]}</span>
+            <span className={`text-[length:var(--step--1)] font-semibold ${STATE_BADGE_CLASSES[state]}`}>{state}</span>
+          </p>
+          <h1 className="page-title mt-2">{event.title}</h1>
           {event.description && (
-            <p className="text-cream/60 text-sm mt-4 max-w-2xl leading-relaxed">
-              {event.description}
-            </p>
+            <p className="standfirst mt-3 max-w-2xl">{event.description}</p>
           )}
-          <div className="flex flex-wrap gap-x-8 gap-y-2 mt-6 text-sm">
+          <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3 text-[length:var(--step--1)]">
             <div>
-              <p className="text-cream/40 text-[10px] uppercase tracking-widest">Deadline</p>
-              <p className="text-cream/80 mt-0.5">
+              <dt className="text-[var(--fg-faint)]">Deadline</dt>
+              <dd className="mt-0.5 text-[var(--fg)]">
                 {format(event.deadline, 'd MMM yyyy, HH:mm')}
                 {state === 'Open' && (
-                  <span className="text-gold ml-2">
+                  <span className="ml-2 text-[var(--fg-muted)]">
                     (<CountdownTimer deadline={event.deadline.toISOString()} /> left)
                   </span>
                 )}
-              </p>
+              </dd>
             </div>
             <div>
-              <p className="text-cream/40 text-[10px] uppercase tracking-widest">Expected release</p>
-              <p className="text-cream/80 mt-0.5">{format(event.releaseDate, 'd MMM yyyy')}</p>
+              <dt className="text-[var(--fg-faint)]">Expected release</dt>
+              <dd className="mt-0.5 text-[var(--fg)]">{format(event.releaseDate, 'd MMM yyyy')}</dd>
             </div>
             <div>
-              <p className="text-cream/40 text-[10px] uppercase tracking-widest">Entries</p>
-              <p className="text-cream/80 mt-0.5">{event._count.predictions}</p>
+              <dt className="text-[var(--fg-faint)]">Entries</dt>
+              <dd className="mt-0.5 text-[var(--fg)] tabular-nums">{event._count.predictions}</dd>
             </div>
-          </div>
+          </dl>
         </div>
-      </section>
+      </header>
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-10">
         {state === 'Open' && (
-          <section className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-6">
+          <section className="border border-rule p-6">
             <PredictionForm
               eventId={event.id}
               unitLabel={event.unitLabel}
@@ -160,7 +142,7 @@ export default async function PredictionEventPage({ params }: Props) {
         )}
 
         {state === 'Cancelled' && (
-          <section className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-6">
+          <section className="border border-rule p-6">
             <p className="text-sm text-[var(--fg-muted)]">
               This event was cancelled and no points will be awarded.
             </p>
@@ -168,8 +150,8 @@ export default async function PredictionEventPage({ params }: Props) {
         )}
 
         {state === 'Awaiting result' && (
-          <section className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-6">
-            <h2 className="text-xs uppercase tracking-[0.25em] text-[var(--fg-muted)] mb-2">
+          <section className="border border-rule p-6">
+            <h2 className="text-xs text-[var(--fg-muted)] mb-2">
               Waiting on the official number
             </h2>
             <p className="text-sm text-[var(--fg-muted)]">
@@ -183,11 +165,11 @@ export default async function PredictionEventPage({ params }: Props) {
         )}
 
         {resolved && (
-          <section className="rounded-lg border border-gold/40 bg-[var(--bg-elevated)] p-6">
-            <h2 className="text-xs uppercase tracking-[0.25em] text-[var(--fg-muted)] mb-4">
+          <section className="border border-gold/40 p-6">
+            <h2 className="text-xs text-[var(--fg-muted)] mb-4">
               Result
             </h2>
-            <p className="text-3xl font-bold text-gold" style={{ fontFamily: 'var(--font-serif)' }}>
+            <p className="text-3xl font-bold text-accent-ink font-serif">
               {Number(event.actualValue)} {event.unitLabel}
             </p>
             {event.resolvedAt && (
@@ -195,11 +177,11 @@ export default async function PredictionEventPage({ params }: Props) {
                 Resolved {format(event.resolvedAt, 'd MMM yyyy, HH:mm')}
               </p>
             )}
-            <div className="mt-5 pt-5 border-t border-[var(--border)]">
+            <div className="mt-5 pt-5 border-t border-rule">
               {myPrediction ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-[var(--fg-faint)]">
+                    <p className="text-meta text-[var(--fg-faint)]">
                       Your prediction
                     </p>
                     <p className="text-[var(--fg)] font-semibold mt-1">
@@ -207,7 +189,7 @@ export default async function PredictionEventPage({ params }: Props) {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-[var(--fg-faint)]">
+                    <p className="text-meta text-[var(--fg-faint)]">
                       Your error
                     </p>
                     <p className="text-[var(--fg)] font-semibold mt-1">
@@ -215,15 +197,15 @@ export default async function PredictionEventPage({ params }: Props) {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-[var(--fg-faint)]">
+                    <p className="text-meta text-[var(--fg-faint)]">
                       Your points
                     </p>
-                    <p className="text-gold font-semibold mt-1">
+                    <p className="text-accent-ink font-semibold mt-1">
                       {myPrediction.points !== null ? Number(myPrediction.points) : 0}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-widest text-[var(--fg-faint)]">
+                    <p className="text-meta text-[var(--fg-faint)]">
                       Your rank
                     </p>
                     <p className="text-[var(--fg)] font-semibold mt-1">
@@ -240,13 +222,13 @@ export default async function PredictionEventPage({ params }: Props) {
 
         {resolved && topTen.length > 0 && (
           <section>
-            <h2 className="text-xs uppercase tracking-[0.25em] text-[var(--fg-muted)] mb-4">
+            <h2 className="text-xs text-[var(--fg-muted)] mb-4">
               Top ten
             </h2>
-            <div className="rounded-lg border border-[var(--border)] overflow-hidden">
+            <div className="border border-rule overflow-hidden">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-[var(--bg-subtle)] text-left text-[10px] uppercase tracking-widest text-[var(--fg-faint)]">
+                  <tr className="bg-[var(--bg-subtle)] text-left text-meta text-[var(--fg-faint)]">
                     <th className="px-4 py-2.5 font-medium">Rank</th>
                     <th className="px-4 py-2.5 font-medium">Reader</th>
                     <th className="px-4 py-2.5 font-medium text-right">Prediction</th>
@@ -258,7 +240,7 @@ export default async function PredictionEventPage({ params }: Props) {
                   {topTen.map((row) => (
                     <tr
                       key={`${row.rank}-${row.user.id}`}
-                      className={`border-t border-[var(--border)] ${row.user.id === user.id ? 'bg-gold/5' : 'bg-[var(--bg-elevated)]'}`}
+                      className={`border-t border-rule ${row.user.id === user.id ? '' : 'bg-[var(--bg-elevated)]'}`}
                     >
                       <td className="px-4 py-2.5 tabular-nums text-[var(--fg-muted)]">
                         #{row.rank}
@@ -266,7 +248,7 @@ export default async function PredictionEventPage({ params }: Props) {
                       <td className="px-4 py-2.5 text-[var(--fg)]">
                         {displayAuthorName(row.user.name) || 'Reader'}
                         {row.user.id === user.id && (
-                          <span className="text-gold text-xs ml-2">(you)</span>
+                          <span className="text-accent-ink text-xs ml-2">(you)</span>
                         )}
                       </td>
                       <td className="px-4 py-2.5 text-right tabular-nums text-[var(--fg)]">
@@ -275,7 +257,7 @@ export default async function PredictionEventPage({ params }: Props) {
                       <td className="px-4 py-2.5 text-right tabular-nums text-[var(--fg-muted)]">
                         {row.absError !== null ? Number(row.absError) : 'n/a'}
                       </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-gold">
+                      <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-accent-ink">
                         {row.points !== null ? Number(row.points) : 0}
                       </td>
                     </tr>
@@ -288,10 +270,10 @@ export default async function PredictionEventPage({ params }: Props) {
 
         {showField && state !== 'Cancelled' && (
           <section>
-            <h2 className="text-xs uppercase tracking-[0.25em] text-[var(--fg-muted)] mb-4">
+            <h2 className="text-xs text-[var(--fg-muted)] mb-4">
               How the field called it
             </h2>
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-6">
+            <div className="border border-rule p-6">
               <DistributionBars
                 values={allValues.map((p) => Number(p.value))}
                 unitLabel={event.unitLabel}
