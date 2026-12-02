@@ -1,0 +1,22 @@
+tell                                                                   public files public uses portal files portal uses
+uppercase                                                                         1           1            0           0
+tracking-widest                                                                   0           0            0           0
+tracking-[n em] / tracking-wider                                                  0           0            0           0
+lucide-react imports                                                              8           8           29          29
+arrow glyphs → ← ↗                                                                7          22            3           4
+Arrow*/Chevron* icons                                                             2           3           11          19
+gradients                                                                         1           4            1           2
+dot-grid texture                                                                  0           0            0           0
+backdrop-blur                                                                     0           0            0           0
+shadow-xl/2xl/card shadows                                                        1           1            0           0
+rounded-full                                                                      8          15           16          29
+AnimateIn/Stagger*                                                                0           0            0           0
+framer-motion                                                                     0           0            0           0
+hover lift/zoom (card-hover, btn-lift, img-zoom, hover:-translate, scale)            0           0            0           0
+text-gold                                                                         6           9           12          19
+bg-gold                                                                           9          14           12          17
+border-gold                                                                      18          25           22          36
+micro labels text-[0.5-0.7rem]/10-11px                                            0           0            0           0
+"TC" image placeholder                                                            0           0            0           0
+inline serif style                                                                2           2            1           1
+min-h-screen                                                                      0           0            7           7

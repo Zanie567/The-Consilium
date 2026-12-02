@@ -1,0 +1,37 @@
+WCAG 2.1 contrast ratios (AA: 4.5 for text, 3.0 for large text and UI/focus indicators)
+
+BEFORE
+   2.28  gold text on paper (text-gold, prose links)
+   1.48  gold/50 on paper
+   3.02  --fg-faint light (navy @ .50)
+   3.21  --fg-faint dark (white @ .35)
+   3.09  eyebrow gold/60 on navy
+   2.98  footer cream/35 on navy
+   2.57  footer cream/30 on navy
+   1.86  footer cream/20 on navy
+   1.57  footer cream/15 on navy
+   2.28  gold focus ring on paper
+   2.01  ticker green #22c55e on #f5f0e8
+   3.32  ticker red #ef4444 on #f5f0e8
+   3.43  dark --ticker-neg #b84444
+
+AFTER (tokens in src/app/globals.css)
+  13.96  --fg navy on paper
+  13.93  --fg dark (white @ .87)
+   6.40  --fg-muted light (navy @ .75)
+   8.79  --fg-muted dark (white @ .68)
+   4.68  --fg-faint light (navy @ .65)
+   6.14  --fg-faint dark (white @ .55)
+   5.51  --accent-ink light #7d6110
+   8.77  --accent-ink dark #d4b04a
+   6.12  gold on navy (wordmark)
+   9.41  cream/80 on navy (nav, footer links)
+   7.55  cream/70 on navy (footer headings, copyright)
+  13.96  --focus light: navy ring on paper
+   6.12  --focus on navy: gold ring
+   7.80  --ticker-pos #145a32 on paper
+  10.09  --ticker-neg #7b1515 on paper
+   5.54  --ticker-pos dark #4a9e68
+   5.67  --ticker-neg dark #e06c6c
+   7.68  --error light #9b1c1c
+   8.47  --error dark #f19999
