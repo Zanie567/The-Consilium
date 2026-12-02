@@ -38,12 +38,12 @@ export function SeriesCompleteBadges({ items }: { items: SeriesAchievement[] }) 
       {items.map((item) => (
         <span
           key={item.id}
-          className="inline-flex items-center border border-gold px-2.5 py-1 text-xs font-semibold text-gold"
+          className="inline-flex items-center border border-gold px-2.5 py-1 text-meta font-semibold text-accent-ink"
         >
           Series complete{item.title ? `: ${item.title}` : ''}
         </span>
       ))}
-      {error && <p role="alert" className="text-red-500 text-sm">{error}</p>}
+      {error && <p role="alert" className="text-error text-sm">{error}</p>}
       <button
         type="button"
         onClick={() => void dismiss()}

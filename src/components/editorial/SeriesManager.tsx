@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import { apiRequest, asApiError } from '@/lib/apiClient'
 
 interface SeriesArticle {
@@ -83,48 +83,48 @@ export function SeriesManager({ initialSeries, articles }: Props) {
   return (
     <div className="space-y-5">
       {error && (
-        <p role="alert" className="text-red-500 text-sm bg-red-500/10 border border-red-500/20 px-4 py-3">{error}</p>
+        <p role="alert" className="text-error text-sm border border-rule px-4 py-3">{error}</p>
       )}
 
       <div className="flex justify-between items-center">
         <p className="text-[var(--fg-faint)] text-sm">{series.length} series</p>
         <button
           onClick={() => setShowCreate((v) => !v)}
-          className="flex items-center gap-2 bg-navy text-gold px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-navy-dark transition-colors"
+          className="button--primary flex items-center gap-2 px-4 py-2 text-meta font-semibold transition-colors"
         >
-          <Plus size={13} />
+          
           New Series
         </button>
       </div>
 
       {showCreate && (
-        <div className="bg-[var(--bg-elevated)] border border-gold/20 p-5 space-y-3">
-          <p className="text-xs font-bold text-[var(--fg)] uppercase tracking-widest">New Series</p>
+        <div className="border border-rule p-5 space-y-3">
+          <p className="text-meta font-semibold text-[var(--fg)]">New Series</p>
           <input
             type="text"
             value={newSeries.title}
             onChange={(e) => setNewSeries({ ...newSeries, title: e.target.value })}
             placeholder="e.g. UK Housing Policy"
-            className="w-full bg-[var(--bg)] border border-[var(--border)] px-3 py-2 text-[var(--fg)] text-sm focus:outline-none focus:border-gold"
+            className="w-full bg-[var(--bg)] border border-rule px-3 py-2 text-[var(--fg)] text-sm focus:outline-none focus:border-ink"
           />
           <textarea
             value={newSeries.description}
             onChange={(e) => setNewSeries({ ...newSeries, description: e.target.value })}
             placeholder="Brief description (optional)"
             rows={2}
-            className="w-full bg-[var(--bg)] border border-[var(--border)] px-3 py-2 text-[var(--fg)] text-sm focus:outline-none focus:border-gold resize-none"
+            className="w-full bg-[var(--bg)] border border-rule px-3 py-2 text-[var(--fg)] text-sm focus:outline-none focus:border-ink resize-none"
           />
           <div className="flex gap-3">
             <button
               onClick={createSeries}
               disabled={loading}
-              className="bg-gold text-navy px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-gold/90 transition-colors disabled:opacity-60"
+              className="button--primary px-4 py-2 text-meta font-semibold transition-colors disabled:opacity-60"
             >
               {loading ? 'Creating…' : 'Create'}
             </button>
             <button
               onClick={() => setShowCreate(false)}
-              className="border border-[var(--border)] text-[var(--fg-muted)] px-4 py-2 text-xs font-bold uppercase tracking-widest"
+              className="border border-rule text-[var(--fg-muted)] px-4 py-2 text-meta font-semibold"
             >
               Cancel
             </button>
@@ -134,7 +134,7 @@ export function SeriesManager({ initialSeries, articles }: Props) {
 
       <div className="space-y-3">
         {series.length === 0 && (
-          <div className="text-center py-16 border border-dashed border-[var(--border)]">
+          <div className="text-center py-16 border border-dashed border-rule">
             <p className="text-[var(--fg)] text-sm font-semibold mb-1">No series yet</p>
             <p className="text-[var(--fg-faint)] text-sm">
               Create a series above to group related articles into an ordered collection.
@@ -142,14 +142,14 @@ export function SeriesManager({ initialSeries, articles }: Props) {
           </div>
         )}
         {series.map((s) => (
-          <div key={s.id} className="bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden">
+          <div key={s.id} className="border border-rule overflow-hidden">
             <button
               onClick={() => setExpanded((e) => (e === s.id ? null : s.id))}
               className="w-full flex items-center justify-between px-5 py-4 hover:bg-[var(--bg-subtle)] transition-colors text-left"
             >
               <div>
                 <p className="font-semibold text-[var(--fg)] text-sm">{s.title}</p>
-                <p className="text-[var(--fg-faint)] text-xs mt-0.5">
+                <p className="text-[var(--fg-faint)] text-meta mt-0.5">
                   {s.articles.length} article{s.articles.length !== 1 ? 's' : ''}
                   {s.description && ` · ${s.description}`}
                 </p>
@@ -158,15 +158,15 @@ export function SeriesManager({ initialSeries, articles }: Props) {
             </button>
 
             {expanded === s.id && (
-              <div className="border-t border-[var(--border)] p-5 space-y-4">
+              <div className="border-t border-rule p-5 space-y-4">
                 {/* Current articles */}
                 {s.articles.length > 0 && (
                   <div>
-                    <p className="text-xs font-bold text-[var(--fg-faint)] uppercase tracking-widest mb-2">Articles in series</p>
+                    <p className="text-meta font-semibold text-[var(--fg-faint)] mb-2">Articles in series</p>
                     <div className="space-y-1">
                       {s.articles.map((a, i) => (
                         <div key={a.id} className="flex items-center gap-3 text-sm">
-                          <span className="text-[var(--fg-faint)] text-xs w-6 text-right shrink-0">
+                          <span className="text-[var(--fg-faint)] text-meta w-6 text-right shrink-0">
                             {a.seriesOrder ?? i + 1}
                           </span>
                           <span className="text-[var(--fg)] flex-1">{a.title}</span>
@@ -178,10 +178,10 @@ export function SeriesManager({ initialSeries, articles }: Props) {
 
                 {/* Assign article */}
                 <div>
-                  <p className="text-xs font-bold text-[var(--fg-faint)] uppercase tracking-widest mb-2">Add article</p>
+                  <p className="text-meta font-semibold text-[var(--fg-faint)] mb-2">Add article</p>
                   <div className="flex gap-2">
                     <select
-                      className="flex-1 bg-[var(--bg)] border border-[var(--border)] px-3 py-2 text-[var(--fg)] text-xs focus:outline-none focus:border-gold"
+                      className="flex-1 bg-[var(--bg)] border border-rule px-3 py-2 text-[var(--fg)] text-meta focus:outline-none focus:border-ink"
                       defaultValue=""
                       id={`assign-${s.id}`}
                     >
@@ -199,7 +199,7 @@ export function SeriesManager({ initialSeries, articles }: Props) {
                         assignArticle(sel.value, s.id, s.articles.length + 1)
                       }}
                       disabled={assigningId !== null}
-                      className="bg-navy text-gold px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-navy-dark transition-colors disabled:opacity-50"
+                      className="button--primary px-4 py-2 text-meta font-semibold transition-colors disabled:opacity-50"
                     >
                       {assigningId ? 'Adding…' : 'Add'}
                     </button>

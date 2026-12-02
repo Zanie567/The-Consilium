@@ -9,7 +9,6 @@ import { format, formatDistanceToNow } from 'date-fns'
 import { ACHIEVEMENT_TYPES, COMMISSIONING_BRIEF_KEY, STREAK_INTERVAL_WEEKS } from '@/lib/constants'
 import { isStreakStillActive } from '@/lib/gamification/streaks'
 import { NotificationBell } from '@/components/editorial/NotificationBell'
-import { PortalPage, PortalSection } from '@/components/editorial/PortalAnimated'
 import { DraftsSection } from '@/components/editorial/DraftsSection'
 import { TrophySection, type TrophyRecord } from '@/components/editorial/TrophySection'
 import { StreakCard } from '@/components/editorial/StreakCard'
@@ -131,13 +130,13 @@ export default async function EditorialDashboard() {
       return [[], [], 0, [], 0, 0] as const
     })
 
-  const statusColour: Record<string, string> = {
-    DRAFT: 'bg-[var(--bg-subtle)] text-[var(--fg-faint)]',
-    PENDING_REVIEW: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-    PUBLISHED: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-    SCHEDULED: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-    REJECTED: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
-    ARCHIVED: 'bg-[var(--bg-subtle)] text-[var(--fg-faint)]',
+  const statusClass: Record<string, string> = {
+    DRAFT: 'status--draft',
+    PENDING_REVIEW: 'status--review',
+    PUBLISHED: 'status--published',
+    SCHEDULED: 'status--scheduled',
+    REJECTED: 'status--rejected',
+    ARCHIVED: 'status--archived',
   }
 
   const wordCount = wordCountFromContent
@@ -219,43 +218,44 @@ export default async function EditorialDashboard() {
   // Administrators get an operational overview; no other role sees these figures.
   const adminOverview = isAdmin ? await loadAdminOverview() : null
 
+  const lede = isGrowth
+    ? 'Audience growth, engagement and community activity.'
+    : isAdmin
+    ? 'You have full editorial access.'
+    : isEditor
+    ? 'The review queue and the articles in your sections.'
+    : 'Your articles, drafts and what the desk is looking for.'
+
   return (
-    <PortalPage className="p-4 sm:p-6 lg:p-8 max-w-6xl">
+    <div className="portal-page">
       {/* Surface DB errors rather than silently rendering empty data */}
       {fetchError && (
-        <div className="mb-6 bg-red-500/10 border border-red-500/20 px-5 py-4 text-red-600 dark:text-red-400 text-sm">
+        <p className="portal-alert mb-6">
           Some dashboard data could not be loaded. This is usually a temporary database issue.
           Please refresh the page.
-        </div>
+        </p>
       )}
 
-      {/* Header - on mobile, add left padding to clear the hamburger button */}
-      <PortalSection className="flex items-start justify-between mb-6 sm:mb-8">
-        <div className="pl-10 md:pl-0">
-          <h1
-            className="text-2xl font-bold text-[var(--fg)] mb-1"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            {isGrowth ? 'Welcome to your Growth dashboard.' : 'Welcome back.'}
-          </h1>
-          <p className="text-[var(--fg-muted)] text-sm">
-            {isGrowth
-              ? 'Track audience growth, engagement, and community activity.'
-              : isAdmin
-              ? 'You have full editorial access.'
-              : isEditor
-              ? 'Manage the review queue and editorial content.'
-              : 'Write and manage your articles.'}
-          </p>
+      <header className="portal-head">
+        <div>
+          <h1 className="portal-title">{isGrowth ? 'Growth dashboard' : 'Welcome back.'}</h1>
+          <p className="portal-lede">{lede}</p>
         </div>
-        <NotificationBell userId={session.user.id} />
-      </PortalSection>
+        <div className="portal-actions">
+          {!isGrowth && (
+            <Link href="/editorial/articles/new" className="button button--primary">
+              New article
+            </Link>
+          )}
+          <NotificationBell userId={session.user.id} />
+        </div>
+      </header>
 
       {adminOverview && <AdminOverview overview={adminOverview} />}
 
       <TeamProfileNudge userId={userId} />
 
-      {/* One-time achievement banners (first publish, then series completion) */}
+      {/* One-time achievement notes (first publish, then series completion) */}
       {firstPublishAchievement && (
         <FirstPublishBanner achievementId={firstPublishAchievement.id} />
       )}
@@ -268,233 +268,123 @@ export default async function EditorialDashboard() {
         />
       )}
 
-      {/*
-       * Stats row. auto-fit rather than a fixed column count: the number of
-       * cards varies by role (three for a writer, six for an admin), and a
-       * fixed 4-column grid left an admin with a ragged 4 + 2 second row that
-       * cost a whole row of height. auto-fit packs whatever cards the role
-       * gets into as few full rows as will fit.
-       */}
-      <PortalSection className="grid gap-3 sm:gap-4 mb-6 sm:mb-8 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
-        {!isGrowth && <StatCard label="My Drafts" value={myDrafts.length} />}
-        <StatCard label="Published" value={publishedCount} accent="emerald" />
-        {isEditor && (
-          <StatCard
-            label="Pending Review"
-            value={pendingArticles.length}
-            accent={pendingArticles.length > 0 ? 'amber' : undefined}
-          />
-        )}
-        {(isEditor || isGrowth) && (
-          <StatCard label="Total Views" value={totalViews.toLocaleString()} />
-        )}
-        {isAdmin && (
-          <Link href="/editorial/users">
-            <StatCard label="Users" value={userCount} />
-          </Link>
-        )}
+      {/* Your figures: a row of numbers with their labels, no boxes. */}
+      <section className="portal-section" aria-labelledby="dash-figures">
+        <div className="portal-section-head">
+          <h2 id="dash-figures" className="portal-heading">{isWriter ? 'Your figures' : 'At a glance'}</h2>
+        </div>
+        <dl className="portal-figures">
+          {!isGrowth && <Figure label="My Drafts" value={myDrafts.length} />}
+          <Figure label="Published" value={publishedCount} />
+          {isEditor && <Figure label="Pending Review" value={pendingArticles.length} />}
+          {(isEditor || isGrowth) && <Figure label="Total Views" value={totalViews.toLocaleString()} />}
+          {isAdmin && <Figure label="Users" value={userCount} href="/editorial/users" />}
+          {isWriterOrAdmin && (
+            <StreakCard
+              currentStreak={
+                streak?.currentStreak && streak.lastPublishedAt &&
+                isStreakStillActive(streak.lastPublishedAt, streak.intervalWeeks ?? STREAK_INTERVAL_WEEKS.DEFAULT)
+                  ? streak.currentStreak
+                  : 0
+              }
+            />
+          )}
+        </dl>
+        {/* Streak cadence - writers/admins choose how often they must publish */}
         {isWriterOrAdmin && (
-          <StreakCard
-            currentStreak={
-              streak?.currentStreak && streak.lastPublishedAt &&
-              isStreakStillActive(streak.lastPublishedAt, streak.intervalWeeks ?? STREAK_INTERVAL_WEEKS.DEFAULT)
-                ? streak.currentStreak
-                : 0
-            }
-          />
+          <div className="mt-4">
+            <StreakCadenceControl
+              initialIntervalWeeks={streak?.intervalWeeks ?? STREAK_INTERVAL_WEEKS.DEFAULT}
+            />
+          </div>
         )}
-      </PortalSection>
-
-      {/* Streak cadence - writers/admins choose how often they must publish */}
-      {isWriterOrAdmin && (
-        <PortalSection className="mb-6 sm:mb-8">
-          <StreakCadenceControl
-            initialIntervalWeeks={streak?.intervalWeeks ?? STREAK_INTERVAL_WEEKS.DEFAULT}
-          />
-        </PortalSection>
-      )}
+      </section>
 
       {growthMetrics && (
-        <PortalSection className="mb-6 sm:mb-8">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr]">
-            <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5 shadow-[var(--shadow-card)]">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[var(--fg)] mb-4">
-                Audience Growth
-              </h2>
-              <div className="grid grid-cols-2 gap-3">
-                <StatCard label="Subscribers" value={growthMetrics.subscriberCount.toLocaleString()} />
-                <StatCard label="New 30 Days" value={growthMetrics.newSubscribers.toLocaleString()} accent="emerald" />
-                <StatCard label="Views 30 Days" value={growthMetrics.viewsLast30.toLocaleString()} />
-                <StatCard label="Total Views" value={totalViews.toLocaleString()} />
-              </div>
-            </div>
-            <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5 shadow-[var(--shadow-card)]">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[var(--fg)] mb-4">
-                Traffic Sources
-              </h2>
-              <div className="space-y-3">
-                {growthMetrics.sources.length > 0 ? (
-                  growthMetrics.sources.map((source) => (
-                    <div key={source.label} className="flex items-center justify-between border-b border-[var(--border)] pb-2 last:border-0">
-                      <span className="text-sm text-[var(--fg-muted)]">{source.label}</span>
-                      <span className="text-sm font-semibold text-[var(--fg)]">{source.count.toLocaleString()}</span>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-sm text-[var(--fg-faint)]">No source data yet.</p>
-                )}
-              </div>
-            </div>
+        <section className="portal-section grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-2">
+          <div>
+            <div className="portal-section-head"><h2 className="portal-heading">Audience growth</h2></div>
+            <dl className="portal-figures">
+              <Figure label="Subscribers" value={growthMetrics.subscriberCount.toLocaleString()} />
+              <Figure label="New in 30 days" value={growthMetrics.newSubscribers.toLocaleString()} />
+              <Figure label="Views in 30 days" value={growthMetrics.viewsLast30.toLocaleString()} />
+              <Figure label="Total views" value={totalViews.toLocaleString()} />
+            </dl>
           </div>
-        </PortalSection>
+          <div>
+            <div className="portal-section-head"><h2 className="portal-heading">Where readers came from</h2><span className="portal-meta">Last 30 days</span></div>
+            {growthMetrics.sources.length > 0 ? (
+              <ul className="portal-list">
+                {growthMetrics.sources.map((source) => (
+                  <li key={source.label} className="flex items-baseline justify-between gap-4 text-ui">
+                    <span className="text-muted">{source.label}</span>
+                    <span className="font-semibold tabular-nums">{source.count.toLocaleString()}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-ui text-faint">No source data yet.</p>
+            )}
+          </div>
+        </section>
       )}
 
-      {/* Pending Review queue */}
+      {/* Pending review queue */}
       {isEditor && pendingArticles.length > 0 && (
-        <PortalSection className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold text-[var(--fg)] uppercase tracking-widest">
-              Pending Review
-              <span className="ml-2 bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold px-2 py-0.5 rounded-full">
-                {pendingArticles.length}
-              </span>
+        <section className="portal-section" aria-labelledby="dash-review">
+          <div className="portal-section-head">
+            <h2 id="dash-review" className="portal-heading">
+              Pending Review <span className="portal-count">{pendingArticles.length} waiting</span>
             </h2>
+            <Link href="/editorial/review" className="portal-link">Review queue</Link>
           </div>
-          <div className="bg-[var(--bg-elevated)] border border-amber-500/20 overflow-hidden shadow-[var(--shadow-card)]">
-            {pendingArticles.map((article, i) => (
-              <div
-                key={article.id}
-                className={`flex items-start sm:items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 hover:bg-[var(--bg-subtle)] transition-colors ${
-                  i > 0 ? 'border-t border-[var(--border)]' : ''
-                }`}
-              >
+          <ul className="portal-list">
+            {pendingArticles.map((article) => (
+              <li key={article.id} className="flex items-start gap-4">
                 <div className="flex-1 min-w-0">
-                  <Link
-                    href={`/editorial/review/${article.id}`}
-                    className="font-semibold text-[var(--fg)] hover:text-gold transition-colors line-clamp-2 sm:line-clamp-1 text-sm"
-                  >
+                  <Link href={`/editorial/review/${article.id}`} className="portal-row-title text-ui line-clamp-2">
                     {/* Bug 7 */}
-                    {article.title || <span className="italic text-[var(--fg-faint)]">(Untitled)</span>}
+                    {article.title || <span className="italic text-faint">(Untitled)</span>}
                   </Link>
-                  <p className="text-[var(--fg-faint)] text-xs mt-0.5 line-clamp-2">
+                  <p className="portal-meta mt-0.5">
                     {article.author.name} · {article.category?.name ?? 'Uncategorised'} ·{' '}
                     {wordCount(article.content).toLocaleString()} words ·{' '}
                     submitted {formatDistanceToNow(new Date(article.updatedAt), { addSuffix: true })}
                   </p>
                 </div>
-                <Link
-                  href={`/editorial/review/${article.id}`}
-                  className="shrink-0 bg-gold text-navy text-xs font-bold px-3 sm:px-4 py-2 sm:py-1.5 uppercase tracking-widest hover:bg-gold/90 transition-colors min-h-[44px] flex items-center"
-                >
+                <Link href={`/editorial/review/${article.id}`} className="button shrink-0">
                   Review
                 </Link>
-              </div>
+              </li>
             ))}
-          </div>
-        </PortalSection>
-      )}
-
-      {/* Quick actions - hidden for growth users */}
-      {!isGrowth && (
-        <PortalSection className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3 mb-6 sm:mb-8">
-          <Link
-            href="/editorial/articles/new"
-            className="flex items-center justify-center gap-2 bg-navy text-gold px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-navy-dark transition-[colors,transform] duration-100 min-h-[44px] active:scale-[0.97]"
-          >
-            + New Article
-          </Link>
-          <Link
-            href="/editorial/articles"
-            className="flex items-center justify-center gap-2 border border-[var(--border)] text-[var(--fg-muted)] px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-widest hover:border-gold hover:text-gold transition-[colors,transform] duration-100 min-h-[44px] active:scale-[0.97]"
-          >
-            All Articles
-          </Link>
-          <Link
-            href="/editorial/readers"
-            className="flex items-center justify-center gap-2 border border-[var(--border)] text-[var(--fg-muted)] px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-widest hover:border-gold hover:text-gold transition-[colors,transform] duration-100 min-h-[44px] active:scale-[0.97]"
-          >
-            Your Readers
-          </Link>
-          {isAdmin && (
-            <Link
-              href="/editorial/users"
-              className="flex items-center justify-center gap-2 border border-[var(--border)] text-[var(--fg-muted)] px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-widest hover:border-gold hover:text-gold transition-[colors,transform] duration-100 min-h-[44px] active:scale-[0.97]"
-            >
-              Manage Users
-            </Link>
-          )}
-          {isEditor && (
-            <Link
-              href="/editorial/series"
-              className="flex items-center justify-center gap-2 border border-[var(--border)] text-[var(--fg-muted)] px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-widest hover:border-gold hover:text-gold transition-[colors,transform] duration-100 min-h-[44px] active:scale-[0.97]"
-            >
-              Article Series
-            </Link>
-          )}
-        </PortalSection>
-      )}
-
-      {/* Growth quick links */}
-      {isGrowth && (
-        <PortalSection className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3 mb-6 sm:mb-8">
-          <Link
-            href="/editorial/analytics"
-            className="flex items-center justify-center gap-2 bg-navy text-gold px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-navy-dark transition-[colors,transform] duration-100 min-h-[44px] active:scale-[0.97]"
-          >
-            View Analytics
-          </Link>
-          <Link
-            href="/editorial/growth/subscribers"
-            className="flex items-center justify-center gap-2 border border-[var(--border)] text-[var(--fg-muted)] px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-widest hover:border-gold hover:text-gold transition-[colors,transform] duration-100 min-h-[44px] active:scale-[0.97]"
-          >
-            Subscribers
-          </Link>
-          <Link
-            href="/editorial/growth/writer-activity"
-            className="flex items-center justify-center gap-2 border border-[var(--border)] text-[var(--fg-muted)] px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-widest hover:border-gold hover:text-gold transition-[colors,transform] duration-100 min-h-[44px] active:scale-[0.97]"
-          >
-            Writer Activity
-          </Link>
-          <Link
-            href="/editorial/growth/engagement"
-            className="flex items-center justify-center gap-2 border border-[var(--border)] text-[var(--fg-muted)] px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-widest hover:border-gold hover:text-gold transition-[colors,transform] duration-100 min-h-[44px] active:scale-[0.97]"
-          >
-            Engagement
-          </Link>
-        </PortalSection>
+          </ul>
+        </section>
       )}
 
       {/* Commissioning brief editor - ADMIN and GROWTH only. Writers see the
           rendered brief above their article table instead. */}
       {(isAdmin || isGrowth) && (
-        <PortalSection className="mb-6 sm:mb-8">
+        <section className="portal-section">
           <CommissioningBriefEditor initialBrief={commissioningBrief} userRole={role} />
-        </PortalSection>
+        </section>
       )}
 
-      {/* Trophies - hidden for growth users */}
-      {!isGrowth && myTrophies.length > 0 && (
-        <PortalSection className="mb-8">
-          <TrophySection trophies={myTrophies} />
-        </PortalSection>
+      {/* Commissioning brief - writers only. Signals what the desk wants now. */}
+      {isWriter && commissioningBrief && commissioningBrief.trim() !== '' && (
+        <section className="portal-section">
+          <div className="portal-section-head"><h2 className="portal-heading">What we are looking for</h2></div>
+          <p className="portal-note whitespace-pre-line">{commissioningBrief}</p>
+        </section>
       )}
 
       {/* My Drafts - hidden for growth */}
       {!isGrowth && myDrafts.length > 0 && (
-        <PortalSection className="mb-8">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xs font-bold text-[var(--fg)] uppercase tracking-widest">
-              My Drafts
-              <span className="ml-2 text-[var(--fg-faint)] font-normal normal-case tracking-normal">
-                {myDrafts.length} saved
-              </span>
+        <section className="portal-section" aria-labelledby="dash-drafts">
+          <div className="portal-section-head">
+            <h2 id="dash-drafts" className="portal-heading">
+              My Drafts <span className="portal-count">{myDrafts.length} saved</span>
             </h2>
-            <Link
-              href="/editorial/articles?status=DRAFT"
-              className="text-xs text-gold hover:underline"
-            >
-              View all →
-            </Link>
+            <Link href="/editorial/articles?status=DRAFT" className="portal-link">All drafts</Link>
           </div>
           <DraftsSection
             drafts={myDrafts.map((draft) => ({
@@ -505,95 +395,52 @@ export default async function EditorialDashboard() {
               category: draft.category,
             }))}
           />
-        </PortalSection>
-      )}
-
-      {/* Commissioning brief - writers only. Signals what the desk wants now. */}
-      {isWriter && commissioningBrief && commissioningBrief.trim() !== '' && (
-        <PortalSection className="mb-6 sm:mb-8">
-          <div className="bg-[var(--bg-elevated)] border border-[var(--border)] border-l-4 border-l-gold p-5 shadow-[var(--shadow-card)]">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-gold mb-2">
-              What we are looking for
-            </h2>
-            <p className="text-sm text-[var(--fg)] whitespace-pre-line">{commissioningBrief}</p>
-          </div>
-        </PortalSection>
+        </section>
       )}
 
       {/* Recent articles table - hidden for growth */}
-      {!isGrowth && <PortalSection>
-        <div className="bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)] overflow-hidden">
-          <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
-            <h2 className="text-xs font-bold text-[var(--fg)] uppercase tracking-widest">
-              {role === 'WRITER' ? 'My Articles' : 'Recent Articles'}
-            </h2>
-            <Link href="/editorial/articles" className="text-xs text-gold hover:underline">
-              View all →
-            </Link>
+      {!isGrowth && (
+        <section className="portal-section" aria-labelledby="dash-recent">
+          <div className="portal-section-head">
+            <h2 id="dash-recent" className="portal-heading">{role === 'WRITER' ? 'My Articles' : 'Recent Articles'}</h2>
+            <Link href="/editorial/articles" className="portal-link">All articles</Link>
           </div>
           {myArticles.length > 0 ? (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="portal-table">
                 <thead>
-                  <tr className="border-b border-[var(--border)]">
-                    <th className="px-6 py-2.5 text-left text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-wider">
-                      Article
-                    </th>
-                    <th className="px-4 py-2.5 text-left text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-wider hidden sm:table-cell">
-                      Category
-                    </th>
-                    <th className="px-4 py-2.5 text-left text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-wider hidden md:table-cell">
-                      Updated
-                    </th>
-                    {isWriter && (
-                      <th className="px-4 py-2.5 text-left text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-wider hidden lg:table-cell">
-                        Quality
-                      </th>
-                    )}
-                    <th className="px-4 py-2.5 text-right text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-wider">
-                      Status
-                    </th>
+                  <tr>
+                    <th scope="col">Article</th>
+                    <th scope="col" className="hidden sm:table-cell">Category</th>
+                    <th scope="col" className="hidden md:table-cell">Updated</th>
+                    {isWriter && <th scope="col" className="hidden lg:table-cell">Quality</th>}
+                    <th scope="col" className="text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--border)]">
+                <tbody>
                   {myArticles.map((article) => (
-                    <tr key={article.id} className="hover:bg-[#faf8f4] active:bg-gold/10 transition-colors duration-100 cursor-pointer" style={{ minHeight: '52px' }}>
-                      <td className="px-6 py-3" style={{ minHeight: '52px' }}>
-                        <Link
-                          href={`/editorial/articles/${article.id}/edit`}
-                          className="font-medium text-[var(--fg)] hover:text-gold transition-colors line-clamp-1"
-                        >
+                    <tr key={article.id}>
+                      <td>
+                        <Link href={`/editorial/articles/${article.id}/edit`} className="portal-row-title line-clamp-1">
                           {/* Bug 7 */}
-                          {article.title || <span className="italic text-[var(--fg-faint)]">(Untitled)</span>}
+                          {article.title || <span className="italic text-faint">(Untitled)</span>}
                         </Link>
-                        {isEditor && (
-                          <p className="text-[var(--fg-faint)] text-xs mt-0.5">
-                            {article.author.name}
-                          </p>
-                        )}
+                        {isEditor && <p className="portal-meta mt-0.5">{article.author.name}</p>}
                         {article.editorialCommendation && (
-                          <p className="mt-1 border-l-2 border-gold pl-2 text-xs italic text-gold">
+                          <p className="mt-1 border-l-2 border-gold pl-2 text-meta italic text-muted">
                             {article.editorialCommendation}
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-[var(--fg-faint)] text-xs hidden sm:table-cell">
-                        {article.category?.name ?? 'Uncategorised'}
-                      </td>
-                      <td className="px-4 py-3 text-[var(--fg-faint)] text-xs hidden md:table-cell">
-                        {format(new Date(article.updatedAt), 'd MMM yyyy')}
-                      </td>
+                      <td className="portal-meta hidden sm:table-cell">{article.category?.name ?? 'Uncategorised'}</td>
+                      <td className="portal-meta hidden md:table-cell whitespace-nowrap">{format(new Date(article.updatedAt), 'd MMM yyyy')}</td>
                       {isWriter && (
-                        <td className="px-4 py-3 hidden lg:table-cell">
-                          {article.status === 'PUBLISHED' && (
-                            <ReadQualityBadge score={article.engagementScore} />
-                          )}
+                        <td className="hidden lg:table-cell">
+                          {article.status === 'PUBLISHED' && <ReadQualityBadge score={article.engagementScore} />}
                         </td>
                       )}
-                      <td className="px-4 py-3 text-right">
-                        <span className={`text-xs font-bold px-2 py-0.5 ${statusColour[article.status] ?? ''}`}>
-                          {articleStatusLabel(article.status)}
-                        </span>
+                      <td className="text-right">
+                        <span className={`status ${statusClass[article.status] ?? ''}`}>{articleStatusLabel(article.status)}</span>
                       </td>
                     </tr>
                   ))}
@@ -601,42 +448,57 @@ export default async function EditorialDashboard() {
               </table>
             </div>
           ) : (
-            <div className="px-6 py-16 text-center text-[var(--fg-faint)] text-sm">
+            <p className="text-ui text-muted py-6">
               No articles yet.{' '}
-              <Link href="/editorial/articles/new" className="text-gold hover:underline">
-                Write your first article.
-              </Link>
-            </div>
+              <Link href="/editorial/articles/new" className="portal-link">Write your first article.</Link>
+            </p>
           )}
-        </div>
-      </PortalSection>}
-    </PortalPage>
+        </section>
+      )}
+
+      {/* Shortcuts, as plain links */}
+      <nav className="portal-section" aria-label="Shortcuts">
+        <div className="portal-section-head"><h2 className="portal-heading">Elsewhere in the portal</h2></div>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          {isGrowth ? (
+            <>
+              <li><Link href="/editorial/analytics" className="portal-link">Analytics</Link></li>
+              <li><Link href="/editorial/growth/subscribers" className="portal-link">Subscribers</Link></li>
+              <li><Link href="/editorial/growth/writer-activity" className="portal-link">Writer Activity</Link></li>
+              <li><Link href="/editorial/growth/engagement" className="portal-link">Engagement</Link></li>
+            </>
+          ) : (
+            <>
+              <li><Link href="/editorial/articles" className="portal-link">All Articles</Link></li>
+              <li><Link href="/editorial/readers" className="portal-link">Your Readers</Link></li>
+              {isAdmin && <li><Link href="/editorial/users" className="portal-link">Manage Users</Link></li>}
+              {isEditor && <li><Link href="/editorial/series" className="portal-link">Article Series</Link></li>}
+            </>
+          )}
+        </ul>
+      </nav>
+
+      {/* Trophies - hidden for growth users */}
+      {!isGrowth && myTrophies.length > 0 && (
+        <section className="portal-section">
+          <TrophySection trophies={myTrophies} />
+        </section>
+      )}
+    </div>
   )
 }
 
-function StatCard({
-  label,
-  value,
-  accent,
-}: {
-  label: string
-  value: number | string
-  accent?: 'emerald' | 'amber'
-}) {
-  const valueClass =
-    accent === 'emerald'
-      ? 'text-emerald-600 dark:text-emerald-400'
-      : accent === 'amber'
-      ? 'text-amber-600 dark:text-amber-400'
-      : 'text-[var(--fg)]'
-
-  return (
-    <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-4 sm:p-5 shadow-[var(--shadow-card)]">
-      <p className="text-[var(--fg-faint)] text-[10px] sm:text-xs uppercase tracking-widest mb-1 sm:mb-2 truncate">{label}</p>
-      <p className={`text-2xl sm:text-3xl font-bold ${valueClass}`} style={{ fontFamily: 'var(--font-serif)' }}>
-        {value}
-      </p>
-    </div>
+function Figure({ label, value, href }: { label: string; value: number | string; href?: string }) {
+  const body = (
+    <>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </>
+  )
+  return href ? (
+    <Link href={href} className="portal-figure block">{body}</Link>
+  ) : (
+    <div className="portal-figure">{body}</div>
   )
 }
 

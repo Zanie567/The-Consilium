@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowLeft, ExternalLink, FilePlus2 } from 'lucide-react'
 import { apiRequest, asApiError } from '@/lib/apiClient'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { formatCorrectionDate } from '@/components/article/ArticleCorrections'
@@ -168,30 +167,30 @@ export function CorrectionsManager({ initialData }: { initialData: ManagerData }
 
       <div className="mx-auto max-w-[1100px] space-y-6">
         <header className="flex items-start gap-4 pl-10 md:pl-0">
-          <Link href="/editorial/articles" aria-label="Back to articles" className="mt-1 text-[var(--fg-faint)] hover:text-gold"><ArrowLeft size={18} /></Link>
+          <Link href="/editorial/articles" aria-label="Back to articles" className="mt-1 text-[var(--fg-faint)] hover:text-ink">Articles</Link>
           <div className="min-w-0 flex-1">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-gold/70">Manage corrections</p>
-            <h1 className="text-2xl font-bold leading-tight text-[var(--fg)] sm:text-3xl" style={{ fontFamily: 'var(--font-serif)' }}>{article.title}</h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--fg-faint)]">
+            <p className="mb-2 text-meta font-semibold text-accent-ink">Manage corrections</p>
+            <h1 className="portal-title">{article.title}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-[var(--fg-faint)]">
               {article.publishedAt && <span>First published {formatCorrectionDate(article.publishedAt)}</span>}
-              <span className="uppercase tracking-widest">{article.status.replace('_', ' ')}</span>
+              <span className="">{article.status.replace('_', ' ')}</span>
               {isPublished && (
-                <a href={`/articles/${article.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-gold hover:underline">
-                  View live <ExternalLink size={11} />
+                <a href={`/articles/${article.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent-ink hover:underline">
+                  View live 
                 </a>
               )}
-              <Link href={`/editorial/articles/${article.id}/edit`} className="text-gold hover:underline">Open in editor</Link>
+              <Link href={`/editorial/articles/${article.id}/edit`} className="text-accent-ink hover:underline">Open in editor</Link>
             </div>
           </div>
         </header>
 
         {notice && (
-          <div role="status" className="border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
+          <div role="status" className="border border-rule px-4 py-3 text-sm text-ok">
             <p>{notice.text}</p>
-            {notice.warnings.map((warning) => <p key={warning} className="mt-1 text-amber-700 dark:text-amber-300">{warning}</p>)}
+            {notice.warnings.map((warning) => <p key={warning} className="mt-1 text-warn">{warning}</p>)}
           </div>
         )}
-        {error && <p role="alert" className="border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-500">{error}</p>}
+        {error && <p role="alert" className="border border-rule px-4 py-3 text-sm text-error">{error}</p>}
 
         {!isPublished && (
           <Panel title="Not published">
@@ -222,7 +221,7 @@ export function CorrectionsManager({ initialData }: { initialData: ManagerData }
                 <Detail label="Changes to the live article">
                   <TextChanges before={liveText} after={pending.proposed} />
                   {pending.baseVersion !== data.version && (
-                    <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+                    <p className="mt-2 text-meta text-warn">
                       The article has changed since this was prepared, so it cannot be published as it stands. Revise it against the current text.
                     </p>
                   )}
@@ -230,26 +229,26 @@ export function CorrectionsManager({ initialData }: { initialData: ManagerData }
               )}
 
               {pendingAction === null && canChangePending && (
-                <div className="space-y-3 border-t border-[var(--border)] pt-4">
+                <div className="space-y-3 border-t border-rule pt-4">
                   <div className="flex flex-wrap gap-3">
                     {viewer.canApprove && isPublished && (
                       <button type="button" onClick={() => setPendingAction('publish')} disabled={busy || pending.baseVersion !== data.version}
-                        className="min-h-[44px] bg-emerald-600 px-4 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-emerald-700 disabled:opacity-60">
+                        className="min-h-[44px] bg-[#1d6b3a] px-4 py-2 text-meta font-semibold text-white hover:bg-[#165530] disabled:opacity-60">
                         Approve and publish…
                       </button>
                     )}
                     <button type="button" onClick={() => openForm({ kind: 'revise', correction: pending })} disabled={busy || !isPublished}
-                      className="min-h-[44px] border border-[var(--border)] px-4 py-2 text-xs font-bold uppercase tracking-widest text-[var(--fg-muted)] hover:border-gold hover:text-gold disabled:opacity-60">
+                      className="min-h-[44px] border border-rule px-4 py-2 text-meta font-semibold text-[var(--fg-muted)] hover:border-ink hover:text-ink disabled:opacity-60">
                       Revise
                     </button>
                   </div>
                   <label className="block">
-                    <span className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-[var(--fg-faint)]">Withdraw instead: reason (internal)</span>
+                    <span className="mb-1 block text-meta font-semibold text-[var(--fg-faint)]">Withdraw instead: reason (internal)</span>
                     <div className="flex flex-col gap-2 sm:flex-row">
                       <input value={withdrawReason} onChange={(e) => setWithdrawReason(e.target.value)} maxLength={1000}
-                        className="min-h-[44px] flex-1 border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-[var(--fg)] outline-none focus:border-gold" />
+                        className="min-h-[44px] flex-1 border border-rule bg-[var(--bg)] px-3 py-2 text-[var(--fg)] outline-none focus:border-ink" />
                       <button type="button" onClick={() => setPendingAction('withdraw')} disabled={busy || !withdrawReason.trim()}
-                        className="min-h-[44px] border border-red-500/40 px-4 py-2 text-xs font-bold uppercase tracking-widest text-red-500 disabled:opacity-60">
+                        className="min-h-[44px] border border-error px-4 py-2 text-meta font-semibold text-error disabled:opacity-60">
                         Withdraw…
                       </button>
                     </div>
@@ -257,7 +256,7 @@ export function CorrectionsManager({ initialData }: { initialData: ManagerData }
                 </div>
               )}
               {!canChangePending && (
-                <p className="text-xs text-[var(--fg-faint)]">Only the editor who prepared it or an administrator can change it.</p>
+                <p className="text-meta text-[var(--fg-faint)]">Only the editor who prepared it or an administrator can change it.</p>
               )}
             </div>
           </Panel>
@@ -284,8 +283,8 @@ export function CorrectionsManager({ initialData }: { initialData: ManagerData }
         ) : (
           isPublished && !pending && (
             <button type="button" onClick={() => openForm({ kind: 'new' })}
-              className="inline-flex min-h-[44px] items-center gap-2 bg-navy px-5 py-3 text-xs font-bold uppercase tracking-widest text-gold hover:bg-navy-dark">
-              <FilePlus2 size={14} /> New correction, clarification or update
+              className="button--primary inline-flex min-h-[44px] items-center gap-2 px-5 py-3 text-meta font-semibold">
+               New correction, clarification or update
             </button>
           )
         )}
@@ -296,8 +295,8 @@ export function CorrectionsManager({ initialData }: { initialData: ManagerData }
           ) : (
             <ol className="space-y-4" data-testid="correction-history">
               {data.corrections.map((c) => (
-                <li key={c.id} className={`border-l-[3px] pl-4 text-sm ${c.status === 'PUBLISHED' ? 'border-gold' : c.status === 'PENDING' ? 'border-amber-500' : 'border-[var(--border)] opacity-70'}`}>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--fg)]">
+                <li key={c.id} className={`border-l-[3px] pl-4 text-sm ${c.status === 'PUBLISHED' ? 'border-gold' : c.status === 'PENDING' ? 'border-warn' : 'border-rule opacity-70'}`}>
+                  <p className="text-meta font-semibold text-[var(--fg)]">
                     {CORRECTION_TYPE_LABELS[c.type]}
                     <span className="mx-2 font-normal text-[var(--fg-faint)]">|</span>
                     <span className="font-normal normal-case tracking-normal">
@@ -307,7 +306,7 @@ export function CorrectionsManager({ initialData }: { initialData: ManagerData }
                     </span>
                   </p>
                   <p className="mt-1 whitespace-pre-line text-[var(--fg-muted)]">{c.publicNote ?? '(No note was recorded.)'}</p>
-                  <p className="mt-1 text-xs text-[var(--fg-faint)]">
+                  <p className="mt-1 text-meta text-[var(--fg-faint)]">
                     {c.legacy
                       ? 'Carried over from the previous single-note corrections field; its original date was never recorded.'
                       : <>Prepared by {c.createdByName ?? 'unknown'} · {when(c.createdAt)}{c.approvedByName && <> · approved by {c.approvedByName}</>}</>}
@@ -316,12 +315,12 @@ export function CorrectionsManager({ initialData }: { initialData: ManagerData }
                   </p>
                   {c.status === 'PUBLISHED' && c.previous && c.proposed && (
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-xs text-gold">Text changed by this notice</summary>
+                      <summary className="cursor-pointer text-meta text-accent-ink">Text changed by this notice</summary>
                       <div className="mt-2"><TextChanges before={c.previous} after={c.proposed} /></div>
                     </details>
                   )}
                   {c.status === 'PUBLISHED' && isPublished && !pending && !mode && !amendedIds.has(c.id) && (
-                    <button type="button" onClick={() => openForm({ kind: 'amend', target: c })} className="mt-2 text-xs font-semibold text-[var(--fg-muted)] hover:text-gold hover:underline">
+                    <button type="button" onClick={() => openForm({ kind: 'amend', target: c })} className="mt-2 text-meta font-semibold text-[var(--fg-muted)] hover:text-ink hover:underline">
                       Amend this note
                     </button>
                   )}
@@ -329,7 +328,7 @@ export function CorrectionsManager({ initialData }: { initialData: ManagerData }
               ))}
             </ol>
           )}
-          <p className="mt-4 text-xs text-[var(--fg-faint)]">
+          <p className="mt-4 text-meta text-[var(--fg-faint)]">
             Published notes are permanent. A mistake in one is fixed with an amendment, which appears beneath it on the article.
           </p>
         </Panel>
@@ -344,7 +343,7 @@ export function CorrectionsManager({ initialData }: { initialData: ManagerData }
               ))}
             </ul>
           )}
-          <p className="mt-3 text-xs text-[var(--fg-faint)]">Internal only. Each copy edit keeps the text before and after in the audit log.</p>
+          <p className="mt-3 text-meta text-[var(--fg-faint)]">Internal only. Each copy edit keeps the text before and after in the audit log.</p>
         </Panel>
       </div>
     </div>
@@ -353,8 +352,8 @@ export function CorrectionsManager({ initialData }: { initialData: ManagerData }
 
 function Panel({ title, accent, children }: { title: string; accent?: boolean; children: ReactNode }) {
   return (
-    <section className={`border bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-card)] sm:p-6 ${accent ? 'border-amber-500/40' : 'border-[var(--border)]'}`}>
-      <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-[var(--fg)]">{title}</h2>
+    <section className={`border p-4 sm:p-6 ${accent ? 'border-warn' : 'border-rule'}`}>
+      <h2 className="mb-3 text-meta font-semibold text-[var(--fg)]">{title}</h2>
       {children}
     </section>
   )
@@ -363,7 +362,7 @@ function Panel({ title, accent, children }: { title: string; accent?: boolean; c
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-[var(--fg-faint)]">{label}</p>
+      <p className="mb-1 text-meta font-semibold text-[var(--fg-faint)]">{label}</p>
       <div className="text-[var(--fg-muted)]">{children}</div>
     </div>
   )

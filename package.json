@@ -61,7 +61,6 @@
     "bcryptjs": "^3.0.3",
     "chart.js": "^4.5.1",
     "date-fns": "^4.1.0",
-    "framer-motion": "^12.38.0",
     "htmlparser2": "^10.1.0",
     "katex": "^0.18.11",
     "lucide-react": "^1.7.0",

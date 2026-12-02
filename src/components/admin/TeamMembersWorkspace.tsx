@@ -35,12 +35,12 @@ const PROFILE_LABEL: Record<ProfileStatus, string> = {
 type Tone = 'good' | 'warn' | 'bad' | 'plain'
 function Chip({ children, tone }: { children: React.ReactNode; tone: Tone }) {
   const colour = {
-    good: 'border-emerald-600/40 text-emerald-600',
-    warn: 'border-amber-500/50 text-amber-600',
-    bad: 'border-red-500/40 text-red-500',
-    plain: 'border-[var(--border)] text-[var(--fg-muted)]',
+    good: 'border-ok text-ok',
+    warn: 'border-warn text-warn',
+    bad: 'border-error text-error',
+    plain: 'border-rule text-[var(--fg-muted)]',
   }[tone]
-  return <span className={`inline-block border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${colour}`}>{children}</span>
+  return <span className={`inline-block border px-2 py-0.5 text-meta font-semibold ${colour}`}>{children}</span>
 }
 const accountTone = (s: AccountStatus): Tone => (s === 'active' ? 'good' : s === 'revoked' || s === 'suspended' ? 'bad' : 'warn')
 const profileTone = (s: ProfileStatus): Tone => (s === 'published' ? 'good' : s === 'hidden' ? 'plain' : s === 'ineligible' ? 'bad' : 'warn')
@@ -52,8 +52,8 @@ function PublicationHint({ publication }: { publication: PublicationAssessment }
   const needs = publication.blockers.map((b) => BLOCKER_SHORT[b])
   return (
     <>
-      {needs.length > 0 && <p className="mt-1 text-xs text-[var(--fg-muted)]">{publication.status === 'ineligible' ? 'Blocked: ' : 'Needs: '}{needs.join(', ')}</p>}
-      {publication.notes.includes('placeholder-bio') && <p className="mt-1 text-xs text-amber-600">Placeholder biography</p>}
+      {needs.length > 0 && <p className="mt-1 text-meta text-[var(--fg-muted)]">{publication.status === 'ineligible' ? 'Blocked: ' : 'Needs: '}{needs.join(', ')}</p>}
+      {publication.notes.includes('placeholder-bio') && <p className="mt-1 text-meta text-warn">Placeholder biography</p>}
     </>
   )
 }
@@ -167,9 +167,9 @@ export function TeamMembersWorkspace({ initial, currentAdminEmail }: { initial: 
       type="button"
       aria-pressed={filter === value}
       onClick={() => setFilter(value)}
-      className={`min-h-[40px] border px-3 text-xs font-bold uppercase tracking-widest ${filter === value ? 'border-gold bg-navy text-gold' : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-gold'}`}
+      className={`min-h-[40px] border px-3 text-meta font-semibold ${filter === value ? 'bg-ink text-paper border-gold' : 'border-rule text-[var(--fg-muted)] hover:border-gold'}`}
     >
-      {label}{count ? <span className="ml-1.5 text-gold">{count}</span> : null}
+      {label}{count ? <span className="ml-1.5 text-accent-ink">{count}</span> : null}
     </button>
   )
 
@@ -178,7 +178,7 @@ export function TeamMembersWorkspace({ initial, currentAdminEmail }: { initial: 
 
   return (
     <div className="space-y-8">
-      <p role="status" aria-live="polite" className={`min-h-[1.25rem] text-sm ${message ? (message.ok ? 'text-emerald-600' : 'text-red-500') : ''}`}>
+      <p role="status" aria-live="polite" className={`min-h-[1.25rem] text-sm ${message ? (message.ok ? 'text-ok' : 'text-error') : ''}`}>
         {message?.text}
       </p>
 
@@ -191,17 +191,17 @@ export function TeamMembersWorkspace({ initial, currentAdminEmail }: { initial: 
           { label: 'Profile not public', value: summary.notPublic },
           { label: 'Invited', value: summary.pendingInvites },
         ].map((s) => (
-          <div key={s.label} className={`border p-3 ${s.alert ? 'border-amber-500/60' : 'border-[var(--border)]'}`}>
-            <dt className="text-[10px] font-bold uppercase tracking-widest text-[var(--fg-muted)]">{s.label}</dt>
-            <dd className="mt-1 text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>{s.value}</dd>
+          <div key={s.label} className={`border p-3 ${s.alert ? 'border-warn' : 'border-rule'}`}>
+            <dt className="text-meta font-semibold text-[var(--fg-muted)]">{s.label}</dt>
+            <dd className="mt-1 text-2xl font-semibold text-[var(--fg)] font-serif">{s.value}</dd>
           </div>
         ))}
       </dl>
 
       {/* Recently registered accounts that are not members yet */}
       {dir.recentSignups.length > 0 && (
-        <section aria-labelledby="signups-heading" className="border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
-          <h2 id="signups-heading" className="text-sm font-bold uppercase tracking-widest text-[var(--fg)]">Recent sign-ups</h2>
+        <section aria-labelledby="signups-heading" className="border border-rule p-5">
+          <h2 id="signups-heading" className="text-sm font-semibold text-[var(--fg)]">Recent sign-ups</h2>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
             Accounts created in the last 30 days that have no team access yet. Authorise one to make them a member, then assign their profile.
           </p>
@@ -210,7 +210,7 @@ export function TeamMembersWorkspace({ initial, currentAdminEmail }: { initial: 
               <li key={s.id} className="flex flex-wrap items-center gap-3 py-2 text-sm" data-testid={`signup-${s.email}`}>
                 <div className="min-w-[220px] flex-1">
                   <p className="font-semibold text-[var(--fg)]">{s.name ?? 'No name'}</p>
-                  <p className="text-xs text-[var(--fg-muted)]">
+                  <p className="text-meta text-[var(--fg-muted)]">
                     {s.email} · registered {format(new Date(s.createdAt), 'd MMM yyyy')} · {s.emailVerified ? 'email confirmed' : 'email not confirmed'}
                     {s.suggestions.length > 0 && ` · possible existing profile: ${s.suggestions.map((x) => x.name).join(', ')}`}
                   </p>
@@ -219,7 +219,7 @@ export function TeamMembersWorkspace({ initial, currentAdminEmail }: { initial: 
                   aria-label={`Role for ${s.email}`}
                   value={authorise[s.id] ?? 'WRITER'}
                   onChange={(e) => setAuthorise({ ...authorise, [s.id]: e.target.value })}
-                  className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-2 text-sm"
+                  className="border border-rule bg-[var(--bg)] px-2 py-2 text-sm"
                 >
                   {ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
                 </select>
@@ -243,8 +243,8 @@ export function TeamMembersWorkspace({ initial, currentAdminEmail }: { initial: 
       )}
 
       {/* Add by email */}
-      <form onSubmit={sendInvite} className="border border-[var(--border)] bg-[var(--bg-elevated)] p-5" aria-label="Invite a member">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-[var(--fg)]">Add a member</h2>
+      <form onSubmit={sendInvite} className="border border-rule p-5" aria-label="Invite a member">
+        <h2 className="text-sm font-semibold text-[var(--fg)]">Add a member</h2>
         <p className="mt-1 text-sm text-[var(--fg-muted)]">Works whether or not they have an account yet. Use the email they will sign in with.</p>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
@@ -269,7 +269,7 @@ export function TeamMembersWorkspace({ initial, currentAdminEmail }: { initial: 
           </div>
         </div>
         <div className="mt-4">
-          <button type="submit" disabled={busy} className={`${buttonClass} bg-navy text-cream hover:bg-navy/90`}>Add member</button>
+          <button type="submit" disabled={busy} className={`${buttonClass} bg-ink text-paper`}>Add member</button>
         </div>
       </form>
 
@@ -293,10 +293,10 @@ export function TeamMembersWorkspace({ initial, currentAdminEmail }: { initial: 
         </div>
 
         {/* `relative`: the sr-only header cell is absolutely positioned; without a positioned wrapper it escapes the clipping and widens the page. */}
-        <div className="relative overflow-x-auto border border-[var(--border)]">
+        <div className="relative overflow-x-auto border border-rule">
           <table className="w-full min-w-[900px] text-left text-sm">
             <caption className="sr-only">Team members</caption>
-            <thead className="bg-[var(--bg-subtle)] text-xs uppercase tracking-widest text-[var(--fg-muted)]">
+            <thead className="bg-[var(--bg-subtle)] text-meta text-[var(--fg-muted)]">
               <tr>
                 <th scope="col" className="px-3 py-2">Member</th>
                 <th scope="col" className="px-3 py-2">Access role</th>
@@ -320,24 +320,24 @@ export function TeamMembersWorkspace({ initial, currentAdminEmail }: { initial: 
                 return (
                   <MemberRowGroup key={keyOf(m)} open={open}
                     row={
-                      <tr className="border-t border-[var(--border)] align-top" data-testid={`member-${m.email}`}>
+                      <tr className="border-t border-rule align-top" data-testid={`member-${m.email}`}>
                         <td className="px-3 py-3">
-                          <p className="font-bold text-[var(--fg)]">
+                          <p className="font-semibold text-[var(--fg)]">
                             {m.name ?? 'No name yet'}
                             {isNew && <span className="ml-2 align-middle"><Chip tone="warn">New</Chip></span>}
                           </p>
-                          <p className="text-xs text-[var(--fg-muted)]">{m.email}</p>
-                          {m.accountCreatedAt && <p className="text-xs text-[var(--fg-muted)]">Joined {format(new Date(m.accountCreatedAt), 'd MMM yyyy')}</p>}
+                          <p className="text-meta text-[var(--fg-muted)]">{m.email}</p>
+                          {m.accountCreatedAt && <p className="text-meta text-[var(--fg-muted)]">Joined {format(new Date(m.accountCreatedAt), 'd MMM yyyy')}</p>}
                         </td>
                         <td className="px-3 py-3">{m.accountStatus === 'revoked' ? <span className="text-[var(--fg-muted)]">None</span> : <Chip tone="plain">{roleLabel(m.role)}</Chip>}</td>
                         <td className="px-3 py-3"><Chip tone={accountTone(m.accountStatus)}>{ACCOUNT_LABEL[m.accountStatus]}</Chip></td>
                         <td className="px-3 py-3">
                           <p>{m.position ?? <span className="text-[var(--fg-muted)]">Not set</span>}</p>
-                          <p className="text-xs text-[var(--fg-muted)]">{TIERS.find((t) => t.value === (m.tier ?? ''))?.label}</p>
+                          <p className="text-meta text-[var(--fg-muted)]">{TIERS.find((t) => t.value === (m.tier ?? ''))?.label}</p>
                         </td>
                         <td className="px-3 py-3">
                           <Chip tone={profileTone(m.profileStatus)}>{PROFILE_LABEL[m.profileStatus]}</Chip>
-                          {m.card && <p className="mt-1 text-xs text-[var(--fg-muted)]">Linked to this account</p>}
+                          {m.card && <p className="mt-1 text-meta text-[var(--fg-muted)]">Linked to this account</p>}
                           {m.card && <PublicationHint publication={m.card.publication} />}
                         </td>
                         <td className="px-3 py-3 text-right">
@@ -378,23 +378,23 @@ export function TeamMembersWorkspace({ initial, currentAdminEmail }: { initial: 
       <DisplayOrder dir={dir} run={run} busy={busy} />
 
       {/* Consistency */}
-      <section aria-labelledby="checks-heading" className="border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
-        <h2 id="checks-heading" className="text-sm font-bold uppercase tracking-widest text-[var(--fg)]">Data checks</h2>
+      <section aria-labelledby="checks-heading" className="border border-rule p-5">
+        <h2 id="checks-heading" className="text-sm font-semibold text-[var(--fg)]">Data checks</h2>
         <p className="mt-1 text-sm text-[var(--fg-muted)]">
           Differences between accounts, memberships and public profiles. Nothing here is changed automatically: review each one and use the actions above.
         </p>
         {dir.issues.length === 0 ? (
-          <p className="mt-3 text-sm text-emerald-600">No inconsistencies found.</p>
+          <p className="mt-3 text-sm text-ok">No inconsistencies found.</p>
         ) : (
           <>
             {reviewIssues.length > 0 && (
               <ul className="mt-3 space-y-2" aria-label="Needs review">
-                {reviewIssues.map((i, n) => <li key={`r${n}`} className="border-l-2 border-amber-500 pl-3 text-sm text-[var(--fg)]">{i.message}</li>)}
+                {reviewIssues.map((i, n) => <li key={`r${n}`} className="border-l-2 border-warn pl-3 text-sm text-[var(--fg)]">{i.message}</li>)}
               </ul>
             )}
             {infoIssues.length > 0 && (
               <ul className="mt-3 space-y-1" aria-label="For information">
-                {infoIssues.map((i, n) => <li key={`i${n}`} className="border-l-2 border-[var(--border)] pl-3 text-xs text-[var(--fg-muted)]">{i.message}</li>)}
+                {infoIssues.map((i, n) => <li key={`i${n}`} className="border-l-2 border-rule pl-3 text-meta text-[var(--fg-muted)]">{i.message}</li>)}
               </ul>
             )}
           </>
@@ -431,10 +431,10 @@ function UnownedProfiles({ dir, run, busy, reload, onMessage }: { dir: TeamDirec
   }
 
   return (
-    <section aria-labelledby="unowned-heading" className="border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+    <section aria-labelledby="unowned-heading" className="border border-rule p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="unowned-heading" className="text-sm font-bold uppercase tracking-widest text-[var(--fg)]">Profiles without an account</h2>
+          <h2 id="unowned-heading" className="text-sm font-semibold text-[var(--fg)]">Profiles without an account</h2>
           <p className="mt-1 max-w-2xl text-sm text-[var(--fg-muted)]">
             Meet the Team profiles that no account owns, for example older cards typed in by hand. Assign each to the right person so they can edit it themselves.
           </p>
@@ -445,7 +445,7 @@ function UnownedProfiles({ dir, run, busy, reload, onMessage }: { dir: TeamDirec
       </div>
 
       {creating && (
-        <div className="mt-4 border-t border-[var(--border)] pt-4">
+        <div className="mt-4 border-t border-rule pt-4">
           <TeamProfileEditor card={null} onSaved={saved} onDirtyChange={setDirty} onActivity={clearMessage} />
         </div>
       )}
@@ -462,13 +462,13 @@ function UnownedProfiles({ dir, run, busy, reload, onMessage }: { dir: TeamDirec
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="min-w-[220px] flex-1">
                     <p className="font-semibold text-[var(--fg)]">{c.name}</p>
-                    <p className="text-xs text-[var(--fg-muted)]">
+                    <p className="text-meta text-[var(--fg-muted)]">
                       {c.position || 'No position'} · {STATUS_LABEL[c.publication.status]}{c.email ? ` · ${c.email}` : ''}
                     </p>
                     <PublicationHint publication={c.publication} />
                   </div>
                   <label className="sr-only" htmlFor={`assign-card-${c.id}`}>Assign {c.name} to an account</label>
-                  <select id={`assign-card-${c.id}`} value={target} onChange={(e) => setAssign({ ...assign, [c.id]: e.target.value })} className="min-w-[220px] rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-2 text-sm">
+                  <select id={`assign-card-${c.id}`} value={target} onChange={(e) => setAssign({ ...assign, [c.id]: e.target.value })} className="min-w-[220px] border border-rule bg-[var(--bg)] px-2 py-2 text-sm">
                     <option value="">Assign to account…</option>
                     {assignable.map((m) => <option key={m.userId!} value={m.userId!}>{m.name ?? m.email} ({m.email})</option>)}
                   </select>
@@ -481,24 +481,24 @@ function UnownedProfiles({ dir, run, busy, reload, onMessage }: { dir: TeamDirec
                       setAssign({ ...assign, [c.id]: '' })
                       return `Linked "${c.name}" to ${m?.email ?? 'the account'}. Nothing on the profile was changed.`
                     })}
-                    className={`${buttonClass} bg-navy text-cream hover:bg-navy/90`}
+                    className={`${buttonClass} bg-ink text-paper`}
                   >
                     Assign
                   </button>
                   <button type="button" disabled={busy} onClick={() => { setEditId(editing ? null : c.id); setCreating(false) }} aria-expanded={editing} className={`${buttonClass} border border-[var(--border-strong)] text-[var(--fg)]`}>
                     {editing ? 'Close' : 'Edit'}
                   </button>
-                  <button type="button" disabled={busy} onClick={() => setDeleting(c)} className={`${buttonClass} border border-red-500/50 text-red-500`}>Delete</button>
+                  <button type="button" disabled={busy} onClick={() => setDeleting(c)} className={`${buttonClass} border border-error text-error`}>Delete</button>
                 </div>
                 {editing && (
-                  <div className="mt-4 border-t border-[var(--border)] pt-4">
+                  <div className="mt-4 border-t border-rule pt-4">
                     <TeamProfileEditor
                       card={{ id: c.id, name: c.name, position: c.position, publicTier: c.publicTier, bio: c.bio, image: c.image, email: c.email, order: c.order, visible: c.visible, updatedAt: c.updatedAt, publication: c.publication }}
                       onSaved={saved}
                       onDirtyChange={setDirty}
                       onActivity={clearMessage}
                     />
-                    {dirty && <p className="mt-2 text-xs text-amber-600">Unsaved changes will be lost if you close this editor.</p>}
+                    {dirty && <p className="mt-2 text-meta text-warn">Unsaved changes will be lost if you close this editor.</p>}
                   </div>
                 )}
               </li>
@@ -550,10 +550,10 @@ function DisplayOrder({ dir, run, busy }: { dir: TeamDirectory; run: RunFn; busy
   }
 
   return (
-    <section aria-labelledby="order-heading" className="border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+    <section aria-labelledby="order-heading" className="border border-rule p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="order-heading" className="text-sm font-bold uppercase tracking-widest text-[var(--fg)]">Profile order</h2>
+          <h2 id="order-heading" className="text-sm font-semibold text-[var(--fg)]">Profile order</h2>
           <p className="mt-1 max-w-2xl text-sm text-[var(--fg-muted)]">The order cards appear within their section of the Our Team page. Section and row still come from each public placement.</p>
         </div>
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className={`${buttonClass} border border-[var(--border-strong)] text-[var(--fg)]`}>{open ? 'Hide' : 'Reorder profiles'}</button>
@@ -562,13 +562,13 @@ function DisplayOrder({ dir, run, busy }: { dir: TeamDirectory; run: RunFn; busy
         <ol className="mt-3 divide-y divide-[var(--border)]">
           {cards.map((c, i) => (
             <li key={c.id} className="flex items-center gap-3 py-2 text-sm">
-              <span className="w-8 text-right text-xs text-[var(--fg-muted)]">{i + 1}</span>
+              <span className="w-8 text-right text-meta text-[var(--fg-muted)]">{i + 1}</span>
               <span className="flex-1">
                 <span className="font-semibold text-[var(--fg)]">{c.name}</span>
-                <span className="ml-2 text-xs text-[var(--fg-muted)]">{c.position || 'No position'}{c.visible ? '' : ' · hidden'}</span>
+                <span className="ml-2 text-meta text-[var(--fg-muted)]">{c.position || 'No position'}{c.visible ? '' : ' · hidden'}</span>
               </span>
-              <button type="button" disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label={`Move ${c.name} up`} className={`${buttonClass} min-w-[40px] border border-[var(--border)]`}>↑</button>
-              <button type="button" disabled={busy || i === cards.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${c.name} down`} className={`${buttonClass} min-w-[40px] border border-[var(--border)]`}>↓</button>
+              <button type="button" disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label={`Move ${c.name} up`} className={`${buttonClass} min-w-[40px] border border-rule`}>↑</button>
+              <button type="button" disabled={busy || i === cards.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${c.name} down`} className={`${buttonClass} min-w-[40px] border border-rule`}>↓</button>
             </li>
           ))}
         </ol>

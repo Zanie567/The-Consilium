@@ -29,92 +29,28 @@ export function EditorialSidebarWrapper({ user, trashCount = 0 }: { user: User; 
 
   return (
     <>
-      {/*
-       * Mobile hamburger button - visible below md (768px).
-       * Animates between ☰ and ✕ icons with a rotation/fade crossfade.
-       */}
+      {/* Phones: a menu button opens the navigation as a drawer. */}
       <button
-        className="md:hidden fixed top-3.5 left-3.5 z-[80] w-9 h-9 flex items-center justify-center rounded-md text-cream/70 hover:text-gold transition-colors active:scale-[0.92] transition-transform"
-        style={{ top: 'calc(0.875rem + var(--testing-banner-height, 0px))', background: '#0F1623', boxShadow: '0 2px 8px rgba(0,0,0,0.45)' }}
+        className="md:hidden fixed left-3 z-[80] w-10 h-10 flex items-center justify-center bg-paper border border-rule text-ink hover:border-ink"
+        style={{ top: 'calc(0.75rem + var(--testing-banner-height, 0px))' }}
         onClick={() => setMobileOpen((o) => !o)}
         aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={mobileOpen}
       >
-        {/* Hamburger icon - fades out and rotates when open */}
-        <span
-          className="absolute inset-0 flex items-center justify-center transition-all duration-200 ease-in-out"
-          style={{
-            opacity: mobileOpen ? 0 : 1,
-            transform: mobileOpen ? 'rotate(90deg)' : 'rotate(0deg)',
-          }}
-          aria-hidden
-        >
-          <Menu size={18} />
-        </span>
-        {/* X icon - fades in and un-rotates when open */}
-        <span
-          className="absolute inset-0 flex items-center justify-center transition-all duration-200 ease-in-out"
-          style={{
-            opacity: mobileOpen ? 1 : 0,
-            transform: mobileOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
-          }}
-          aria-hidden
-        >
-          <X size={18} />
-        </span>
+        {mobileOpen ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
       </button>
 
-      {/*
-       * Backdrop - always mounted for smooth fade.
-       * pointer-events-none when closed so clicks fall through.
-       */}
-      <div
-        className="md:hidden fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm transition-opacity duration-300"
-        style={{
-          opacity: mobileOpen ? 1 : 0,
-          pointerEvents: mobileOpen ? 'auto' : 'none',
-        }}
-        onClick={() => setMobileOpen(false)}
-        aria-hidden
-      />
+      {/* Backdrop behind the open drawer. */}
+      {mobileOpen && (
+        <div className="md:hidden fixed inset-0 z-[70] bg-navy-dark/40" onClick={() => setMobileOpen(false)} aria-hidden />
+      )}
 
-      {/*
-       * Sidebar container:
-       *
-       * MOBILE (< md = 768px):
-       *   Fixed overlay; slides left (-100%) → 0 on open.
-       *   Cubic-bezier(0.4, 0, 0.2, 1) - Material Design standard easing.
-       *
-       * TABLET (md → lg = 768-1023px):
-       *   Relative in-flow element.
-       *   Collapsed to 48px wide (icon rail); expands to 220px on hover.
-       *   Width transitions at 200ms ease.
-       *   Nav labels fade in as the rail expands (via group-hover/sidebar).
-       *
-       * DESKTOP (≥ lg = 1024px):
-       *   Always full 220px - no rail behaviour.
-       */}
+      {/* From tablet width up the sidebar is always there; on phones it is the drawer. */}
       <div
         className={[
-          // Mobile: fixed overlay
           'fixed top-[var(--testing-banner-height,0px)] bottom-0 left-0 z-[75] flex',
-          // Desktop: in-flow
-          'md:relative md:inset-auto md:z-auto md:flex md:shrink-0',
-          // Mobile slide transform
-          mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
-          // Tablet rail widths (lg always overrides to 220px)
-          'md:w-12 lg:!w-[220px]',
-          // Hover expands rail on md; at lg the width is already 220px so has no visible effect
-          'md:hover:w-[220px]',
-          // Transitions: transform (mobile) + width (tablet rail)
-          'transition-[transform,width]',
-          'duration-300 md:duration-200',
-          'ease-[cubic-bezier(0.4,0,0.2,1)]',
-          'will-change-transform',
-          // Named group so child elements can react to hover
-          'group/sidebar',
-          // Overflow hidden so labels don't bleed outside collapsed rail
-          'overflow-hidden',
+          'md:relative md:inset-auto md:z-auto md:shrink-0',
+          mobileOpen ? 'flex' : 'hidden md:flex',
         ].join(' ')}
       >
         <EditorialSidebar

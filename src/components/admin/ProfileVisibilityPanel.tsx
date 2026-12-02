@@ -13,13 +13,13 @@ import {
 } from '@/lib/teamVisibility'
 
 const buttonClass =
-  'inline-flex min-h-[40px] items-center justify-center px-4 text-xs font-bold uppercase tracking-widest disabled:opacity-60'
+  'inline-flex min-h-[40px] items-center justify-center px-4 text-meta font-semibold disabled:opacity-60'
 
 const STATUS_TONE: Record<PublicationStatus, string> = {
-  published: 'border-emerald-600/40 text-emerald-600',
+  published: 'border-ok text-ok',
   hidden: 'border-[var(--border-strong)] text-[var(--fg)]',
-  incomplete: 'border-amber-500/50 text-amber-600',
-  ineligible: 'border-red-500/40 text-red-500',
+  incomplete: 'border-warn text-warn',
+  ineligible: 'border-error text-error',
 }
 
 interface Props {
@@ -67,9 +67,9 @@ export function ProfileVisibilityPanel({ card, dirty, onChanged }: Props) {
     <section aria-labelledby={headingId} data-testid="profile-visibility" className="border border-[var(--border-strong)] bg-[var(--bg)] p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-1">
-          <h3 id={headingId} className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--fg)]">
+          <h3 id={headingId} className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--fg)]">
             Our Team page
-            <span data-testid="publication-status" className={`inline-block border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${STATUS_TONE[p.status]}`}>
+            <span data-testid="publication-status" className={`inline-block border px-2 py-0.5 text-meta font-semibold ${STATUS_TONE[p.status]}`}>
               {STATUS_LABEL[p.status]}
             </span>
           </h3>
@@ -88,7 +88,7 @@ export function ProfileVisibilityPanel({ card, dirty, onChanged }: Props) {
               type="button"
               disabled={busy || dirty || !p.canPublish}
               onClick={() => void setVisible(true)}
-              className={`${buttonClass} bg-navy text-cream hover:bg-navy/90`}
+              className={`${buttonClass} bg-ink text-paper`}
             >
               {busy ? 'Publishing…' : 'Publish profile'}
             </button>
@@ -98,23 +98,23 @@ export function ProfileVisibilityPanel({ card, dirty, onChanged }: Props) {
 
       {p.blockers.length > 0 && (
         <div className="mt-3">
-          <p className="text-xs font-bold uppercase tracking-widest text-[var(--fg-muted)]">Why it is not on the page</p>
+          <p className="text-meta font-semibold text-[var(--fg-muted)]">Why it is not on the page</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-[var(--fg)]">
             {p.blockers.map((b) => <li key={b}>{BLOCKER_TEXT[b]}</li>)}
           </ul>
         </div>
       )}
       {p.notes.length > 0 && (
-        <ul className="mt-3 space-y-0.5 text-xs text-[var(--fg-muted)]" aria-label="Notes">
+        <ul className="mt-3 space-y-0.5 text-meta text-[var(--fg-muted)]" aria-label="Notes">
           {p.notes.map((n) => <li key={n} data-testid={`publication-note-${n}`}>{NOTE_TEXT[n]}</li>)}
         </ul>
       )}
       {!p.visible && p.canPublish && dirty && (
-        <p className="mt-3 text-xs text-amber-600">Save or discard your changes below first, so what you publish is what you see.</p>
+        <p className="mt-3 text-meta text-warn">Save or discard your changes below first, so what you publish is what you see.</p>
       )}
       {/* Success is also announced by the page's status line (onChanged); only a failure is an alert here. */}
       {result && (
-        <p role={result.ok ? undefined : 'alert'} data-testid="visibility-result" className={`mt-3 text-sm ${result.ok ? 'text-emerald-600' : 'text-red-500'}`}>{result.text}</p>
+        <p role={result.ok ? undefined : 'alert'} data-testid="visibility-result" className={`mt-3 text-sm ${result.ok ? 'text-ok' : 'text-error'}`}>{result.text}</p>
       )}
     </section>
   )

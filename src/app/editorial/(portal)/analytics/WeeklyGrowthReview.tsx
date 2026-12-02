@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ClipboardCopy, CalendarDays } from 'lucide-react'
 
 type WeeklyReview = {
   startDate: string; endDate: string; basis: string; historicalWarning: string | null
@@ -16,8 +15,8 @@ type WeeklyReview = {
 }
 
 function Trend({ value }: { value: number | null }) {
-  if (value === null) return <span className="text-xs text-[var(--fg-faint)]">Not comparable yet</span>
-  return <span className={`text-xs font-semibold ${value > 0 ? 'text-emerald-600' : value < 0 ? 'text-red-500':'text-[var(--fg-faint)]'}`}>
+  if (value === null) return <span className="text-meta text-[var(--fg-faint)]">Not comparable yet</span>
+  return <span className={`text-meta font-semibold ${value > 0 ? 'text-ok' : value < 0 ? 'text-error':'text-[var(--fg-faint)]'}`}>
     {value>0?'+':''}{value}% vs previous 7 days
   </span>
 }
@@ -48,40 +47,40 @@ export function WeeklyGrowthReview() {
     'Counts describe events rather than unique people; incomplete historic page tracking affects comparisons.',
   ].join('\n') : ''
 
-  return <section className="bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)]">
-    <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
+  return <section className="border border-rule">
+    <div className="px-6 py-4 border-b border-rule flex items-center justify-between gap-3">
       <div className="flex gap-2 items-center">
-        <CalendarDays size={13} className="text-[var(--fg-faint)]"/>
-        <h2 className="text-xs font-bold text-[var(--fg)] uppercase tracking-widest">Weekly editorial growth review</h2>
+        
+        <h2 className="text-meta font-semibold text-[var(--fg)]">Weekly editorial growth review</h2>
       </div>
-      {review && <button type="button" className="text-xs text-[var(--fg-muted)] hover:text-gold flex items-center gap-1"
+      {review && <button type="button" className="text-meta text-[var(--fg-muted)] hover:text-ink flex items-center gap-1"
         onClick={() => {void navigator.clipboard.writeText(brief).then(()=>setCopied(true)).catch(()=>setCopied(false))}}>
-        <ClipboardCopy size={13}/>{copied?'Copied':'Copy briefing'}
+        {copied?'Copied':'Copy briefing'}
       </button>}
     </div>
     <div className="p-6 space-y-4">
       {error && <div className="text-sm text-[var(--fg-muted)]">
-        Could not load the weekly review. <button onClick={()=>{setError(false);setRetry(x=>x+1)}} className="underline hover:text-gold">Retry</button>
+        Could not load the weekly review. <button onClick={()=>{setError(false);setRetry(x=>x+1)}} className="underline hover:text-ink">Retry</button>
       </div>}
       {!review && !error && <p className="text-sm text-[var(--fg-faint)]">Preparing the latest complete seven-day review…</p>}
       {review && <>
-        <p className="text-xs text-[var(--fg-faint)]">{review.basis} · {review.startDate} to {review.endDate}</p>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <p className="text-meta text-[var(--fg-faint)]">{review.basis} · {review.startDate} to {review.endDate}</p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4">
           {([
             {title:'Article views',value:review.current.articleViews,delta:review.changes.articleViews},
             {title:'Recorded site page views',value:review.current.sitePageViews,delta:review.changes.sitePageViews},
             {title:'Tagged campaign landings',value:review.current.taggedLandings,delta:null},
             {title:'New active confirmations',value:review.current.newConfirmedActiveSubscribers,delta:review.changes.subscribers},
-          ]).map(item=><div key={item.title} className="bg-[var(--bg-subtle)] border border-[var(--border)] px-3 py-3 space-y-1">
-            <p className="text-xs text-[var(--fg-faint)] uppercase tracking-wide">{item.title}</p>
-            <p className="text-xl font-bold text-[var(--fg)] tabular-nums" style={{fontFamily:'var(--font-serif)'}}>{item.value.toLocaleString()}</p>
+          ]).map(item=><div key={item.title} className="border-t border-rule-strong pt-2 space-y-1">
+            <p className="text-meta text-[var(--fg-faint)]">{item.title}</p>
+            <p className="font-serif text-xl font-semibold text-ink tabular-nums">{item.value.toLocaleString()}</p>
             {item.title!=='Tagged campaign landings' && <Trend value={item.delta}/>}
           </div>)}
         </div>
-        {review.historicalWarning && <p className="text-xs text-[var(--fg-muted)] border-l-2 border-gold pl-3">{review.historicalWarning}</p>}
+        {review.historicalWarning && <p className="text-meta text-[var(--fg-muted)] border-l-2 border-gold pl-3">{review.historicalWarning}</p>}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--fg)] mb-2">Most-read articles this week</h3>
+            <h3 className="text-meta font-semibold text-[var(--fg)] mb-2">Most-read articles this week</h3>
             {review.topArticles.length === 0 ? <p className="text-sm text-[var(--fg-faint)]">No article views recorded.</p> :
               review.topArticles.map(a=><div className="flex justify-between gap-3 py-1.5 text-sm" key={a.id}>
                 <span className="text-[var(--fg-muted)]">{a.title}</span>
@@ -89,13 +88,13 @@ export function WeeklyGrowthReview() {
               </div>)}
           </div>
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--fg)] mb-2">Suggested editorial actions</h3>
+            <h3 className="text-meta font-semibold text-[var(--fg)] mb-2">Suggested editorial actions</h3>
             <ul className="space-y-2 list-disc pl-4 text-sm text-[var(--fg-muted)]">
               {review.priorities.map((item,i)=><li key={i}>{item}</li>)}
             </ul>
           </div>
         </div>
-        <p className="text-xs text-[var(--fg-faint)]">Event counts, not unique visitors. The report is generated on demand and does not send emails or publish externally.</p>
+        <p className="text-meta text-[var(--fg-faint)]">Event counts, not unique visitors. The report is generated on demand and does not send emails or publish externally.</p>
       </>}
     </div>
   </section>

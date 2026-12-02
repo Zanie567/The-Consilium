@@ -3,7 +3,7 @@ import { articleStatusLabel } from '@/lib/articleStatusLabel'
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { ChevronDown, ExternalLink, ImageOff, ListOrdered, Pin, Search, Trash2, TriangleAlert, X } from 'lucide-react'
+import { ChevronDown, ListOrdered, Search, X } from 'lucide-react'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { CoverImage } from '@/components/ui/CoverImage'
@@ -42,15 +42,15 @@ const MAX_ROW_TAGS = 3
 
 const STATUS_STYLE: Record<string, string> = {
   DRAFT: 'bg-[var(--bg-subtle)] text-[var(--fg-muted)]',
-  PENDING_REVIEW: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
-  PUBLISHED: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-  SCHEDULED: 'bg-blue-500/10 text-blue-700 dark:text-blue-400',
-  REJECTED: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+  PENDING_REVIEW: 'text-warn',
+  PUBLISHED: 'text-ok',
+  SCHEDULED: 'text-info',
+  REJECTED: 'text-warn',
   ARCHIVED: 'bg-[var(--bg-subtle)] text-[var(--fg-muted)]',
 }
 
 const CONTROL =
-  'h-10 border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[16px] sm:text-sm text-[var(--fg)] focus:outline-none'
+  'h-10 border border-[var(--border-strong)] text-[16px] sm:text-sm text-[var(--fg)] focus:outline-none'
 
 /**
  * The article's own cover, cropped to one landscape shape so every row lines up. An article
@@ -66,13 +66,13 @@ function CoverThumb({ article }: { article: ArticleItem }) {
         sizes="96px"
         fallback={
           <div className="absolute inset-0 flex items-center justify-center border border-dashed border-[var(--border-strong)] text-[var(--fg-faint)]" title="No cover image">
-            <ImageOff size={16} aria-hidden />
+            
             <span className="sr-only">No cover image</span>
           </div>
         }
         brokenFallback={
-          <div className="absolute inset-0 flex items-center justify-center border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400" title="The cover image could not be loaded. Check its address in the article editor.">
-            <TriangleAlert size={16} aria-hidden />
+          <div className="absolute inset-0 flex items-center justify-center border border-warn text-warn" title="The cover image could not be loaded. Check its address in the article editor.">
+            
             <span className="sr-only">Cover image could not be loaded</span>
           </div>
         }
@@ -233,7 +233,7 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
         onCancel={() => { if (!publishing) setPendingPublish(null) }}
       />
       {error && (
-        <div role="alert" className="mb-4 px-4 py-3 text-sm text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20">
+        <div role="alert" className="mb-4 px-4 py-3 text-sm text-error border border-rule">
           {error}
         </div>
       )}
@@ -302,10 +302,10 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
             key={s}
             onClick={() => updateFilters({ status: s })}
             aria-pressed={status === s}
-            className={`min-h-9 shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
+            className={`min-h-9 shrink-0 whitespace-nowrap px-3 py-1.5 text-meta font-semibold transition-colors ${
               status === s
-                ? 'bg-navy text-gold'
-                : 'bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-muted)] hover:border-gold hover:text-[var(--fg)]'
+                ? 'bg-ink text-paper'
+                : 'border border-rule text-[var(--fg-muted)] hover:border-gold hover:text-[var(--fg)]'
             }`}
           >
             {s === 'all' ? 'All' : articleStatusLabel(s)}
@@ -318,12 +318,12 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
         ))}
         </div>
         {missingCoverCount > 0 && (
-          <label className="flex sm:ml-auto min-h-9 cursor-pointer items-center gap-2 pl-2 text-xs text-[var(--fg-muted)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold">
+          <label className="flex sm:ml-auto min-h-9 cursor-pointer items-center gap-2 pl-2 text-meta text-[var(--fg-muted)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold">
             <input
               type="checkbox"
               checked={filters.missingCover}
               onChange={(event) => updateFilters({ missingCover: event.target.checked })}
-              className="h-4 w-4 cursor-pointer accent-navy dark:accent-gold"
+              className="h-4 w-4 cursor-pointer accent-navy dark:accent-navy"
             />
             Without a cover image
             <span className="opacity-60">{missingCoverCount}</span>
@@ -331,7 +331,7 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
         )}
       </div>
 
-      <div className="@container bg-[var(--bg-elevated)] border border-[var(--border)]">
+      <div className="@container border border-rule">
         {filtered.length > 0 ? (
           // A table when the list itself is at least 48rem wide; narrower than that (a phone, or a
           // tablet beside the portal sidebar) each row is laid out as a card: picture and
@@ -340,17 +340,17 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
           // roles keep it a table to assistive technology, which CSS `display` would take away.
           <table role="table" className="block w-full text-sm @3xl:table">
             <thead role="rowgroup" className="hidden @3xl:table-header-group">
-              <tr role="row" className="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
-                <th role="columnheader" scope="col" className="px-4 py-3 text-left text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-wider">
+              <tr role="row" className="border-b border-rule bg-[var(--bg-subtle)]">
+                <th role="columnheader" scope="col" className="px-4 py-3 text-left text-meta font-semibold text-[var(--fg-muted)]">
                   Article
                 </th>
-                <th role="columnheader" scope="col" className="px-3 py-3 text-left text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-wider hidden @5xl:table-cell">
+                <th role="columnheader" scope="col" className="px-3 py-3 text-left text-meta font-semibold text-[var(--fg-muted)] hidden @5xl:table-cell">
                   Format
                 </th>
-                <th role="columnheader" scope="col" className="px-3 py-3 text-left text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-wider">
+                <th role="columnheader" scope="col" className="px-3 py-3 text-left text-meta font-semibold text-[var(--fg-muted)]">
                   Status
                 </th>
-                <th role="columnheader" scope="col" className="px-4 py-3 text-right text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-wider">
+                <th role="columnheader" scope="col" className="px-4 py-3 text-right text-meta font-semibold text-[var(--fg-muted)]">
                   Actions
                 </th>
               </tr>
@@ -367,18 +367,17 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start gap-1.5">
                           {article.isPinned && (
-                            <Pin size={12} className="mt-1 shrink-0 fill-gold text-gold" aria-label="Pinned to its category page" />
+                            <span className="shrink-0 text-meta font-semibold text-accent-ink">Pinned</span>
                           )}
                           <Link
                             href={`/editorial/articles/${article.id}/edit`}
-                            className="line-clamp-2 text-[0.95rem] font-semibold leading-snug text-[var(--fg)] decoration-gold underline-offset-4 hover:underline "
-                            style={{ fontFamily: 'var(--font-serif)' }}
+                            className="line-clamp-2 text-[0.95rem] font-semibold leading-snug text-[var(--fg)] decoration-gold underline-offset-4 hover:underline font-serif"
                           >
                             {/* Bug 7: show a styled fallback for untitled articles */}
                             {article.title || <span className="italic font-normal text-[var(--fg-faint)]">(Untitled)</span>}
                           </Link>
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--fg-muted)]">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-[var(--fg-muted)]">
                           {isEditor && article.author.name && <span>{article.author.name}</span>}
                           <span className={`@5xl:hidden ${isEditor && article.author.name ? "before:mr-2 before:text-[var(--fg-faint)] before:content-['/']" : ''}`}>
                             {article.category?.name ?? 'Uncategorised'}
@@ -386,12 +385,12 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
                           {shownTags.length > 0 && (
                             <ul className="flex flex-wrap items-center gap-1" aria-label="Tags">
                               {shownTags.map(({ tag }) => (
-                                <li key={tag.slug} className="border border-[var(--border-strong)] px-1.5 py-px text-[11px] leading-4 text-[var(--fg-muted)]">
+                                <li key={tag.slug} className="border border-[var(--border-strong)] px-1.5 py-px text-meta leading-4 text-[var(--fg-muted)]">
                                   {tag.name}
                                 </li>
                               ))}
                               {tags.length > shownTags.length && (
-                                <li className="text-[11px] text-[var(--fg-faint)]" title={tags.slice(MAX_ROW_TAGS).map((t) => t.tag.name).join(', ')}>
+                                <li className="text-meta text-[var(--fg-faint)]" title={tags.slice(MAX_ROW_TAGS).map((t) => t.tag.name).join(', ')}>
                                   +{tags.length - shownTags.length}
                                 </li>
                               )}
@@ -401,14 +400,14 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
                       </div>
                     </div>
                   </td>
-                  <td role="cell" className="px-3 py-3 text-[var(--fg-muted)] text-xs hidden @5xl:table-cell @3xl:align-middle">
+                  <td role="cell" className="px-3 py-3 text-[var(--fg-muted)] text-meta hidden @5xl:table-cell @3xl:align-middle">
                     {article.category?.name ?? <span className="text-[var(--fg-faint)]">Uncategorised</span>}
                   </td>
                   <td role="cell" className="mt-2.5 flex w-full items-center gap-2 @xl:w-auto @xl:flex-1 @3xl:mt-0 @3xl:table-cell @3xl:px-3 @3xl:py-3 @3xl:align-middle">
-                    <span className={`inline-block whitespace-nowrap text-xs font-bold px-2 py-0.5 ${STATUS_STYLE[article.status] ?? ''}`}>
+                    <span className={`inline-block whitespace-nowrap text-meta font-semibold px-2 py-0.5 ${STATUS_STYLE[article.status] ?? ''}`}>
                       {articleStatusLabel(article.status)}
                     </span>
-                    <p className={`whitespace-nowrap text-[11px] @3xl:mt-1 ${article.status === 'SCHEDULED' ? 'text-blue-700 dark:text-blue-400' : 'text-[var(--fg-muted)]'}`}>
+                    <p className={`whitespace-nowrap text-meta @3xl:mt-1 ${article.status === 'SCHEDULED' ? 'text-info' : 'text-[var(--fg-muted)]'}`}>
                       {statusDate(article)}
                     </p>
                   </td>
@@ -418,9 +417,9 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
                         <>
                           <Tooltip content="Manage homepage carousel order and selection in the article editor" variant="editorial" side="top" maxWidth={280}>
                             <Link href={`/editorial/articles/${article.id}/edit`} aria-label="Manage homepage carousel in article editor"
-                              className="hidden h-8 w-8 items-center justify-center text-[var(--fg-muted)] hover:text-gold @3xl:flex">
+                              className="hidden h-8 w-8 items-center justify-center text-[var(--fg-muted)] hover:text-ink @3xl:flex">
                               {/* Table layout only: on a card it would be a second "Edit". */}
-                              <ListOrdered size={14} />
+                              <ListOrdered size={14} aria-hidden />
                             </Link>
                           </Tooltip>
                           <Tooltip
@@ -430,12 +429,10 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
                             <button
                               onClick={() => pinArticle(article)}
                               aria-label={article.isPinned ? 'Unpin' : 'Pin to category'}
-                              className={`flex h-10 w-9 items-center justify-center transition-colors @3xl:h-8 @3xl:w-8 ${
+                              className={`flex h-10 items-center transition-colors @3xl:h-8 @3xl:${
                                 article.isPinned ? 'text-gold' : 'text-[var(--fg-muted)] hover:text-gold'
                               }`}
-                            >
-                              <Pin size={14} className={article.isPinned ? 'fill-gold' : ''} />
-                            </button>
+                            >{article.isPinned ? 'Unpin' : 'Pin'}</button>
                           </Tooltip>
                         </>
                       )}
@@ -446,17 +443,15 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="View live article"
-                            className="flex h-10 w-9 items-center justify-center text-[var(--fg-muted)] hover:text-gold transition-colors @3xl:h-8 @3xl:w-8"
-                          >
-                            <ExternalLink size={14} />
-                          </a>
+                            className="flex h-10 items-center text-[var(--fg-muted)] hover:text-ink transition-colors @3xl:h-8 @3xl:"
+                          >View</a>
                         </Tooltip>
                       )}
                       {isEditor && article.status === 'PUBLISHED' && (
                         <Tooltip content="Issue a correction, clarification or update, or see this article's correction history" variant="editorial" side="top" maxWidth={260}>
                           <Link
                             href={`/editorial/articles/${article.id}/corrections`}
-                            className="flex min-h-10 items-center text-[var(--fg-muted)] text-xs font-bold hover:text-gold hover:underline px-1.5 @3xl:min-h-8"
+                            className="flex min-h-10 items-center text-[var(--fg-muted)] text-meta font-semibold hover:text-ink hover:underline px-1.5 @3xl:min-h-8"
                           >
                             Corrections
                           </Link>
@@ -466,7 +461,7 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
                         <Tooltip content="Open review panel to approve, schedule, or return this article" variant="editorial" side="top" maxWidth={260}>
                           <Link
                             href={`/editorial/review/${article.id}`}
-                            className="flex min-h-10 items-center text-amber-700 dark:text-amber-400 text-xs font-bold hover:underline px-1.5 @3xl:min-h-8"
+                            className="flex min-h-10 items-center text-warn text-meta font-semibold hover:underline px-1.5 @3xl:min-h-8"
                           >
                             Review
                           </Link>
@@ -475,7 +470,7 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
                       <Tooltip content="Open in the article editor" variant="editorial" side="top">
                         <Link
                           href={`/editorial/articles/${article.id}/edit`}
-                          className="flex min-h-10 items-center text-gold-dark dark:text-gold text-xs font-bold hover:underline px-1.5 @3xl:min-h-8"
+                          className="flex min-h-10 items-center text-accent-ink dark:text-accent-ink text-meta font-semibold hover:underline px-1.5 @3xl:min-h-8"
                         >
                           Edit
                         </Link>
@@ -489,10 +484,10 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
                         >
                           <button
                             onClick={() => setPendingPublish(article)}
-                            className={`flex min-h-10 items-center text-xs font-bold px-1.5 transition-colors @3xl:min-h-8 ${
+                            className={`flex min-h-10 items-center text-meta font-semibold px-1.5 transition-colors @3xl:min-h-8 ${
                               article.status === 'PUBLISHED'
-                                ? 'text-[var(--fg-muted)] hover:text-amber-600'
-                                : 'text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300'
+                                ? 'text-[var(--fg-muted)] hover:text-warn'
+                                : 'text-ok hover:text-ok'
                             }`}
                           >
                             {article.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
@@ -505,10 +500,8 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
                           <button
                             onClick={() => deleteArticle(article)}
                             aria-label="Delete article"
-                            className="ml-auto flex h-10 w-9 items-center justify-center text-[var(--fg-muted)] hover:text-red-500 transition-colors @xl:ml-0 @3xl:h-8 @3xl:w-8"
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                            className="ml-auto flex h-10 items-center text-[var(--fg-muted)] hover:text-error transition-colors @xl:ml-0 @3xl:h-8 @3xl:"
+                          >Delete</button>
                         </Tooltip>
                       )}
                     </div>
@@ -524,7 +517,7 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
               emptyMessage ?? (
                 <span>
                   No articles yet.{' '}
-                  <Link href="/editorial/articles/new" className="font-semibold text-gold-dark underline-offset-4 hover:underline dark:text-gold">
+                  <Link href="/editorial/articles/new" className="font-semibold text-accent-ink underline-offset-4 hover:underline dark:text-accent-ink">
                     Write the first one
                   </Link>
                 </span>
@@ -536,7 +529,7 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
                   <button
                     type="button"
                     onClick={() => { setFilters({ ...DEFAULT_ARTICLE_LIST_FILTERS, sort: filters.sort }); setPage(1) }}
-                    className="mt-3 text-xs font-bold uppercase tracking-wider text-gold-dark underline-offset-4 hover:underline dark:text-gold"
+                    className="mt-3 text-meta font-semibold text-accent-ink underline-offset-4 hover:underline dark:text-accent-ink"
                   >
                     Clear search and filters
                   </button>
@@ -548,7 +541,7 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <p className="text-xs text-[var(--fg-muted)]" aria-live="polite">
+        <p className="text-meta text-[var(--fg-muted)]" aria-live="polite">
           {filtered.length === 0
             ? 'No articles to show'
             : `Showing ${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(currentPage * PAGE_SIZE, filtered.length)} of ${filtered.length}`}
@@ -559,17 +552,17 @@ export function ArticlesList({ articles: initial, isEditor, isWriter: _isWriter,
             <button
               onClick={() => setPage(currentPage - 1)}
               disabled={currentPage === 1}
-              className="min-h-9 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-muted)] hover:border-gold hover:text-[var(--fg)] disabled:opacity-40 disabled:hover:border-[var(--border)] disabled:hover:text-[var(--fg-muted)] transition-colors"
+              className="min-h-9 px-3 py-1.5 text-meta font-semibold border border-rule text-[var(--fg-muted)] hover:border-ink hover:text-[var(--fg)] disabled:opacity-40 disabled:hover:border-[var(--border)] disabled:hover:text-[var(--fg-muted)] transition-colors"
             >
               Previous
             </button>
-            <span className="text-xs text-[var(--fg-muted)]">
+            <span className="text-meta text-[var(--fg-muted)]">
               Page {currentPage} of {totalPages}
             </span>
             <button
               onClick={() => setPage(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className="min-h-9 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg-muted)] hover:border-gold hover:text-[var(--fg)] disabled:opacity-40 disabled:hover:border-[var(--border)] disabled:hover:text-[var(--fg-muted)] transition-colors"
+              className="min-h-9 px-3 py-1.5 text-meta font-semibold border border-rule text-[var(--fg-muted)] hover:border-ink hover:text-[var(--fg)] disabled:opacity-40 disabled:hover:border-[var(--border)] disabled:hover:text-[var(--fg-muted)] transition-colors"
             >
               Next
             </button>

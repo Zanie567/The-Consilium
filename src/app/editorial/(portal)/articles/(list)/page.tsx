@@ -2,7 +2,6 @@ import { requirePortalRole } from '@/lib/portalAccess'
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
 import { ArticlesList } from '@/components/editorial/ArticlesList'
-import { PortalPage, PortalSection } from '@/components/editorial/PortalAnimated'
 import { loadEditorCategoryScope } from '@/lib/articleCategoryAccess'
 import { articleWhereForEditorScope, type EditorCategoryScope } from '@/lib/articleCategoryScope'
 import type { Metadata } from 'next'
@@ -88,19 +87,18 @@ export default async function EditorialArticlesPage({
     : 'All Articles'
 
   return (
-    <PortalPage className="p-4 sm:p-6 lg:p-8 max-w-6xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl">
       {/* Surface DB errors rather than silently rendering an empty list */}
       {fetchError && (
-        <div className="mb-6 bg-red-500/10 border border-red-500/20 px-5 py-4 text-red-600 dark:text-red-400 text-sm">
+        <div className="mb-6 border border-rule px-5 py-4 text-error text-sm">
           Articles could not be loaded. This is usually a temporary database issue.
           Please refresh the page.
         </div>
       )}
-      <PortalSection className="mb-6 flex items-center justify-between pl-10 md:pl-0">
+      <div className="mb-6 flex items-center justify-between pl-10 md:pl-0">
         <div>
           <h1
-            className="text-2xl font-bold text-[var(--fg)] mb-1"
-            style={{ fontFamily: 'var(--font-serif)' }}
+            className="portal-title mb-1"
           >
             {pageTitle}
           </h1>
@@ -110,12 +108,12 @@ export default async function EditorialArticlesPage({
         </div>
         <a
           href="/editorial/articles/new"
-          className="bg-navy text-gold px-3 sm:px-5 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-navy-dark transition-colors min-h-[44px] flex items-center"
+          className="button--primary px-3 sm:px-5 py-2.5 text-meta font-semibold transition-colors min-h-[44px] flex items-center"
         >
           + New
         </a>
-      </PortalSection>
-      <PortalSection>
+      </div>
+      <div>
         <ArticlesList
           key={myDraftsMode ? 'my-drafts' : 'all-articles'}
           articles={articles.map(article => ({ ...article, updatedAt: article.updatedAt.toISOString(), publishedAt: article.publishedAt?.toISOString() ?? null, scheduledAt: article.scheduledAt?.toISOString() ?? null }))}
@@ -126,14 +124,14 @@ export default async function EditorialArticlesPage({
             myDraftsMode ? (
               <span>
                 You have no drafts yet.{' '}
-                <Link href="/editorial/articles/new" className="text-gold hover:underline">
-                  Start writing →
+                <Link href="/editorial/articles/new" className="text-accent-ink hover:underline">
+                  Start writing
                 </Link>
               </span>
             ) : undefined
           }
         />
-      </PortalSection>
-    </PortalPage>
+      </div>
+    </div>
   )
 }

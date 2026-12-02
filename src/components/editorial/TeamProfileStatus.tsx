@@ -22,9 +22,9 @@ export function TeamProfileStatus({ assessment }: { assessment: ProfileAssessmen
   return (
     <section
       aria-label="Profile status"
-      className="mt-6 border border-[var(--border)] bg-[var(--bg-elevated)] p-4 text-sm text-[var(--fg-muted)]"
+      className="mt-6 border border-rule p-4 text-sm text-[var(--fg-muted)]"
     >
-      <p className="font-bold text-[var(--fg)]">
+      <p className="font-semibold text-[var(--fg)]">
         {assessment.publiclyVisible
           ? 'Your profile is live on the Our Team page.'
           : assessment.complete
@@ -35,8 +35,8 @@ export function TeamProfileStatus({ assessment }: { assessment: ProfileAssessmen
       {!assessment.publiclyVisible && (
         <p className="mt-1">Not on the public page yet. It needs {list(waiting)}.</p>
       )}
-      <p className="mt-2 text-xs">
-        <Link href="/team" className="underline hover:text-gold">See the public Our Team page</Link>
+      <p className="mt-2 text-meta">
+        <Link href="/team" className="underline hover:text-ink">See the public Our Team page</Link>
       </p>
     </section>
   )

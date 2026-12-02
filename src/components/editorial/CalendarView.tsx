@@ -4,8 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { apiRequest, asApiError } from '@/lib/apiClient'
-import { ChevronLeft, ChevronRight, Inbox } from 'lucide-react'
-import { PortalPage, PortalSection } from '@/components/editorial/PortalAnimated'
 import { addMonths, monthLabel, type CalendarDay } from '@/lib/editorialCalendar'
 import { EDITORIAL_TIME_ZONE_LABEL } from '@/lib/editorialSchedule'
 
@@ -35,17 +33,17 @@ interface Props {
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const CHIP_STYLE: Record<string, string> = {
-  SCHEDULED: 'border-blue-500/50 bg-blue-500/10 text-blue-700 dark:text-blue-300',
-  PUBLISHED: 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+  SCHEDULED: 'border-info text-info',
+  PUBLISHED: 'border-ok text-ok',
   DRAFT: 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--fg-muted)]',
-  PENDING_REVIEW: 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  PENDING_REVIEW: 'border-warn text-warn',
 }
 
 const DOT_STYLE: Record<string, string> = {
-  SCHEDULED: 'bg-blue-500',
-  PUBLISHED: 'bg-emerald-500',
+  SCHEDULED: 'bg-[#1f4f8a] text-white',
+  PUBLISHED: 'bg-[#1d6b3a] text-white',
   DRAFT: 'bg-[var(--fg-faint)]',
-  PENDING_REVIEW: 'bg-amber-500',
+  PENDING_REVIEW: 'bg-[#8a5300] text-white',
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -203,12 +201,11 @@ export function CalendarView({
   const panelItems = dayPanel ? effectiveByDay[dayPanel.key] ?? [] : []
 
   return (
-    <PortalPage className="p-4 sm:p-6 lg:p-8 max-w-[1400px]">
-      <PortalSection className="mb-5 pl-10 md:pl-0 flex flex-wrap items-end justify-between gap-4">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px]">
+      <div className="mb-5 pl-10 md:pl-0 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1
-            className="text-2xl font-bold text-[var(--fg)] mb-1"
-            style={{ fontFamily: 'var(--font-serif)' }}
+            className="portal-title mb-1"
           >
             Editorial Calendar
           </h1>
@@ -220,58 +217,53 @@ export function CalendarView({
         <div className="flex items-center gap-2">
           <Link
             href="/editorial/calendar"
-            className="px-3 py-2 text-xs font-semibold uppercase tracking-wider border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:border-gold hover:text-gold transition-colors min-h-[40px] flex items-center"
+            className="px-3 py-2 text-meta font-semibold border border-rule text-[var(--fg-muted)] hover:border-ink hover:text-ink transition-colors min-h-[40px] flex items-center"
           >
             Today
           </Link>
           <Link
             href={`/editorial/calendar?month=${addMonths(month, -1)}`}
             aria-label={`Go to ${monthLabel(addMonths(month, -1))}`}
-            className="p-2.5 border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:border-gold hover:text-gold transition-colors"
-          >
-            <ChevronLeft size={16} />
-          </Link>
+            className="p-2.5 border border-rule text-[var(--fg-muted)] hover:border-ink hover:text-ink transition-colors"
+          >{monthLabel(addMonths(month, -1))}</Link>
           <span
-            className="text-lg font-bold text-[var(--fg)] min-w-[170px] text-center"
-            style={{ fontFamily: 'var(--font-serif)' }}
+            className="text-lg font-semibold text-[var(--fg)] min-w-[170px] text-center font-serif"
           >
             {monthLabel(month)}
           </span>
           <Link
             href={`/editorial/calendar?month=${addMonths(month, 1)}`}
             aria-label={`Go to ${monthLabel(addMonths(month, 1))}`}
-            className="p-2.5 border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:border-gold hover:text-gold transition-colors"
-          >
-            <ChevronRight size={16} />
-          </Link>
+            className="p-2.5 border border-rule text-[var(--fg-muted)] hover:border-ink hover:text-ink transition-colors"
+          >{monthLabel(addMonths(month, 1))}</Link>
         </div>
-      </PortalSection>
+      </div>
 
       {fetchError && (
-        <PortalSection className="mb-4">
-          <div className="bg-red-500/10 border border-red-500/20 px-5 py-4 text-red-600 dark:text-red-400 text-sm">
+        <div className="mb-4">
+          <div className="border border-rule px-5 py-4 text-error text-sm">
             The calendar could not be loaded. This is usually a temporary database issue.
             Please refresh the page.
           </div>
-        </PortalSection>
+        </div>
       )}
 
       {error && (
-        <PortalSection className="mb-4">
-          <div className="bg-red-500/10 border border-red-500/20 px-5 py-3 text-red-600 dark:text-red-400 text-sm flex items-center justify-between gap-4">
+        <div className="mb-4">
+          <div className="border border-rule px-5 py-3 text-error text-sm flex items-center justify-between gap-4">
             <span>{error}</span>
             <button
               onClick={() => setError(null)}
-              className="text-xs font-semibold uppercase tracking-wider hover:underline shrink-0"
+              className="text-meta font-semibold hover:underline shrink-0"
             >
               Dismiss
             </button>
           </div>
-        </PortalSection>
+        </div>
       )}
 
       {/* Legend */}
-      <PortalSection className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--fg-muted)]">
+      <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-meta text-[var(--fg-muted)]">
         {(['SCHEDULED', 'PUBLISHED', 'PENDING_REVIEW', 'DRAFT'] as const).map((status) => (
           <span key={status} className="flex items-center gap-1.5">
             <span className={`w-2.5 h-2.5 rounded-full ${DOT_STYLE[status]}`} />
@@ -279,14 +271,14 @@ export function CalendarView({
           </span>
         ))}
         <span className="flex items-center gap-1.5">
-          <span className="px-1.5 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 rounded-full leading-none">
+          <span className="px-1.5 py-0.5 text-meta font-semibold text-warn leading-none">
             2+
           </span>
           Busy day (two or more pieces)
         </span>
         <span className="flex items-center gap-1.5">
           <span
-            className="w-4 h-3 border border-[var(--border)]"
+            className="w-4 h-3 border border-rule"
             style={{
               backgroundImage:
                 'repeating-linear-gradient(45deg, transparent, transparent 3px, var(--border) 3px, var(--border) 4px)',
@@ -294,18 +286,18 @@ export function CalendarView({
           />
           Open weekday (nothing planned)
         </span>
-      </PortalSection>
+      </div>
 
       <div className="flex flex-col xl:flex-row gap-6 items-start">
         {/* Month grid */}
-        <PortalSection className="flex-1 w-full min-w-0">
+        <div className="flex-1 w-full min-w-0">
           <div className="overflow-x-auto">
-            <div className="min-w-[720px] border border-[var(--border)] bg-[var(--bg-elevated)]">
-              <div className="grid grid-cols-7 border-b border-[var(--border)]">
+            <div className="min-w-[720px] border border-rule">
+              <div className="grid grid-cols-7 border-b border-rule">
                 {WEEKDAY_LABELS.map((label) => (
                   <div
                     key={label}
-                    className="px-2 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--fg-faint)] text-center"
+                    className="px-2 py-2 text-meta font-semibold text-[var(--fg-faint)] text-center"
                   >
                     {label}
                   </div>
@@ -315,7 +307,7 @@ export function CalendarView({
               {weeks.map((week, wi) => (
                 <div
                   key={week[0].key}
-                  className={`grid grid-cols-7 ${wi > 0 ? 'border-t border-[var(--border)]' : ''}`}
+                  className={`grid grid-cols-7 ${wi > 0 ? 'border-t border-rule' : ''}`}
                 >
                   {week.map((day, di) => {
                     const items = effectiveByDay[day.key] ?? []
@@ -356,11 +348,11 @@ export function CalendarView({
                         }}
                         className={[
                           'min-h-[112px] lg:min-h-[124px] p-1.5 flex flex-col gap-1 cursor-pointer text-left align-top',
-                          di > 0 ? 'border-l border-[var(--border)]' : '',
+                          di > 0 ? 'border-l border-rule' : '',
                           day.inMonth ? '' : 'opacity-45',
                           day.isWeekend && day.inMonth ? 'bg-[var(--bg-subtle)]/50' : '',
                           isDropTarget
-                            ? 'ring-2 ring-inset ring-gold bg-gold/10'
+                            ? 'ring-2 ring-inset ring-ink bg-wash'
                             : 'hover:bg-[var(--bg-subtle)]/60',
                         ].join(' ')}
                         style={
@@ -375,9 +367,9 @@ export function CalendarView({
                         <div className="flex items-center justify-between gap-1">
                           <span
                             className={[
-                              'text-[11px] font-semibold w-5 h-5 flex items-center justify-center rounded-full',
+                              'text-meta font-semibold w-5 h-5 flex items-center justify-center rounded-full',
                               isToday
-                                ? 'bg-gold text-navy'
+                                ? 'bg-ink text-paper'
                                 : day.inMonth
                                 ? 'text-[var(--fg-muted)]'
                                 : 'text-[var(--fg-faint)]',
@@ -388,7 +380,7 @@ export function CalendarView({
                           {isBusy && (
                             <span
                               title={`${items.length} pieces land on this day`}
-                              className="px-1.5 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 rounded-full leading-none"
+                              className="px-1.5 py-0.5 text-meta font-semibold text-warn leading-none"
                             >
                               {items.length}
                             </span>
@@ -415,7 +407,7 @@ export function CalendarView({
                             }}
                             title={`${item.title} (${STATUS_LABEL[item.status] ?? item.status}${item.timeLabel ? `, ${item.timeLabel}` : ''})`}
                             className={[
-                              'block border-l-2 px-1.5 py-1 text-[11px] leading-tight hover:opacity-80 transition-opacity',
+                              'block border-l-2 px-1.5 py-1 text-meta leading-tight hover:opacity-80 transition-opacity',
                               CHIP_STYLE[item.status] ?? CHIP_STYLE.DRAFT,
                               pendingIds.has(item.id) ? 'opacity-50 animate-pulse' : '',
                             ].join(' ')}
@@ -440,7 +432,7 @@ export function CalendarView({
                               e.stopPropagation()
                               openDayPanel(day.key, e.currentTarget.closest('[role="button"]') as HTMLElement)
                             }}
-                            className="text-left text-[11px] font-semibold text-[var(--fg-muted)] hover:text-gold px-1.5"
+                            className="text-left text-meta font-semibold text-[var(--fg-muted)] hover:text-ink px-1.5"
                           >
                             +{overflow} more
                           </button>
@@ -452,23 +444,23 @@ export function CalendarView({
               ))}
             </div>
           </div>
-          <p className="mt-2 text-[11px] text-[var(--fg-faint)]">
+          <p className="mt-2 text-meta text-[var(--fg-faint)]">
             Drag a scheduled article to another day to move it. The publish time stays the same.
           </p>
-        </PortalSection>
+        </div>
 
         {/* Unscheduled tray */}
-        <PortalSection className="w-full xl:w-72 shrink-0">
-          <div className="border border-[var(--border)] bg-[var(--bg-elevated)]">
-            <div className="px-4 py-3 border-b border-[var(--border)] flex items-center gap-2">
-              <Inbox size={14} className="text-[var(--fg-faint)]" />
-              <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--fg-muted)]">
+        <div className="w-full xl:w-72 shrink-0">
+          <div className="border border-rule">
+            <div className="px-4 py-3 border-b border-rule flex items-center gap-2">
+              
+              <h2 className="text-meta font-semibold text-[var(--fg-muted)]">
                 Unscheduled
               </h2>
-              <span className="ml-auto text-[11px] text-[var(--fg-faint)]">{unscheduledTotal}</span>
+              <span className="ml-auto text-meta text-[var(--fg-faint)]">{unscheduledTotal}</span>
             </div>
             {unscheduled.length === 0 ? (
-              <p className="px-4 py-8 text-center text-xs text-[var(--fg-faint)]">
+              <p className="px-4 py-8 text-center text-meta text-[var(--fg-faint)]">
                 No drafts or pieces in review right now. Everything has a date.
               </p>
             ) : (
@@ -481,11 +473,11 @@ export function CalendarView({
                     >
                       <span className="flex items-center gap-1.5">
                         <span className={`w-2 h-2 rounded-full shrink-0 ${DOT_STYLE[item.status] ?? DOT_STYLE.DRAFT}`} />
-                        <span className="text-[12px] font-semibold text-[var(--fg)] truncate">
+                        <span className="text-meta font-semibold text-[var(--fg)] truncate">
                           {item.title}
                         </span>
                       </span>
-                      <span className="block text-[11px] text-[var(--fg-faint)] truncate mt-0.5 pl-3.5">
+                      <span className="block text-meta text-[var(--fg-faint)] truncate mt-0.5 pl-3.5">
                         {STATUS_LABEL[item.status] ?? item.status} · {item.authorName}
                         {item.categoryName ? ` · ${item.categoryName}` : ''}
                       </span>
@@ -495,12 +487,12 @@ export function CalendarView({
               </ul>
             )}
             {unscheduledTotal > unscheduled.length && (
-              <p className="px-4 py-2 border-t border-[var(--border)] text-[11px] text-[var(--fg-faint)]">
+              <p className="px-4 py-2 border-t border-rule text-meta text-[var(--fg-faint)]">
                 Showing the {unscheduled.length} most recently updated of {unscheduledTotal}.
               </p>
             )}
           </div>
-        </PortalSection>
+        </div>
       </div>
 
       {/* Day detail popover */}
@@ -514,7 +506,7 @@ export function CalendarView({
           <div
             role="dialog"
             aria-label={`Details for ${formatDayHeading(dayPanel.key)}`}
-            className="fixed z-50 border border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-xl"
+            className="fixed z-50 border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
             style={{
               left: dayPanel.left,
               top: dayPanel.top,
@@ -523,10 +515,9 @@ export function CalendarView({
               overflowY: 'auto',
             }}
           >
-            <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-3 sticky top-0 bg-[var(--bg-elevated)]">
+            <div className="px-4 py-3 border-b border-rule flex items-center justify-between gap-3 sticky top-0 bg-[var(--bg-elevated)]">
               <h3
-                className="text-sm font-bold text-[var(--fg)]"
-                style={{ fontFamily: 'var(--font-serif)' }}
+                className="text-sm font-semibold text-[var(--fg)] font-serif"
               >
                 {formatDayHeading(dayPanel.key)}
               </h3>
@@ -539,7 +530,7 @@ export function CalendarView({
               </button>
             </div>
             {panelItems.length === 0 ? (
-              <p className="px-4 py-6 text-center text-xs text-[var(--fg-faint)]">
+              <p className="px-4 py-6 text-center text-meta text-[var(--fg-faint)]">
                 Nothing scheduled or published on this day.
               </p>
             ) : (
@@ -548,22 +539,21 @@ export function CalendarView({
                   <li key={item.id} className="px-4 py-3">
                     <span className="flex items-center gap-2 mb-1">
                       <span
-                        className={`px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-sm border-l-2 ${CHIP_STYLE[item.status] ?? CHIP_STYLE.DRAFT}`}
+                        className={`px-1.5 py-0.5 text-meta font-semibold border-l-2 ${CHIP_STYLE[item.status] ?? CHIP_STYLE.DRAFT}`}
                       >
                         {STATUS_LABEL[item.status] ?? item.status}
                       </span>
                       {item.timeLabel && (
-                        <span className="text-[11px] text-[var(--fg-muted)]">{item.timeLabel}</span>
+                        <span className="text-meta text-[var(--fg-muted)]">{item.timeLabel}</span>
                       )}
                     </span>
                     <Link
                       href={`/editorial/articles/${item.id}/edit`}
-                      className="block text-[13px] font-semibold text-[var(--fg)] hover:text-gold transition-colors"
-                      style={{ fontFamily: 'var(--font-serif)' }}
+                      className="block text-meta font-semibold text-[var(--fg)] hover:text-ink transition-colors font-serif"
                     >
                       {item.title}
                     </Link>
-                    <p className="text-[11px] text-[var(--fg-faint)] mt-0.5">
+                    <p className="text-meta text-[var(--fg-faint)] mt-0.5">
                       {item.authorName}
                       {item.categoryName ? ` · ${item.categoryName}` : ''}
                     </p>
@@ -574,6 +564,6 @@ export function CalendarView({
           </div>
         </>
       )}
-    </PortalPage>
+    </div>
   )
 }

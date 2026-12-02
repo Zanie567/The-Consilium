@@ -4,7 +4,6 @@ import { articleStatusLabel } from '@/lib/articleStatusLabel'
 import { useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { format, nextFriday } from 'date-fns'
-import { ArrowLeft, ListOrdered, Pin, Clock, CheckCircle, RotateCcw, EyeOff, MessageSquare, FileWarning } from 'lucide-react'
 import Link from 'next/link'
 import { Tooltip } from '@/components/ui/Tooltip'
 import {
@@ -164,15 +163,13 @@ export function ReviewPanel({ article }: Props) {
       />
       <div className="mx-auto max-w-[1440px]">
         <header className="mb-6 flex items-start gap-4 pl-10 md:pl-0">
-          <Link href="/editorial/review" className="mt-1 text-[var(--fg-faint)] hover:text-gold">
-            <ArrowLeft size={18} />
-          </Link>
+          <Link href="/editorial/review" className="mt-1 text-[var(--fg-faint)] hover:text-ink">Review queue</Link>
           <div className="min-w-0 flex-1">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-gold/70">Review Studio</p>
-            <h1 className="text-2xl font-bold leading-tight text-[var(--fg)] sm:text-3xl" style={{ fontFamily: 'var(--font-serif)' }}>
+            <p className="mb-2 text-meta font-semibold text-accent-ink">Review Studio</p>
+            <h1 className="portal-title">
               {article.title || <span className="italic text-[var(--fg-faint)]">(Untitled)</span>}
             </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[var(--fg-faint)]">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-meta text-[var(--fg-faint)]">
               <span>By {article.author.name}</span>
               {article.category && <span>{article.category.name}</span>}
               <StatusPill status={status} />
@@ -183,32 +180,32 @@ export function ReviewPanel({ article }: Props) {
               <Link href={`/editorial/articles/${article.id}/edit`}
                 aria-label="Manage homepage carousel in article editor"
                 title="Manage homepage carousel in article editor"
-                className="inline-flex items-center gap-2 rounded border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--fg-muted)] hover:text-gold">
-                <ListOrdered size={16} /> Carousel
+                className="inline-flex items-center gap-2 border border-rule px-3 py-1.5 text-meta text-[var(--fg-muted)] hover:text-ink">
+                 Carousel
               </Link>
-              <IconToggle active={isPinned} label="Pinned" onClick={togglePin} icon={<Pin size={16} />} />
+              <IconToggle active={isPinned} label="Pinned" onClick={togglePin} />
             </div>
           )}
         </header>
 
-        {error && <p className="mb-4 border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-500">{error}</p>}
+        {error && <p className="mb-4 border border-rule px-4 py-3 text-sm text-error">{error}</p>}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 items-start">
           {/* Article preview with inline commenting - full height, page scrolls */}
-          <div className="lg:col-span-2 bg-[var(--bg-elevated)] border border-[var(--border)]">
-            <div className="px-4 sm:px-6 py-3 border-b border-[var(--border)] flex items-center justify-between">
-              <span className="text-xs font-bold text-[var(--fg-faint)] uppercase tracking-wider">
+          <div className="lg:col-span-2 border border-rule">
+            <div className="px-4 sm:px-6 py-3 border-b border-rule flex items-center justify-between">
+              <span className="text-meta font-semibold text-[var(--fg-faint)]">
                 Article Content
               </span>
               <div className="flex items-center gap-3">
-                <span className="text-[10px] text-[var(--fg-faint)] hidden sm:block">
+                <span className="text-meta text-[var(--fg-faint)] hidden sm:block">
                   Select text to comment
                 </span>
                 <Link
                   href={`/editorial/articles/${article.id}/edit`}
-                  className="text-xs text-gold hover:underline"
+                  className="text-meta text-accent-ink hover:underline"
                 >
-                  Edit →
+                  Edit
                 </Link>
               </div>
             </div>
@@ -234,21 +231,21 @@ export function ReviewPanel({ article }: Props) {
           {/* Actions + comments right panel - sticky so it stays visible while reading */}
           <div className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
             {/* Tab bar */}
-            <div className="flex border border-[var(--border)] bg-[var(--bg-elevated)]">
+            <div className="flex border border-rule">
               <button
                 onClick={() => setCommentsTab('actions')}
-                className={`flex-1 py-2 text-[11px] font-bold uppercase tracking-widest transition-colors ${commentsTab === 'actions' ? 'bg-navy text-gold' : 'text-[var(--fg-faint)] hover:text-[var(--fg)]'}`}
+                className={`flex-1 py-2 text-meta font-semibold transition-colors ${commentsTab === 'actions' ? 'bg-ink text-paper' : 'text-[var(--fg-faint)] hover:text-[var(--fg)]'}`}
               >
                 Review
               </button>
               <button
                 onClick={() => setCommentsTab('comments')}
-                className={`flex-1 py-2 text-[11px] font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-1.5 ${commentsTab === 'comments' ? 'bg-navy text-gold' : 'text-[var(--fg-faint)] hover:text-[var(--fg)]'}`}
+                className={`flex-1 py-2 text-meta font-semibold transition-colors flex items-center justify-center gap-1.5 ${commentsTab === 'comments' ? 'bg-ink text-paper' : 'text-[var(--fg-faint)] hover:text-[var(--fg)]'}`}
               >
-                <MessageSquare size={12} />
+                
                 Comments
                 {comments.filter((c) => !c.resolved && !c.parentId).length > 0 && (
-                  <span className="bg-gold text-navy text-[9px] font-black px-1.5 py-0.5 rounded-full leading-none">
+                  <span className="button--primary text-meta font-semibold px-1.5 py-0.5 leading-none">
                     {comments.filter((c) => !c.resolved && !c.parentId).length}
                   </span>
                 )}
@@ -256,7 +253,7 @@ export function ReviewPanel({ article }: Props) {
             </div>
 
             {commentsTab === 'comments' ? (
-              <div className="bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden">
+              <div className="border border-rule overflow-hidden">
                 <CommentsPanel
                   articleId={article.id}
                   comments={comments}
@@ -276,13 +273,13 @@ export function ReviewPanel({ article }: Props) {
                       <button
                         onClick={() => setPendingAct('approve')}
                         disabled={loading !== null}
-                        className="flex min-h-[44px] w-full items-center justify-center gap-2 bg-emerald-600 px-4 py-3 text-xs font-bold uppercase tracking-widest text-white disabled:opacity-60 hover:bg-emerald-700 transition-colors"
+                        className="flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#1d6b3a] px-4 py-3 text-meta font-semibold text-white disabled:opacity-60 hover:bg-[#165530] transition-colors"
                       >
-                        <CheckCircle size={14} />
+                        
                         {loading === 'approve' ? 'Publishing...' : 'Publish Now'}
                       </button>
                     </Tooltip>
-                    <label className="mt-4 block text-[10px] font-bold uppercase tracking-widest text-[var(--fg-faint)]">
+                    <label className="mt-4 block text-meta font-semibold text-[var(--fg-faint)]">
                       Schedule for {EDITORIAL_TIME_ZONE_LABEL}
                     </label>
                     <input
@@ -290,17 +287,17 @@ export function ReviewPanel({ article }: Props) {
                       value={scheduledAt}
                       min={getEditorialScheduleMinInput()}
                       onChange={(e) => setScheduledAt(e.target.value)}
-                      className="mt-2 min-h-[44px] w-full border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-[var(--fg)] outline-none focus:border-gold"
+                      className="mt-2 min-h-[44px] w-full border border-rule bg-[var(--bg)] px-3 py-2 text-[var(--fg)] outline-none focus:border-ink"
                     />
                     <button
                       onClick={() => setPendingAct('schedule')}
                       disabled={loading !== null}
-                      className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 bg-navy px-4 py-3 text-xs font-bold uppercase tracking-widest text-gold disabled:opacity-60"
+                      className="button--primary mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 px-4 py-3 text-meta font-semibold disabled:opacity-60"
                     >
-                      <Clock size={14} />
+                      
                       {loading === 'schedule' ? 'Scheduling...' : 'Schedule'}
                     </button>
-                    <label className="mt-5 block text-[10px] font-bold uppercase tracking-widest text-[var(--fg-faint)]">
+                    <label className="mt-5 block text-meta font-semibold text-[var(--fg-faint)]">
                       Feedback for writer
                     </label>
                     <textarea
@@ -308,14 +305,14 @@ export function ReviewPanel({ article }: Props) {
                       onChange={(e) => setReturnNote(e.target.value)}
                       rows={5}
                       placeholder="What needs to be revised?"
-                      className="mt-2 w-full resize-none border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-[var(--fg)] outline-none focus:border-gold"
+                      className="mt-2 w-full resize-none border border-rule bg-[var(--bg)] px-3 py-2 text-[var(--fg)] outline-none focus:border-ink"
                     />
                     <button
                       onClick={() => act('return', { note: returnNote })}
                       disabled={loading !== null || !returnNote.trim()}
-                      className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 border border-amber-500/50 px-4 py-3 text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400 disabled:opacity-60"
+                      className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 border border-warn px-4 py-3 text-meta font-semibold text-warn disabled:opacity-60"
                     >
-                      <RotateCcw size={14} />
+                      
                       {loading === 'return' ? 'Requesting revisions...' : 'Request revisions'}
                     </button>
                   </Panel>
@@ -325,20 +322,20 @@ export function ReviewPanel({ article }: Props) {
                   <Panel title="Published Actions">
                     <Link
                       href={`/editorial/articles/${article.id}/corrections`}
-                      className="flex min-h-[44px] w-full items-center justify-center gap-2 border border-gold/50 px-4 py-2 text-xs font-bold uppercase tracking-widest text-gold hover:bg-gold/10 transition-colors"
+                      className="flex min-h-[44px] w-full items-center justify-center gap-2 border border-rule px-4 py-2 text-meta font-semibold text-accent-ink hover:bg-wash transition-colors"
                     >
-                      <FileWarning size={14} />
+                      
                       Manage corrections
                     </Link>
-                    <p className="mt-2 text-[11px] leading-relaxed text-[var(--fg-faint)]">
+                    <p className="mt-2 text-meta leading-relaxed text-[var(--fg-faint)]">
                       Issue a correction, clarification or update with a dated public note, or review this article&apos;s correction history.
                     </p>
                     <button
                       onClick={() => setPendingAct('unpublish')}
                       disabled={loading !== null}
-                      className="mt-3 flex w-full items-center justify-center gap-2 border border-red-500/40 px-4 py-2 text-xs font-bold uppercase tracking-widest text-red-500 disabled:opacity-60"
+                      className="mt-3 flex w-full items-center justify-center gap-2 border border-error px-4 py-2 text-meta font-semibold text-error disabled:opacity-60"
                     >
-                      <EyeOff size={14} />
+                      
                       Unpublish
                     </button>
                   </Panel>
@@ -369,7 +366,7 @@ export function ReviewPanel({ article }: Props) {
                   {notes.length > 0 && (
                     <div className="mb-3 max-h-48 space-y-3 overflow-y-auto">
                       {notes.map((item) => (
-                        <div key={item.id} className="text-xs">
+                        <div key={item.id} className="text-meta">
                           <p className="font-semibold text-[var(--fg)]">{item.author.name}</p>
                           <p className="mt-1 text-[var(--fg-muted)]">{item.content}</p>
                           <p className="mt-1 text-[var(--fg-faint)]">{format(new Date(item.createdAt), 'd MMM, HH:mm')}</p>
@@ -383,12 +380,12 @@ export function ReviewPanel({ article }: Props) {
                       onChange={(e) => setNote(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && addNote()}
                       placeholder="Add internal note..."
-                      className="min-h-[44px] flex-1 border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-[var(--fg)] outline-none focus:border-gold"
+                      className="min-h-[44px] flex-1 border border-rule bg-[var(--bg)] px-3 py-2 text-[var(--fg)] outline-none focus:border-ink"
                     />
                     <button
                       onClick={addNote}
                       disabled={!note.trim() || loading === 'note'}
-                      className="min-h-[44px] bg-navy px-3 py-2 text-xs font-bold text-gold disabled:opacity-60"
+                      className="button--primary min-h-[44px] px-3 py-2 text-meta font-semibold disabled:opacity-60"
                     >
                       Add
                     </button>
@@ -403,11 +400,10 @@ export function ReviewPanel({ article }: Props) {
   )
 }
 
-function Panel({ title, icon, children }: { title: string; icon?: ReactNode; children: ReactNode }) {
+function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border border-[var(--border)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-card)]">
-      <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--fg)]">
-        {icon}
+    <section className="border border-rule p-4">
+      <div className="mb-3 flex items-center gap-2 text-meta font-semibold text-[var(--fg)]">
         {title}
       </div>
       {children}
@@ -415,12 +411,10 @@ function Panel({ title, icon, children }: { title: string; icon?: ReactNode; chi
   )
 }
 
-function IconToggle({ active, label, icon, onClick }: { active: boolean; label: string; icon: ReactNode; onClick: () => void }) {
+function IconToggle({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {
   return (
     <Tooltip content={label} variant="editorial" side="bottom">
-      <button onClick={onClick} aria-label={label} aria-pressed={active} className={`flex min-h-[44px] min-w-[44px] items-center justify-center border ${active ? 'border-gold bg-gold/10 text-gold' : 'border-[var(--border)] text-[var(--fg-faint)] hover:text-gold'}`}>
-        {icon}
-      </button>
+      <button onClick={onClick} aria-label={label} aria-pressed={active} className={`flex min-h-[44px] items-center border ${active ? 'border-gold bg-gold/10 text-gold' : 'border-rule text-[var(--fg-faint)] hover:text-gold'}`}>{label}</button>
     </Tooltip>
   )
 }
@@ -428,11 +422,11 @@ function IconToggle({ active, label, icon, onClick }: { active: boolean; label: 
 function StatusPill({ status }: { status: string }) {
   const statusClass: Record<string, string> = {
     DRAFT: 'bg-[var(--bg-subtle)] text-[var(--fg-faint)]',
-    PENDING_REVIEW: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-    PUBLISHED: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-    SCHEDULED: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-    REJECTED: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+    PENDING_REVIEW: 'text-warn',
+    PUBLISHED: 'text-ok',
+    SCHEDULED: 'text-info',
+    REJECTED: 'text-warn',
     ARCHIVED: 'bg-[var(--bg-subtle)] text-[var(--fg-faint)]',
   }
-  return <span className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${statusClass[status] ?? ''}`}>{articleStatusLabel(status)}</span>
+  return <span className={`px-2 py-0.5 text-meta font-semibold ${statusClass[status] ?? ''}`}>{articleStatusLabel(status)}</span>
 }

@@ -22,29 +22,28 @@ export default async function AdminSubscribersPage() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
       <div className="mb-8 pl-10 md:pl-0">
         <h1
-          className="text-2xl font-bold text-[var(--fg)]"
-          style={{ fontFamily: 'var(--font-serif)' }}
+          className="portal-title"
         >
           Subscribers
         </h1>
         <p className="text-[var(--fg-muted)] text-sm mt-1">
           {subscribers.filter((s) => s.status === 'ACTIVE').length} confirmed of {subscribers.length} sign-up{subscribers.length !== 1 ? 's' : ''}. Only confirmed subscribers are mailed; see{' '}
-          <Link href="/editorial/newsletter" className="text-gold underline">Newsletter</Link>.
+          <Link href="/editorial/newsletter" className="text-accent-ink underline">Newsletter</Link>.
         </p>
       </div>
 
-      <div className="bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden">
+      <div className="border border-rule overflow-hidden">
         {subscribers.length > 0 ? (
           <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
-                <th className="text-left px-6 py-3 text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest">
+              <tr className="border-b border-rule bg-[var(--bg-subtle)]">
+                <th className="text-left px-6 py-3 text-[var(--fg-muted)] text-meta font-semibold">
                   Email
                 </th>
-                <th className="text-left px-4 py-3 text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest">
+                <th className="text-left px-4 py-3 text-[var(--fg-muted)] text-meta font-semibold">
                   Signed up
                 </th>
-                <th className="text-left px-4 py-3 text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest">
+                <th className="text-left px-4 py-3 text-[var(--fg-muted)] text-meta font-semibold">
                   Status
                 </th>
               </tr>
@@ -53,10 +52,10 @@ export default async function AdminSubscribersPage() {
               {subscribers.map((sub) => (
                 <tr key={sub.id} className="hover:bg-[var(--bg-subtle)]">
                   <td className="px-6 py-3 text-[var(--fg)] font-medium">{sub.email}</td>
-                  <td className="px-4 py-3 text-[var(--fg-muted)] text-xs">
+                  <td className="px-4 py-3 text-[var(--fg-muted)] text-meta">
                     {format(new Date(sub.subscribedAt), 'd MMMM yyyy')}
                   </td>
-                  <td className="px-4 py-3 text-[var(--fg-muted)] text-xs whitespace-nowrap">
+                  <td className="px-4 py-3 text-[var(--fg-muted)] text-meta whitespace-nowrap">
                     {sub.status === 'ACTIVE'
                       ? `Confirmed${sub.weeklyDigest ? ' · weekly' : ''}${sub.specialAlerts ? ' · alerts' : ''}`
                       : sub.status === 'PENDING'

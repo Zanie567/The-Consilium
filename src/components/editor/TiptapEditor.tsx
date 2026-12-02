@@ -890,7 +890,7 @@ export const TiptapEditor = forwardRef<TiptapEditorHandle, TiptapEditorProps>(fu
           <button
             type="button"
             onClick={commitLink}
-            className="text-xs font-bold text-[#1a2744] dark:text-gold hover:opacity-70 transition-opacity px-2"
+            className="text-xs font-bold text-[#1a2744] dark:text-accent-ink hover:opacity-70 transition-opacity px-2"
           >
             Apply
           </button>
@@ -1072,10 +1072,10 @@ export const TiptapEditor = forwardRef<TiptapEditorHandle, TiptapEditorProps>(fu
                 </button>
                 {colorOpen && (
                   <div
-                    className={`absolute left-0 top-full mt-1 border shadow-xl z-50 p-2 rounded ${darkMode ? 'bg-[#242424] border-white/15' : 'bg-white border-black/10'}`}
+                    className={`absolute left-0 top-full mt-1 border z-50 p-2 rounded ${darkMode ? 'bg-[#242424] border-white/15' : 'bg-white border-black/10'}`}
                   >
                     <p
-                      className={`text-[10px] mb-2 uppercase tracking-wider ${darkMode ? 'text-white/40' : 'text-[#666]'}`}
+                      className={`text-meta mb-2 ${darkMode ? 'text-white/40' : 'text-[#666]'}`}
                     >
                       Text colour
                     </p>
@@ -1094,13 +1094,13 @@ export const TiptapEditor = forwardRef<TiptapEditorHandle, TiptapEditorProps>(fu
                             setActiveColor(c)
                             setColorOpen(false)
                           }}
-                          className="rounded-full border border-black/10 hover:scale-110 transition-transform"
+                          className="rounded-full border border-black/10 transition-transform"
                           style={{ width: 16, height: 16, background: c, flexShrink: 0 }}
                         />
                       ))}
                     </div>
                     <div className="mt-2 flex items-center gap-1.5">
-                      <span className={`text-[10px] ${darkMode ? 'text-white/40' : 'text-[#888]'}`}>
+                      <span className={`text-meta ${darkMode ? 'text-white/40' : 'text-[#888]'}`}>
                         #
                       </span>
                       <input
@@ -1131,7 +1131,7 @@ export const TiptapEditor = forwardRef<TiptapEditorHandle, TiptapEditorProps>(fu
                         setActiveColor(null)
                         setColorOpen(false)
                       }}
-                      className={`mt-1 text-[10px] hover:opacity-70 transition-opacity px-1 ${darkMode ? 'text-white/50' : 'text-[#666]'}`}
+                      className={`mt-1 text-meta hover:opacity-70 transition-opacity px-1 ${darkMode ? 'text-white/50' : 'text-[#666]'}`}
                     >
                       Remove colour
                     </button>
@@ -1159,10 +1159,10 @@ export const TiptapEditor = forwardRef<TiptapEditorHandle, TiptapEditorProps>(fu
                 </button>
                 {highlightOpen && (
                   <div
-                    className={`absolute left-0 top-full mt-1 border shadow-xl z-50 p-2 rounded ${darkMode ? 'bg-[#242424] border-white/15' : 'bg-white border-black/10'}`}
+                    className={`absolute left-0 top-full mt-1 border z-50 p-2 rounded ${darkMode ? 'bg-[#242424] border-white/15' : 'bg-white border-black/10'}`}
                   >
                     <p
-                      className={`text-[10px] mb-2 uppercase tracking-wider ${darkMode ? 'text-white/40' : 'text-[#666]'}`}
+                      className={`text-meta mb-2 ${darkMode ? 'text-white/40' : 'text-[#666]'}`}
                     >
                       Highlight
                     </p>
@@ -1181,13 +1181,13 @@ export const TiptapEditor = forwardRef<TiptapEditorHandle, TiptapEditorProps>(fu
                             setActiveHighlight(c)
                             setHighlightOpen(false)
                           }}
-                          className="rounded-full border border-black/10 hover:scale-110 transition-transform"
+                          className="rounded-full border border-black/10 transition-transform"
                           style={{ width: 16, height: 16, background: c, flexShrink: 0 }}
                         />
                       ))}
                     </div>
                     <div className="mt-2 flex items-center gap-1.5">
-                      <span className={`text-[10px] ${darkMode ? 'text-white/40' : 'text-[#888]'}`}>
+                      <span className={`text-meta ${darkMode ? 'text-white/40' : 'text-[#888]'}`}>
                         #
                       </span>
                       <input
@@ -1218,7 +1218,7 @@ export const TiptapEditor = forwardRef<TiptapEditorHandle, TiptapEditorProps>(fu
                         setActiveHighlight(null)
                         setHighlightOpen(false)
                       }}
-                      className={`mt-1 text-[10px] hover:opacity-70 transition-opacity px-1 ${darkMode ? 'text-white/50' : 'text-[#666]'}`}
+                      className={`mt-1 text-meta hover:opacity-70 transition-opacity px-1 ${darkMode ? 'text-white/50' : 'text-[#666]'}`}
                     >
                       No highlight
                     </button>
@@ -1278,9 +1278,9 @@ export const TiptapEditor = forwardRef<TiptapEditorHandle, TiptapEditorProps>(fu
                   <TableIcon size={15} />
                 </ToolbarBtn>
                 {tableOpen && (
-                  <div className="absolute left-0 top-full mt-1 bg-white dark:bg-[var(--bg-elevated)] border border-black/10 dark:border-white/10 shadow-xl z-50 p-2 rounded">
+                  <div className="absolute left-0 top-full mt-1 bg-white dark:bg-[var(--bg-elevated)] border border-black/10 dark:border-white/10 z-50 p-2 rounded">
                     <p
-                      className={`text-[10px] mb-2 ${darkMode ? 'text-white/40' : 'text-[#666] dark:text-[var(--fg-faint)]'}`}
+                      className={`text-meta mb-2 ${darkMode ? 'text-white/40' : 'text-[#666] dark:text-[var(--fg-faint)]'}`}
                     >
                       {tableHover.r > 0
                         ? `${tableHover.c} x ${tableHover.r} table`
@@ -1404,7 +1404,7 @@ export const TiptapEditor = forwardRef<TiptapEditorHandle, TiptapEditorProps>(fu
                   <span className="text-xs leading-none font-bold">≡</span>
                 </ToolbarBtn>
                 {lineSpacingOpen && (
-                  <div className="absolute left-0 top-full mt-1 bg-white dark:bg-[var(--bg-elevated)] border border-black/10 dark:border-white/10 shadow-xl z-50 py-1 rounded min-w-[120px]">
+                  <div className="absolute left-0 top-full mt-1 bg-white dark:bg-[var(--bg-elevated)] border border-black/10 dark:border-white/10 z-50 py-1 rounded min-w-[120px]">
                     {[
                       { label: 'Single (1.0)', value: '1' },
                       { label: '1.15', value: '1.15' },
@@ -1546,7 +1546,7 @@ export const TiptapEditor = forwardRef<TiptapEditorHandle, TiptapEditorProps>(fu
             {wordCount.toLocaleString()} {wordCount === 1 ? 'word' : 'words'}
             {wordCount > 0 && <span className="ml-2 opacity-60">{readingTime} min read</span>}
           </span>
-          <span className="text-[10px] text-[#aaa] dark:text-[var(--fg-faint)] hidden sm:block">
+          <span className="text-meta text-[#aaa] dark:text-[var(--fg-faint)] hidden sm:block">
             Ctrl+B bold · Ctrl+I italic · Ctrl+U underline · Ctrl+Z undo
           </span>
         </div>

@@ -52,7 +52,7 @@ export function TeamMemberDetail(p: Props) {
 
   return (
     <div>
-      <div role="tablist" aria-label={`Manage ${m.name ?? m.email}`} onKeyDown={onKeyDown} className="mb-4 flex flex-wrap gap-1 border-b border-[var(--border)]">
+      <div role="tablist" aria-label={`Manage ${m.name ?? m.email}`} onKeyDown={onKeyDown} className="mb-4 flex flex-wrap gap-1 border-b border-rule">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -63,7 +63,7 @@ export function TeamMemberDetail(p: Props) {
             aria-controls={`panel-${m.id}-${t.id}`}
             tabIndex={p.tab === t.id ? 0 : -1}
             onClick={() => p.onTab(t.id)}
-            className={`-mb-px min-h-[40px] border-b-2 px-4 text-xs font-bold uppercase tracking-widest ${p.tab === t.id ? 'border-gold text-[var(--fg)]' : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]'}`}
+            className={`-mb-px min-h-[40px] border-b-2 px-4 text-meta font-semibold ${p.tab === t.id ? 'border-gold text-[var(--fg)]' : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]'}`}
           >
             {t.label}
           </button>
@@ -97,10 +97,10 @@ function AccountSection({ member: m, run, busy }: Props) {
         <Fact term="Public profile">{m.card ? `${m.card.name}, linked to this account` : 'None linked'}</Fact>
       </dl>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-4">
+      <div className="flex flex-wrap items-center gap-3 border-t border-rule pt-4">
         {revoked ? (
           <>
-            <select aria-label="Role to reinstate" value={reinstateRole} onChange={(e) => setReinstateRole(e.target.value)} className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-2 text-sm">
+            <select aria-label="Role to reinstate" value={reinstateRole} onChange={(e) => setReinstateRole(e.target.value)} className="border border-rule bg-[var(--bg)] px-2 py-2 text-sm">
               {ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
             </select>
             <button
@@ -116,7 +116,7 @@ function AccountSection({ member: m, run, busy }: Props) {
             </button>
           </>
         ) : confirmRevoke ? (
-          <div className="flex flex-wrap items-center gap-3 border border-red-500/40 p-3">
+          <div className="flex flex-wrap items-center gap-3 border border-error p-3">
             <span className="text-sm text-[var(--fg)]">Revoke access for {m.email}? Their profile is kept.</span>
             {m.hasAccount && (
               <label className="flex items-center gap-2 text-sm text-[var(--fg)]">
@@ -132,14 +132,14 @@ function AccountSection({ member: m, run, busy }: Props) {
                 setConfirmRevoke(false)
                 return hideOnRevoke ? 'Access revoked and the profile hidden.' : 'Access revoked. The public profile is unchanged.'
               })}
-              className={`${buttonClass} bg-red-600 text-white`}
+              className={`${buttonClass} bg-[#9b1c1c] text-white`}
             >
               Confirm revoke
             </button>
             <button type="button" onClick={() => setConfirmRevoke(false)} className={`${buttonClass} text-[var(--fg-muted)]`}>Cancel</button>
           </div>
         ) : (
-          <button type="button" disabled={busy} onClick={() => { setConfirmRevoke(true); setHideOnRevoke(false) }} className={`${buttonClass} border border-red-500/50 text-red-500`}>
+          <button type="button" disabled={busy} onClick={() => { setConfirmRevoke(true); setHideOnRevoke(false) }} className={`${buttonClass} border border-error text-error`}>
             Revoke access
           </button>
         )}
@@ -151,7 +151,7 @@ function AccountSection({ member: m, run, busy }: Props) {
 function Fact({ term, children }: { term: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-[10px] font-bold uppercase tracking-widest text-[var(--fg-muted)]">{term}</dt>
+      <dt className="text-meta font-semibold text-[var(--fg-muted)]">{term}</dt>
       <dd className="mt-0.5 break-words text-[var(--fg)]">{children}</dd>
     </div>
   )
@@ -193,14 +193,14 @@ function RoleSection({ member: m, run, busy, isSelf }: Props) {
             await apiRequest(`/api/admin/members/${m.id}`, json('PATCH', { role }))
             return `Role changed to ${role.toLowerCase()}. Their profile is unchanged.`
           })}
-          className={`${buttonClass} bg-navy text-cream hover:bg-navy/90`}
+          className={`${buttonClass} bg-ink text-paper`}
         >
           Change role
         </button>
       </div>
-      {isSelf && <p className="text-xs text-[var(--fg-muted)]">You cannot change your own role. Ask another administrator.</p>}
+      {isSelf && <p className="text-meta text-[var(--fg-muted)]">You cannot change your own role. Ask another administrator.</p>}
       {m.role === 'ADMIN' && !isSelf && (
-        <p className="text-xs text-[var(--fg-muted)]">Administrators can manage every part of the portal. Their public position is unaffected.</p>
+        <p className="text-meta text-[var(--fg-muted)]">Administrators can manage every part of the portal. Their public position is unaffected.</p>
       )}
     </div>
   )
@@ -251,7 +251,7 @@ function ProfileSection(p: Props) {
             await apiRequest(`/api/admin/members/${m.id}`, json('PATCH', { position: invited.position, publicTier: invited.tier || null }))
             return 'Public details saved.'
           })}
-          className={`${buttonClass} bg-navy text-cream hover:bg-navy/90`}
+          className={`${buttonClass} bg-ink text-paper`}
         >
           Save public details
         </button>
@@ -276,8 +276,8 @@ function ProfileSection(p: Props) {
         </p>
         <TeamProfileEditor card={card} ownerEmail={m.email} onSaved={saved} onDirtyChange={onDirtyChange} onActivity={clearMessage} />
         {placeholder && (
-          <section aria-labelledby={`replace-${m.id}`} className="max-w-xl space-y-2 border-t border-[var(--border)] pt-4" data-testid="replace-placeholder">
-            <h3 id={`replace-${m.id}`} className="text-sm font-bold">Replace with an existing profile</h3>
+          <section aria-labelledby={`replace-${m.id}`} className="max-w-xl space-y-2 border-t border-rule pt-4" data-testid="replace-placeholder">
+            <h3 id={`replace-${m.id}`} className="text-sm font-semibold">Replace with an existing profile</h3>
             <p className="text-sm text-[var(--fg-muted)]">
               This profile was generated automatically when {m.email} joined and nothing has been written in it. If they already have a real
               Meet the Team profile, link that one instead: the generated placeholder is removed and nothing on the real profile is changed.
@@ -289,7 +289,7 @@ function ProfileSection(p: Props) {
                   <option value="">Choose a profile…</option>
                   {replaceOptions.map((c) => <option key={c.id} value={c.id}>{c.name}{c.position ? `, ${c.position}` : ''}</option>)}
                 </select>
-                <button type="button" disabled={busy || !replaceTarget} onClick={() => setConfirm('replace')} className={`${buttonClass} bg-navy text-cream hover:bg-navy/90`}>
+                <button type="button" disabled={busy || !replaceTarget} onClick={() => setConfirm('replace')} className={`${buttonClass} bg-ink text-paper`}>
                   Replace…
                 </button>
               </div>
@@ -299,7 +299,7 @@ function ProfileSection(p: Props) {
           </section>
         )}
         {!placeholder && (
-          <p className="max-w-xl border-t border-[var(--border)] pt-4 text-xs text-[var(--fg-muted)]" data-testid="genuine-profile-note">
+          <p className="max-w-xl border-t border-rule pt-4 text-meta text-[var(--fg-muted)]" data-testid="genuine-profile-note">
             This is a genuine profile ({assessment.genuineBecause.join('; ')}), so it cannot be replaced by another one in a single step. To
             link a different profile, unlink or delete this one first.
           </p>
@@ -321,11 +321,11 @@ function ProfileSection(p: Props) {
             }).then(() => setConfirm(null))}
           />
         )}
-        <div className="flex flex-wrap gap-3 border-t border-[var(--border)] pt-4">
+        <div className="flex flex-wrap gap-3 border-t border-rule pt-4">
           <button type="button" disabled={busy} onClick={() => setConfirm('unlink')} className={`${buttonClass} border border-[var(--border-strong)] text-[var(--fg)]`}>
             Unlink from account
           </button>
-          <button type="button" disabled={busy} onClick={() => setConfirm('delete')} className={`${buttonClass} border border-red-500/50 text-red-500`}>
+          <button type="button" disabled={busy} onClick={() => setConfirm('delete')} className={`${buttonClass} border border-error text-error`}>
             Delete profile
           </button>
         </div>
@@ -371,7 +371,7 @@ function ProfileSection(p: Props) {
         Meet the Team profile, or create a new one; either way you publish it as a separate step.
       </p>
       {!m.emailVerified && (
-        <p className="text-xs text-[var(--fg-muted)]">Their email address is not confirmed yet. That does not stop you creating or publishing a profile.</p>
+        <p className="text-meta text-[var(--fg-muted)]">Their email address is not confirmed yet. That does not stop you creating or publishing a profile.</p>
       )}
 
       {options.length > 0 ? (
@@ -394,18 +394,18 @@ function ProfileSection(p: Props) {
                 setPick('')
                 return `Linked "${chosen.name}" to ${m.email}. Nothing on the profile was changed.`
               })}
-              className={`${buttonClass} bg-navy text-cream hover:bg-navy/90`}
+              className={`${buttonClass} bg-ink text-paper`}
             >
               Link profile
             </button>
           </div>
-          <p className="text-xs text-[var(--fg-muted)]">
+          <p className="text-meta text-[var(--fg-muted)]">
             {suggestions.length > 0
               ? '"Likely" means the profile shares this account’s email or name. Check it is the same person before linking.'
               : 'Only profiles with no owner are listed, so nobody else’s profile can be taken.'}
           </p>
           {chosen && (
-            <p className="border-l-2 border-gold pl-3 text-xs text-[var(--fg-muted)]">
+            <p className="border-l-2 border-gold pl-3 text-meta text-[var(--fg-muted)]">
               {chosen.name} · {chosen.position || 'No position'} · {chosen.visible ? 'currently public' : 'currently hidden'}
               {chosen.email ? ` · card email ${chosen.email}` : ''}
             </p>
@@ -415,7 +415,7 @@ function ProfileSection(p: Props) {
         <p className="text-sm text-[var(--fg-muted)]">There are no unowned profiles to link.</p>
       )}
 
-      <div className="border-t border-[var(--border)] pt-4">
+      <div className="border-t border-rule pt-4">
         {creating ? (
           <TeamProfileEditor card={null} linkToUserId={m.userId} defaultName={m.name ?? ''} onSaved={saved} onDirtyChange={onDirtyChange} onActivity={clearMessage} />
         ) : (

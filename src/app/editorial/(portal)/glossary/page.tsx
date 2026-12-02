@@ -46,8 +46,7 @@ export default async function GlossaryAdminPage() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
       <div className="mb-6 sm:mb-8 pl-10 md:pl-0">
         <h1
-          className="text-2xl font-bold text-[var(--fg)]"
-          style={{ fontFamily: 'var(--font-serif)' }}
+          className="portal-title"
         >
           Glossary
         </h1>
@@ -57,7 +56,7 @@ export default async function GlossaryAdminPage() {
       </div>
 
       {terms === null ? (
-        <p className="text-sm text-[var(--fg-faint)] border border-dashed border-[var(--border)] rounded-lg p-8 text-center">
+        <p className="text-sm text-[var(--fg-faint)] border border-dashed border-rule p-8 text-center">
           The glossary table does not exist yet. Run the SQL in
           supabase/manual/20260610_glossary_terms.sql in the Supabase SQL editor, then reload
           this page.

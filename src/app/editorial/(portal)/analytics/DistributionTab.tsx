@@ -1,9 +1,7 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
-import { Signal, Clock, Link2, BarChart3 } from 'lucide-react'
 import { CampaignLinkBuilder } from './CampaignLinkBuilder'
 import { SearchConsolePanel } from './SearchConsolePanel'
 import type { Period } from './AnalyticsDashboard'
@@ -24,15 +22,12 @@ export interface DistributionData {
   }[]
 }
 
-const fadeUp = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.38 } } }
-const container = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } }
 
-function TabCard({ title, icon, children }: { title: string; icon?: React.ReactNode; children: React.ReactNode }) {
+function TabCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)] overflow-hidden">
-      <div className="px-6 py-4 border-b border-[var(--border)] flex items-center gap-2">
-        {icon && <span className="text-[var(--fg-faint)]">{icon}</span>}
-        <h2 className="text-xs font-bold text-[var(--fg)] uppercase tracking-widest">{title}</h2>
+    <div className="border border-rule overflow-hidden">
+      <div className="px-6 py-4 border-b border-rule flex items-center gap-2">
+        <h2 className="text-meta font-semibold text-[var(--fg)]">{title}</h2>
       </div>
       {children}
     </div>
@@ -43,8 +38,8 @@ export function DistributionTab({ data, loading, period }: { data: DistributionD
   if (loading || !data) {
     return (
       <div className="space-y-6">
-        <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 animate-pulse h-48" />
-        <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 animate-pulse h-48" />
+        <div className="border border-rule p-6 animate-pulse h-48" />
+        <div className="border border-rule p-6 animate-pulse h-48" />
       </div>
     )
   }
@@ -52,11 +47,11 @@ export function DistributionTab({ data, loading, period }: { data: DistributionD
   const hasRealSources = data.trafficSources.some(s => s.views > 0 && s.source !== 'Direct / unknown' && s.source !== 'Internal')
 
   return (
-    <motion.div key="distribution" variants={container} initial="hidden" animate="show" className="space-y-6">
+    <div key="distribution" className="space-y-6">
 
       {/* Traffic sources */}
-      <motion.div variants={fadeUp}>
-        <TabCard title="Traffic sources" icon={<Signal size={13} />}>
+      <div>
+        <TabCard title="Traffic sources">
           <div className="p-6 space-y-5">
             {data.trafficSources.filter(s => s.views > 0).length > 0
               ? data.trafficSources.filter(s => s.views > 0).map(s => (
@@ -64,14 +59,14 @@ export function DistributionTab({ data, loading, period }: { data: DistributionD
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-sm text-[var(--fg)]">{s.source}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-[var(--fg-faint)]">{s.pct}%</span>
-                        <span className="text-sm font-bold text-[var(--fg)] tabular-nums" style={{ fontFamily: 'var(--font-serif)' }}>
+                        <span className="text-meta text-[var(--fg-faint)]">{s.pct}%</span>
+                        <span className="text-sm font-semibold text-[var(--fg)] tabular-nums font-serif">
                           {s.views.toLocaleString()}
                         </span>
                       </div>
                     </div>
                     <div className="h-1.5 bg-[var(--bg-subtle)] overflow-hidden">
-                      <div className="h-full bg-gold transition-all duration-700" style={{ width: `${s.pct}%` }} />
+                      <div className="h-full bg-accent-ink transition-all duration-700" style={{ width: `${s.pct}%` }} />
                     </div>
                   </div>
                 ))
@@ -82,15 +77,15 @@ export function DistributionTab({ data, loading, period }: { data: DistributionD
               )
             }
             {!hasRealSources && data.trafficSources.some(s => s.views > 0) && (
-              <div className="mt-4 pt-4 border-t border-[var(--border)]">
-                <p className="text-xs text-[var(--fg-faint)] leading-relaxed">
+              <div className="mt-4 pt-4 border-t border-rule">
+                <p className="text-meta text-[var(--fg-faint)] leading-relaxed">
                   Referral information is missing for these views; they may be direct visits or come from apps and browsers that hide referral details.
                 </p>
               </div>
             )}
             {data.topReferrers.length > 0 && (
-              <div className="pt-4 border-t border-[var(--border)] space-y-3">
-                <h3 className="text-xs uppercase tracking-widest font-bold text-[var(--fg)]">
+              <div className="pt-4 border-t border-rule space-y-3">
+                <h3 className="text-meta font-semibold text-[var(--fg)]">
                   Top referring websites
                 </h3>
                 <div className="space-y-2">
@@ -107,15 +102,15 @@ export function DistributionTab({ data, loading, period }: { data: DistributionD
             )}
           </div>
         </TabCard>
-      </motion.div>
+      </div>
 
-      <p className="text-xs text-[var(--fg-faint)]">Traffic sources cover the selected period and are inferred from available referrers. Direct / unknown includes visits without a usable referrer, such as some email or private-app links. Internal traffic represents views referred from The Consilium itself; it is not new acquisition. Referrer counts are page views, not individual people.</p>
+      <p className="text-meta text-[var(--fg-faint)]">Traffic sources cover the selected period and are inferred from available referrers. Direct / unknown includes visits without a usable referrer, such as some email or private-app links. Internal traffic represents views referred from The Consilium itself; it is not new acquisition. Referrer counts are page views, not individual people.</p>
 
       {/* Clearly labelled acquisition reports, not a unique-visitor estimate */}
-      <motion.div variants={fadeUp}>
-        <TabCard title="Campaign landing views" icon={<BarChart3 size={13} />}>
+      <div>
+        <TabCard title="Campaign landing views">
           <div className="p-6 space-y-4">
-            <p className="text-xs text-[var(--fg-faint)]">
+            <p className="text-meta text-[var(--fg-faint)]">
               Tagged first-page arrivals during the selected period: {data.taggedLandings.toLocaleString()}.
               Only links using complete UTM source, medium and campaign labels appear.
               Repeat navigation is excluded; historical untagged traffic cannot be assigned retroactively.
@@ -123,7 +118,7 @@ export function DistributionTab({ data, loading, period }: { data: DistributionD
             {data.campaigns.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead><tr className="border-b border-[var(--border)] text-[var(--fg-faint)] text-xs uppercase tracking-wide">
+                  <thead><tr className="border-b border-rule text-[var(--fg-faint)] text-meta">
                     <th className="text-left py-3 pr-3">Campaign</th>
                     <th className="text-left py-3 pr-3">Source / medium</th>
                     <th className="text-left py-3 pr-3">Creative</th>
@@ -146,20 +141,20 @@ export function DistributionTab({ data, loading, period }: { data: DistributionD
             )}
           </div>
         </TabCard>
-      </motion.div>
+      </div>
 
-      <motion.div variants={fadeUp}>
-        <TabCard title="Build a campaign link" icon={<Link2 size={13} />}>
+      <div>
+        <TabCard title="Build a campaign link">
           <CampaignLinkBuilder articles={data.recentActivity.map(article => ({
             id: article.id, title: article.title, slug: article.slug,
           }))} />
         </TabCard>
-      </motion.div>
+      </div>
 
-      <motion.div variants={fadeUp}>
-        <TabCard title="Article performance by traffic source" icon={<BarChart3 size={13} />}>
+      <div>
+        <TabCard title="Article performance by traffic source">
           <div className="p-6 space-y-3">
-            <p className="text-xs text-[var(--fg-faint)]">
+            <p className="text-meta text-[var(--fg-faint)]">
               Recorded article page views by source during the selected period.
               Historical referrers are approximate. Known landings count only events explicitly
               marked as a new arrival after the Phase 1 tracking upgrade.
@@ -169,7 +164,7 @@ export function DistributionTab({ data, loading, period }: { data: DistributionD
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead><tr className="border-b border-[var(--border)] text-xs uppercase tracking-wide text-[var(--fg-faint)]">
+                  <thead><tr className="border-b border-rule text-meta text-[var(--fg-faint)]">
                     <th className="text-left py-3 pr-3">Article</th>
                     <th className="text-right px-2 py-3">Views</th>
                     <th className="text-right px-2 py-3">Known landings</th>
@@ -194,35 +189,35 @@ export function DistributionTab({ data, loading, period }: { data: DistributionD
             )}
           </div>
         </TabCard>
-      </motion.div>
+      </div>
 
-      <motion.div variants={fadeUp}><SearchConsolePanel period={period} /></motion.div>
+      <div><SearchConsolePanel period={period} /></div>
 
       {/* Recent publishes */}
-      <motion.div variants={fadeUp}>
-        <TabCard title="Recent publishes" icon={<Clock size={13} />}>
+      <div>
+        <TabCard title="Recent publishes">
           {data.recentActivity.length === 0 ? (
             <p className="px-6 py-8 text-center text-[var(--fg-faint)] text-sm">No recent activity.</p>
           ) : (
             <div className="divide-y divide-[var(--border)]">
               {data.recentActivity.map(article => (
                 <div key={article.id} className="flex items-start gap-3 px-6 py-3.5 hover:bg-[var(--bg-subtle)] transition-colors">
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#1d6b3a] mt-1.5 shrink-0 text-white" />
                   <div className="flex-1 min-w-0">
                     <Link
                       href={`/editorial/articles/${article.id}/edit`}
-                      className="text-sm font-medium text-[var(--fg)] hover:text-gold transition-colors line-clamp-1"
+                      className="text-sm font-medium text-[var(--fg)] hover:text-ink transition-colors line-clamp-1"
                     >
                       {article.title || <span className="italic text-[var(--fg-faint)]">(Untitled)</span>}
                     </Link>
-                    <p className="text-xs text-[var(--fg-faint)] mt-0.5">
+                    <p className="text-meta text-[var(--fg-faint)] mt-0.5">
                       {article.author.name} in {article.category?.name ?? 'Uncategorised'}
                       {article.publishedAt
                         ? `, ${formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true })}`
                         : ''}
                     </p>
                   </div>
-                  <span className="shrink-0 text-xs text-[var(--fg-faint)] tabular-nums">
+                  <span className="shrink-0 text-meta text-[var(--fg-faint)] tabular-nums">
                     {article.viewCount.toLocaleString()} views
                   </span>
                 </div>
@@ -230,8 +225,8 @@ export function DistributionTab({ data, loading, period }: { data: DistributionD
             </div>
           )}
         </TabCard>
-      </motion.div>
+      </div>
 
-    </motion.div>
+    </div>
   )
 }

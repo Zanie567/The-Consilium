@@ -46,7 +46,7 @@ export default async function EditPredictionEventPage({ params }: Props) {
     return (
       <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
         <div className="pl-10 md:pl-0">
-          <h1 className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+          <h1 className="portal-title">
             Edit Prediction Event
           </h1>
           <p className="text-[var(--fg-muted)] text-sm mt-3">
@@ -60,7 +60,7 @@ export default async function EditPredictionEventPage({ params }: Props) {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
       <div className="mb-6 sm:mb-8 pl-10 md:pl-0">
-        <h1 className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+        <h1 className="portal-title">
           Edit Prediction Event
         </h1>
         <p className="text-[var(--fg-faint)] text-sm mt-1">{event.title}</p>

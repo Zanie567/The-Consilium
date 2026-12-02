@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { Award } from 'lucide-react'
 import { apiRequest, asApiError } from '@/lib/apiClient'
 
 const MAX_LENGTH = 200
@@ -56,12 +55,12 @@ export function CommendationEditor({
   }
 
   return (
-    <section className="border border-[var(--border)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-card)]">
+    <section className="border border-rule p-4">
       <label
         htmlFor="editorial-commendation"
-        className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--fg)]"
+        className="mb-3 flex items-center gap-2 text-meta font-semibold text-[var(--fg)]"
       >
-        <Award size={14} className="text-gold" />
+        
         Editorial commendation (optional)
       </label>
       <textarea
@@ -74,9 +73,9 @@ export function CommendationEditor({
           setValue(e.target.value)
           setStatus('idle')
         }}
-        className="w-full resize-none border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] outline-none focus:border-gold"
+        className="w-full resize-none border border-rule bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] outline-none focus:border-ink"
       />
-      <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--fg-faint)]">
+      <div className="mt-1 flex items-center justify-between text-meta text-[var(--fg-faint)]">
         <span aria-live="polite">
           {status === 'saved' ? 'Saved.' : status === 'error' ? errorMessage : ''}
         </span>
@@ -88,7 +87,7 @@ export function CommendationEditor({
         type="button"
         onClick={save}
         disabled={saving || !dirty}
-        className="mt-2 min-h-[44px] w-full bg-navy px-4 py-2 text-xs font-bold uppercase tracking-widest text-gold disabled:opacity-60"
+        className="button--primary mt-2 min-h-[44px] w-full px-4 py-2 text-meta font-semibold disabled:opacity-60"
       >
         {saving ? 'Saving...' : 'Save commendation'}
       </button>

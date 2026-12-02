@@ -25,10 +25,10 @@ export const TIERS = [
 ]
 
 export const fieldClass =
-  'w-full rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-gold focus:outline-none disabled:opacity-60'
-export const labelClass = 'block text-xs uppercase tracking-widest text-[var(--fg-muted)] mb-1'
+  'w-full border border-rule bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-ink focus:outline-none disabled:opacity-60'
+export const labelClass = 'block text-meta text-[var(--fg-muted)] mb-1'
 export const buttonClass =
-  'inline-flex min-h-[40px] items-center justify-center px-4 text-xs font-bold uppercase tracking-widest disabled:opacity-60'
+  'inline-flex min-h-[40px] items-center justify-center px-4 text-meta font-semibold disabled:opacity-60'
 
 interface FormState {
   name: string
@@ -197,13 +197,13 @@ export function TeamProfileEditor({ card, linkToUserId = null, defaultName = '',
               </p>
               {differs.length > 0 && (
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-xs font-bold uppercase tracking-widest text-amber-600">
+                  <summary className="cursor-pointer text-meta font-semibold text-warn">
                     Their account still has a different {differs.map((f) => (f === 'bio' ? 'biography' : f === 'image' ? 'photo' : 'name')).join(', ')}
                   </summary>
-                  <dl className="mt-2 space-y-2 text-xs">
+                  <dl className="mt-2 space-y-2 text-meta">
                     {differs.map((field) => (
                       <div key={field}>
-                        <dt className="font-bold uppercase tracking-widest">{field === 'bio' ? 'Biography' : field === 'image' ? 'Photo' : 'Name'} on the account</dt>
+                        <dt className="font-semibold">{field === 'bio' ? 'Biography' : field === 'image' ? 'Photo' : 'Name'} on the account</dt>
                         <dd className="mt-0.5 whitespace-pre-line break-words">
                           {field === 'image' && account.image ? (
                             // A plain img, as in the preview beside this form.
@@ -216,7 +216,7 @@ export function TeamProfileEditor({ card, linkToUserId = null, defaultName = '',
                       </div>
                     ))}
                   </dl>
-                  <p className="mt-2 text-xs">
+                  <p className="mt-2 text-meta">
                     Only fields you change are copied to the account; saving other changes leaves these as they are.
                   </p>
                 </details>
@@ -247,7 +247,7 @@ export function TeamProfileEditor({ card, linkToUserId = null, defaultName = '',
           <div>
             <label htmlFor={`pf-bio-${id}`} className={labelClass}>Biography</label>
             <textarea id={`pf-bio-${id}`} rows={4} value={form.bio} onChange={(e) => set('bio', e.target.value)} className={fieldClass} aria-describedby={`pf-bio-count-${id}`} />
-            <p id={`pf-bio-count-${id}`} className={`mt-1 text-xs ${bioLeft < 0 ? 'text-red-500' : 'text-[var(--fg-muted)]'}`}>
+            <p id={`pf-bio-count-${id}`} className={`mt-1 text-meta ${bioLeft < 0 ? 'text-error' : 'text-[var(--fg-muted)]'}`}>
               {bioLeft < 0 ? `${-bioLeft} characters too many` : `${bioLeft} characters left`}
             </p>
           </div>
@@ -263,7 +263,7 @@ export function TeamProfileEditor({ card, linkToUserId = null, defaultName = '',
               )}
               <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Photo file" tabIndex={-1} onChange={upload} />
             </div>
-            <p className="mt-1 text-xs text-[var(--fg-muted)]">JPEG, PNG or WebP. The change is saved with the rest of the profile.</p>
+            <p className="mt-1 text-meta text-[var(--fg-muted)]">JPEG, PNG or WebP. The change is saved with the rest of the profile.</p>
           </div>
 
           <div className="max-w-md">
@@ -272,10 +272,10 @@ export function TeamProfileEditor({ card, linkToUserId = null, defaultName = '',
           </div>
 
           {error && (
-            <div role="alert" className="border border-red-500/40 p-3 text-sm text-red-500">
+            <div role="alert" className="border border-error p-3 text-sm text-error">
               <p>{error.text}</p>
               {error.duplicateName && (
-                <button type="button" disabled={busy} onClick={() => void save(true)} className={`${buttonClass} mt-2 border border-red-500/50`}>
+                <button type="button" disabled={busy} onClick={() => void save(true)} className={`${buttonClass} mt-2 border border-error`}>
                   This is a different person. Create anyway
                 </button>
               )}
@@ -283,33 +283,33 @@ export function TeamProfileEditor({ card, linkToUserId = null, defaultName = '',
           )}
 
           <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" disabled={busy || uploading || !form.name.trim() || (!!card && !dirty)} className={`${buttonClass} bg-navy text-cream hover:bg-navy/90`}>
+            <button type="submit" disabled={busy || uploading || !form.name.trim() || (!!card && !dirty)} className={`${buttonClass} bg-ink text-paper`}>
               {busy ? 'Saving…' : card ? 'Save public details' : 'Create profile'}
             </button>
-            {dirty && !busy && <span className="text-xs text-amber-600" role="status">Unsaved changes</span>}
+            {dirty && !busy && <span className="text-meta text-warn" role="status">Unsaved changes</span>}
             {dirty && card && (
               <button type="button" disabled={busy} onClick={() => { setForm(initial); setError(null) }} className={`${buttonClass} text-[var(--fg-muted)]`}>Discard changes</button>
             )}
           </div>
         </form>
 
-        <aside aria-label="Preview" className="self-start border border-[var(--border)] bg-[var(--bg-subtle)] p-4">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-[var(--fg-muted)]">Preview</p>
+        <aside aria-label="Preview" className="self-start border border-rule bg-[var(--bg-subtle)] p-4">
+          <p className="mb-3 text-meta font-semibold text-[var(--fg-muted)]">Preview</p>
           <div className="flex flex-col items-center text-center">
             {form.image ? (
               // A plain img: the preview must show exactly what was typed or uploaded, including URLs
               // the image optimiser has not been told about.
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={form.image} alt="" className="h-24 w-24 rounded-full object-cover ring-2 ring-gold/30" />
+              <img src={form.image} alt="" className="h-24 w-24 rounded-full object-cover ring-2 ring-ink" />
             ) : (
-              <div aria-hidden className="flex h-24 w-24 items-center justify-center rounded-full bg-navy text-xl font-bold text-gold">
+              <div aria-hidden className="flex h-24 w-24 items-center justify-center rounded-full bg-navy text-xl font-semibold text-cream">
                 {getInitials(form.name || '?')}
               </div>
             )}
-            <p className="mt-3 font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>{form.name || 'Name'}</p>
-            <p className="text-xs uppercase tracking-widest text-gold">{form.position || 'No public position'}</p>
-            <p className="mt-2 line-clamp-5 text-xs text-[var(--fg-muted)]">{form.bio || 'No biography yet.'}</p>
-            <p className="mt-3 text-[10px] font-bold uppercase tracking-widest text-[var(--fg-muted)]">
+            <p className="mt-3 font-semibold text-[var(--fg)] font-serif">{form.name || 'Name'}</p>
+            <p className="text-meta text-accent-ink">{form.position || 'No public position'}</p>
+            <p className="mt-2 line-clamp-5 text-meta text-[var(--fg-muted)]">{form.bio || 'No biography yet.'}</p>
+            <p className="mt-3 text-meta font-semibold text-[var(--fg-muted)]">
               {!card ? 'Starts hidden' : dirty ? 'Unsaved preview' : card.publication.onPublicPage ? 'As shown publicly' : 'Not public'}
             </p>
           </div>

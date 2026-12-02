@@ -33,12 +33,12 @@ export function ResetPasswordForm({ token }: { token: string }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <p role="alert" className="text-red-400 text-xs bg-red-500/10 border border-red-500/20 px-4 py-3">
+        <p role="alert" className="form-error">
           {error}
         </p>
       )}
       <div>
-        <label htmlFor="editorial-reset-password" className="block text-cream/50 text-xs uppercase tracking-widest mb-1.5">
+        <label htmlFor="editorial-reset-password" className="form-label mb-1.5">
           New Password
         </label>
         <input
@@ -49,12 +49,12 @@ export function ResetPasswordForm({ token }: { token: string }) {
           maxLength={128}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full bg-white/5 border border-white/10 focus:border-gold px-4 py-2.5 text-cream text-sm outline-none transition-colors"
+          className="field w-full"
           placeholder="Min. 8 characters"
         />
       </div>
       <div>
-        <label htmlFor="editorial-reset-confirm" className="block text-cream/50 text-xs uppercase tracking-widest mb-1.5">
+        <label htmlFor="editorial-reset-confirm" className="form-label mb-1.5">
           Confirm Password
         </label>
         <input
@@ -65,13 +65,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
           maxLength={128}
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
-          className="w-full bg-white/5 border border-white/10 focus:border-gold px-4 py-2.5 text-cream text-sm outline-none transition-colors"
+          className="field w-full"
         />
       </div>
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-gold text-navy py-2.5 text-sm font-bold uppercase tracking-widest hover:bg-gold/90 transition-colors disabled:opacity-60"
+        className="button button--primary w-full disabled:opacity-60"
       >
         {loading ? 'Resetting…' : 'Reset Password'}
       </button>

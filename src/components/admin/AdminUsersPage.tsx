@@ -2,14 +2,11 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { format, formatDistanceToNow } from 'date-fns'
-import {
-  Search, ChevronLeft, ChevronRight, MoreHorizontal, Eye, Shield,
-  AlertTriangle, Ban, Trash2, Check, Users, Activity, BookOpen, Clock,
-  ChevronDown,
-} from 'lucide-react'
+import { Search, ChevronDown } from 'lucide-react'
 import { UserDetailPanel } from './UserDetailPanel'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { apiRequest, asApiError } from '@/lib/apiClient'
+import { roleLabel } from '@/lib/roleLabel'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -49,13 +46,6 @@ interface AuditEntry {
   createdAt: string
 }
 
-const ROLE_COLOURS: Record<string, string> = {
-  ADMIN:  'bg-navy text-gold border border-gold/30',
-  EDITOR: 'bg-teal-800/80 text-teal-200',
-  WRITER: 'bg-gold/20 text-gold',
-  GROWTH: 'bg-emerald-800/60 text-emerald-300',
-  READER: 'bg-[var(--border)] text-[var(--fg-muted)]',
-}
 
 const ACTION_LABELS: Record<string, string> = {
   USER_ROLE_CHANGED:       'Role changed',
@@ -68,30 +58,27 @@ const ACTION_LABELS: Record<string, string> = {
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
-function StatCard({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
+function StatCard({ value, label }: { value: number; label: string }) {
   return (
-    <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5">
-      <div className="flex items-center gap-3 mb-2">
-        <span className="text-gold/60">{icon}</span>
-        <p className="text-[var(--fg-faint)] text-xs font-bold uppercase tracking-widest">{label}</p>
-      </div>
-      <p className="text-3xl font-bold text-[var(--fg)]">{value.toLocaleString()}</p>
+    <div className="border-t border-rule-strong pt-2">
+      <p className="text-meta text-muted">{label}</p>
+      <p className="mt-0.5 text-[1.5rem] font-semibold leading-tight text-ink tabular-nums">{value.toLocaleString()}</p>
     </div>
   )
 }
 
 function RoleBadge({ role }: { role: string }) {
   return (
-    <span className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 ${ROLE_COLOURS[role] ?? ''}`}>
-      {role}
+    <span className={`text-meta ${role === 'ADMIN' ? 'font-semibold text-ink' : 'text-muted'}`}>
+      {roleLabel(role)}
     </span>
   )
 }
 
 function StatusDot({ isBanned }: { isBanned: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 ${
-      isBanned ? 'bg-red-500/15 text-red-500' : 'bg-green-500/15 text-green-500'
+    <span className={`inline-flex items-center gap-1 text-meta font-semibold px-2 py-0.5 ${
+      isBanned ? 'text-error' : 'text-ok'
     }`}>
       {isBanned ? 'Banned' : 'Active'}
     </span>
@@ -167,7 +154,7 @@ function ActionMenu({
       <ConfirmDialog
         open={pendingRole !== null}
         title={`Change ${user.name ?? user.email}'s role?`}
-        message={`${user.name ?? user.email} (${user.email}) changes from ${user.role} to ${pendingRole}. What they can open and do changes immediately, and they are emailed.`}
+        message={`${user.name ?? user.email} (${user.email}) changes from ${roleLabel(user.role)} to ${pendingRole ? roleLabel(pendingRole) : ""}. What they can open and do changes immediately, and they are emailed.`}
         confirmLabel={`Change to ${pendingRole}`}
         tone={pendingRole === 'ADMIN' ? 'danger' : 'default'}
         busy={loading !== ''}
@@ -181,33 +168,31 @@ function ActionMenu({
       />
       <button
         onClick={() => setOpen((o) => !o)}
-        className="p-1.5 text-[var(--fg-faint)] hover:text-[var(--fg)] hover:bg-[var(--border)] transition-colors rounded"
+        className="p-1.5 text-[var(--fg-faint)] hover:text-[var(--fg)] hover:bg-[var(--border)] transition-colors"
         aria-label="Actions"
-      >
-        <MoreHorizontal size={15} />
-      </button>
+      >Actions</button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1 z-20 bg-[var(--bg-elevated)] border border-[var(--border)] shadow-xl min-w-[160px] py-1">
-          <button onClick={onView} className="w-full text-left px-4 py-2 text-xs text-[var(--fg)] hover:bg-gold/10 hover:text-gold flex items-center gap-2">
-            <Eye size={12} /> View Profile
+        <div className="absolute right-0 top-full mt-1 z-20 bg-[var(--bg-elevated)] border border-rule min-w-[160px] py-1">
+          <button onClick={onView} className="w-full text-left px-4 py-2 text-meta text-[var(--fg)] hover:bg-wash hover:text-ink flex items-center gap-2">
+             View Profile
           </button>
 
           {/* Change role */}
           <div className="relative">
             <button
               onClick={() => setRoleOpen((o) => !o)}
-              className="w-full text-left px-4 py-2 text-xs text-[var(--fg)] hover:bg-gold/10 hover:text-gold flex items-center gap-2"
+              className="w-full text-left px-4 py-2 text-meta text-[var(--fg)] hover:bg-wash hover:text-ink flex items-center gap-2"
             >
-              <Shield size={12} /> Change Role <ChevronDown size={10} className="ml-auto" />
+               Change Role <ChevronDown size={10} className="ml-auto" />
             </button>
             {roleOpen && (
-              <div className="absolute right-full top-0 mr-1 bg-[var(--bg-elevated)] border border-[var(--border)] shadow-xl min-w-[100px] py-1">
+              <div className="absolute right-full top-0 mr-1 bg-[var(--bg-elevated)] border border-rule min-w-[100px] py-1">
                 {['ADMIN', 'EDITOR', 'WRITER', 'GROWTH', 'READER'].filter((r) => r !== user.role).map((r) => (
                   <button
                     key={r}
                     onClick={() => handleRoleChange(r)}
-                    className="w-full text-left px-4 py-2 text-xs text-[var(--fg)] hover:bg-gold/10 hover:text-gold"
+                    className="w-full text-left px-4 py-2 text-meta text-[var(--fg)] hover:bg-wash hover:text-ink"
                   >
                     {r}
                   </button>
@@ -218,34 +203,34 @@ function ActionMenu({
 
           <button
             onClick={() => { setOpen(false); onView() }}
-            className="w-full text-left px-4 py-2 text-xs text-amber-500 hover:bg-amber-500/10 flex items-center gap-2"
+            className="w-full text-left px-4 py-2 text-meta text-warn hover:bg-wash flex items-center gap-2"
           >
-            <AlertTriangle size={12} /> Send Warning
+             Send Warning
           </button>
 
           {user.isBanned ? (
             <button
               onClick={() => doAction(`/api/admin/users/${user.id}/unban`, 'POST')}
               disabled={loading === `/api/admin/users/${user.id}/unban`}
-              className="w-full text-left px-4 py-2 text-xs text-green-500 hover:bg-green-500/10 flex items-center gap-2 disabled:opacity-50"
+              className="w-full text-left px-4 py-2 text-meta text-ok hover:bg-wash flex items-center gap-2 disabled:opacity-50"
             >
-              <Check size={12} /> Unban Account
+               Unban Account
             </button>
           ) : (
             <button
               onClick={() => { setOpen(false); onView() }}
-              className="w-full text-left px-4 py-2 text-xs text-red-500 hover:bg-red-500/10 flex items-center gap-2"
+              className="w-full text-left px-4 py-2 text-meta text-error hover:bg-wash flex items-center gap-2"
             >
-              <Ban size={12} /> Ban Account
+               Ban Account
             </button>
           )}
 
           {['EDITOR', 'WRITER', 'GROWTH', 'READER'].includes(user.role) && (
             <button
               onClick={() => { setOpen(false); onView() }}
-              className="w-full text-left px-4 py-2 text-xs text-red-500 hover:bg-red-500/10 flex items-center gap-2 border-t border-[var(--border)] mt-1 pt-2"
+              className="w-full text-left px-4 py-2 text-meta text-error hover:bg-wash flex items-center gap-2 border-t border-rule mt-1 pt-2"
             >
-              <Trash2 size={12} /> Delete Account
+               Delete Account
             </button>
           )}
         </div>
@@ -272,18 +257,18 @@ function AuditLog() {
   useEffect(load, [load])
 
   if (error && !loading) return <div className="py-8 text-center"><p role="alert">{error}</p><button onClick={load}>Retry audit log</button></div>
-  if (loading) return <div className="py-8 text-center text-[var(--fg-faint)] text-xs">Loading audit log...</div>
-  if (entries.length === 0) return <div className="py-8 text-center text-[var(--fg-faint)] text-xs">No audit entries yet.</div>
+  if (loading) return <div className="py-8 text-center text-[var(--fg-faint)] text-meta">Loading audit log...</div>
+  if (entries.length === 0) return <div className="py-8 text-center text-[var(--fg-faint)] text-meta">No audit entries yet.</div>
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-xs">
+      <table className="w-full text-meta">
         <thead>
-          <tr className="border-b border-[var(--border)]">
-            <th className="text-left px-4 py-3 text-[var(--fg-faint)] font-bold uppercase tracking-widest text-[10px]">Action</th>
-            <th className="text-left px-4 py-3 text-[var(--fg-faint)] font-bold uppercase tracking-widest text-[10px]">Target</th>
-            <th className="text-left px-4 py-3 text-[var(--fg-faint)] font-bold uppercase tracking-widest text-[10px] hidden md:table-cell">Performed By</th>
-            <th className="text-left px-4 py-3 text-[var(--fg-faint)] font-bold uppercase tracking-widest text-[10px]">Time</th>
+          <tr className="border-b border-rule">
+            <th className="text-left px-4 py-3 text-[var(--fg-faint)] font-semibold text-meta">Action</th>
+            <th className="text-left px-4 py-3 text-[var(--fg-faint)] font-semibold text-meta">Target</th>
+            <th className="text-left px-4 py-3 text-[var(--fg-faint)] font-semibold text-meta hidden md:table-cell">Performed By</th>
+            <th className="text-left px-4 py-3 text-[var(--fg-faint)] font-semibold text-meta">Time</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-[var(--border)]">
@@ -292,7 +277,7 @@ function AuditLog() {
             const target = meta.targetEmail ?? meta.deletedEmail ?? e.targetId.slice(0, 8) + '...'
             const by = meta.adminName ?? e.performedBy.slice(0, 8) + '...'
             const detail = e.action === 'USER_ROLE_CHANGED' && meta.oldRole && meta.newRole
-              ? `${meta.oldRole} → ${meta.newRole}`
+              ? `${meta.oldRole} to ${meta.newRole}`
               : meta.reason
                 ? meta.reason.slice(0, 60) + (meta.reason.length > 60 ? '…' : '')
                 : ''
@@ -300,16 +285,16 @@ function AuditLog() {
             return (
               <tr key={e.id} className="hover:bg-[var(--bg)] transition-colors">
                 <td className="px-4 py-3">
-                  <span className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 ${
-                    e.action.includes('BANNED') ? 'bg-red-500/15 text-red-500' :
-                    e.action.includes('UNBANNED') ? 'bg-green-500/15 text-green-500' :
-                    e.action.includes('WARNED') ? 'bg-amber-500/15 text-amber-500' :
-                    e.action.includes('DELETED') ? 'bg-red-500/15 text-red-400' :
+                  <span className={`text-meta font-semibold px-2 py-0.5 ${
+                    e.action.includes('BANNED') ? 'text-error' :
+                    e.action.includes('UNBANNED') ? 'text-ok' :
+                    e.action.includes('WARNED') ? 'text-warn' :
+                    e.action.includes('DELETED') ? 'text-error' :
                     'bg-[var(--border)] text-[var(--fg-muted)]'
                   }`}>
                     {ACTION_LABELS[e.action] ?? e.action}
                   </span>
-                  {detail && <p className="text-[var(--fg-faint)] text-[9px] mt-0.5 line-clamp-1">{detail}</p>}
+                  {detail && <p className="text-[var(--fg-faint)] text-meta mt-0.5 line-clamp-1">{detail}</p>}
                 </td>
                 <td className="px-4 py-3 text-[var(--fg)] font-mono">{target}</td>
                 <td className="px-4 py-3 text-[var(--fg-muted)] hidden md:table-cell">{by}</td>
@@ -421,19 +406,19 @@ export function AdminUsersPage({ currentAdminId }: Props) {
   return (
     <div>
       {actionError && (
-        <div role="alert" className="mb-4 flex items-center justify-between gap-4 border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400">
+        <div role="alert" className="mb-4 flex items-center justify-between gap-4 border border-rule px-4 py-3 text-sm text-error">
           <span>{actionError}</span>
-          <button onClick={() => setActionError('')} className="text-xs font-bold uppercase tracking-widest underline">Dismiss</button>
+          <button onClick={() => setActionError('')} className="text-meta font-semibold underline">Dismiss</button>
         </div>
       )}
       {/* Stats bar: real counts, an error fallback, or skeletons while loading.
           statsError prevents the skeleton from pulsing forever when the fetch fails. */}
       {statsError ? (
-        <div className="mb-6 sm:mb-8 bg-[var(--bg-elevated)] border border-[var(--border)] px-5 py-4 flex items-center justify-between gap-4">
+        <div className="mb-6 sm:mb-8 border border-rule px-5 py-4 flex items-center justify-between gap-4">
           <p className="text-[var(--fg-muted)] text-sm">Couldn’t load user statistics.</p>
           <button
             onClick={loadStats}
-            className="text-gold text-xs font-bold uppercase tracking-widest hover:underline shrink-0"
+            className="text-accent-ink text-meta font-semibold hover:underline shrink-0"
           >
             Retry
           </button>
@@ -442,16 +427,16 @@ export function AdminUsersPage({ currentAdminId }: Props) {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
           {stats ? (
             <>
-              <StatCard icon={<Users size={16} />}    value={stats.total}          label="Total Users" />
-              <StatCard icon={<Activity size={16} />} value={stats.activeThisWeek} label="Active This Week" />
-              <StatCard icon={<Ban size={16} />}       value={stats.banned}         label="Banned" />
-              <StatCard icon={<BookOpen size={16} />} value={stats.staffCount}     label="Writers & Above" />
+              <StatCard    value={stats.total}          label="Total Users" />
+              <StatCard value={stats.activeThisWeek} label="Active This Week" />
+              <StatCard       value={stats.banned}         label="Banned" />
+              <StatCard value={stats.staffCount}     label="Writers & Above" />
             </>
           ) : (
             [0, 1, 2, 3].map((i) => (
-              <div key={i} className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5 animate-pulse">
-                <div className="h-3 w-24 bg-[var(--border)] rounded mb-3" />
-                <div className="h-8 w-16 bg-[var(--border)] rounded" />
+              <div key={i} className="border border-rule p-5 animate-pulse">
+                <div className="h-3 w-24 bg-[var(--border)] mb-3" />
+                <div className="h-8 w-16 bg-[var(--border)]" />
               </div>
             ))
           )}
@@ -459,16 +444,16 @@ export function AdminUsersPage({ currentAdminId }: Props) {
       )}
 
       {/* Main tab nav */}
-      <div className="flex gap-0 border-b border-[var(--border)] mb-6">
+      <div className="flex gap-0 border-b border-rule mb-6">
         <button
           onClick={() => setMainTab('users')}
-          className={`px-5 py-2.5 text-xs font-bold uppercase tracking-widest border-b-2 transition-colors ${mainTab === 'users' ? 'border-gold text-gold' : 'border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]'}`}
+          className={`px-5 py-2.5 text-meta font-semibold border-b-2 transition-colors ${mainTab === 'users' ? 'border-gold text-gold' : 'border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]'}`}
         >
           All Users
         </button>
         <button
           onClick={() => setMainTab('audit')}
-          className={`px-5 py-2.5 text-xs font-bold uppercase tracking-widest border-b-2 transition-colors ${mainTab === 'audit' ? 'border-gold text-gold' : 'border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]'}`}
+          className={`px-5 py-2.5 text-meta font-semibold border-b-2 transition-colors ${mainTab === 'audit' ? 'border-gold text-gold' : 'border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]'}`}
         >
           Audit Log
         </button>
@@ -481,7 +466,7 @@ export function AdminUsersPage({ currentAdminId }: Props) {
           {/* Filters */}
           <div className="space-y-3 mb-5">
             {/* Search */}
-            <div className="flex items-center gap-2 bg-[var(--bg-elevated)] border border-[var(--border)] px-3 py-2.5 max-w-md">
+            <div className="flex items-center gap-2 border border-rule px-3 py-2.5 max-w-md">
               <Search size={14} className="text-[var(--fg-faint)] shrink-0" />
               <input
                 type="search"
@@ -495,12 +480,12 @@ export function AdminUsersPage({ currentAdminId }: Props) {
             {/* Role tabs + status + sort */}
             <div className="flex flex-wrap items-center gap-3">
               {/* Role tabs */}
-              <div className="flex gap-0 border border-[var(--border)] max-w-full overflow-x-auto">
+              <div className="flex gap-0 border border-rule max-w-full overflow-x-auto">
                 {ROLE_TABS.map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setRoleTab(tab)}
-                    className={`shrink-0 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                    className={`shrink-0 px-3 py-1.5 text-meta font-semibold transition-colors ${
                       roleTab === tab
                         ? 'bg-gold text-navy'
                         : 'text-[var(--fg-faint)] hover:text-[var(--fg)]'
@@ -516,7 +501,7 @@ export function AdminUsersPage({ currentAdminId }: Props) {
                 value={status}
                 aria-label="User status"
                 onChange={(e) => setStatus(e.target.value)}
-                className="bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg)] text-base sm:text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 outline-none"
+                className="border border-rule text-[var(--fg)] text-base text-meta font-semibold px-3 py-1.5 outline-none"
               >
                 <option value="">All Status</option>
                 <option value="active">Active</option>
@@ -529,7 +514,7 @@ export function AdminUsersPage({ currentAdminId }: Props) {
                 value={sort}
                 aria-label="User sort"
                 onChange={(e) => setSort(e.target.value)}
-                className="bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--fg)] text-base sm:text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 outline-none"
+                className="border border-rule text-[var(--fg)] text-base text-meta font-semibold px-3 py-1.5 outline-none"
               >
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
@@ -541,19 +526,19 @@ export function AdminUsersPage({ currentAdminId }: Props) {
           {usersError && <div role="alert"><p>{usersError}</p><button onClick={loadUsers}>Retry users</button></div>}
 
           {/* Table */}
-          <div className="bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden">
+          <div className="border border-rule overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--border)]">
-                    <th className="text-left px-4 py-3 text-[var(--fg-faint)] text-[10px] font-bold uppercase tracking-widest">User</th>
-                    <th className="text-left px-3 py-3 text-[var(--fg-faint)] text-[10px] font-bold uppercase tracking-widest">Role</th>
-                    <th className="text-center px-3 py-3 text-[var(--fg-faint)] text-[10px] font-bold uppercase tracking-widest hidden sm:table-cell">Articles</th>
-                    <th className="text-center px-3 py-3 text-[var(--fg-faint)] text-[10px] font-bold uppercase tracking-widest hidden md:table-cell">Comments</th>
-                    <th className="text-center px-3 py-3 text-[var(--fg-faint)] text-[10px] font-bold uppercase tracking-widest hidden lg:table-cell">Warnings</th>
-                    <th className="text-left px-3 py-3 text-[var(--fg-faint)] text-[10px] font-bold uppercase tracking-widest hidden lg:table-cell">Joined</th>
-                    <th className="text-left px-3 py-3 text-[var(--fg-faint)] text-[10px] font-bold uppercase tracking-widest hidden xl:table-cell">Last Active</th>
-                    <th className="text-left px-3 py-3 text-[var(--fg-faint)] text-[10px] font-bold uppercase tracking-widest">Status</th>
+                  <tr className="border-b border-rule">
+                    <th className="text-left px-4 py-3 text-[var(--fg-faint)] text-meta font-semibold">User</th>
+                    <th className="text-left px-3 py-3 text-[var(--fg-faint)] text-meta font-semibold">Role</th>
+                    <th className="text-center px-3 py-3 text-[var(--fg-faint)] text-meta font-semibold hidden sm:table-cell">Articles</th>
+                    <th className="text-center px-3 py-3 text-[var(--fg-faint)] text-meta font-semibold hidden md:table-cell">Comments</th>
+                    <th className="text-center px-3 py-3 text-[var(--fg-faint)] text-meta font-semibold hidden lg:table-cell">Warnings</th>
+                    <th className="text-left px-3 py-3 text-[var(--fg-faint)] text-meta font-semibold hidden lg:table-cell">Joined</th>
+                    <th className="text-left px-3 py-3 text-[var(--fg-faint)] text-meta font-semibold hidden xl:table-cell">Last Active</th>
+                    <th className="text-left px-3 py-3 text-[var(--fg-faint)] text-meta font-semibold">Status</th>
                     <th className="px-3 py-3" />
                   </tr>
                 </thead>
@@ -562,7 +547,7 @@ export function AdminUsersPage({ currentAdminId }: Props) {
                     [1, 2, 3, 4, 5].map((i) => (
                       <tr key={i}>
                         <td colSpan={9} className="px-4 py-4">
-                          <div className="h-4 bg-[var(--border)] animate-pulse rounded w-3/4" />
+                          <div className="h-4 bg-[var(--border)] animate-pulse w-3/4" />
                         </td>
                       </tr>
                     ))
@@ -582,12 +567,12 @@ export function AdminUsersPage({ currentAdminId }: Props) {
                         {/* Avatar + name + email */}
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center text-gold text-xs font-bold shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-wash flex items-center justify-center text-accent-ink text-meta font-semibold shrink-0">
                               {(user.name || user.email).charAt(0).toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-[var(--fg)] font-semibold text-xs truncate">{user.name ?? '-'}</p>
-                              <p className="text-[var(--fg-faint)] text-[10px] truncate">{user.email}</p>
+                              <p className="text-[var(--fg)] font-semibold text-meta truncate">{user.name ?? '-'}</p>
+                              <p className="text-[var(--fg-faint)] text-meta truncate">{user.email}</p>
                             </div>
                           </div>
                         </td>
@@ -598,31 +583,31 @@ export function AdminUsersPage({ currentAdminId }: Props) {
                         </td>
 
                         {/* Articles */}
-                        <td className="px-3 py-3 text-center text-[var(--fg-muted)] text-xs hidden sm:table-cell">
+                        <td className="px-3 py-3 text-center text-[var(--fg-muted)] text-meta hidden sm:table-cell">
                           {user._count.articles}
                         </td>
 
                         {/* Comments */}
-                        <td className="px-3 py-3 text-center text-[var(--fg-muted)] text-xs hidden md:table-cell">
+                        <td className="px-3 py-3 text-center text-[var(--fg-muted)] text-meta hidden md:table-cell">
                           {user._count.comments}
                         </td>
 
                         {/* Warnings */}
                         <td className="px-3 py-3 text-center hidden lg:table-cell">
-                          <span className={`text-xs font-bold ${user._count.warnings > 0 ? 'text-amber-500' : 'text-[var(--fg-faint)]'}`}>
+                          <span className={`text-meta font-semibold ${user._count.warnings > 0 ? 'text-warn' : 'text-[var(--fg-faint)]'}`}>
                             {user._count.warnings}
                           </span>
                         </td>
 
                         {/* Joined */}
-                        <td className="px-3 py-3 text-[var(--fg-faint)] text-[10px] whitespace-nowrap hidden lg:table-cell">
+                        <td className="px-3 py-3 text-[var(--fg-faint)] text-meta whitespace-nowrap hidden lg:table-cell">
                           {format(new Date(user.createdAt), 'd MMM yyyy')}
                         </td>
 
                         {/* Last active */}
-                        <td className="px-3 py-3 text-[var(--fg-faint)] text-[10px] hidden xl:table-cell">
+                        <td className="px-3 py-3 text-[var(--fg-faint)] text-meta hidden xl:table-cell">
                           <span className="flex items-center gap-1">
-                            <Clock size={9} />
+                            
                             {user.lastActiveAt
                               ? formatDistanceToNow(new Date(user.lastActiveAt), { addSuffix: true })
                               : 'Never'}
@@ -653,8 +638,8 @@ export function AdminUsersPage({ currentAdminId }: Props) {
 
             {/* Pagination */}
             {total > 0 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--border)]">
-                <p className="text-[var(--fg-faint)] text-xs">
+              <div className="flex items-center justify-between px-4 py-3 border-t border-rule">
+                <p className="text-[var(--fg-faint)] text-meta">
                   Showing {start} to {end} of {total} users
                 </p>
                 <div className="flex items-center gap-2">
@@ -662,19 +647,15 @@ export function AdminUsersPage({ currentAdminId }: Props) {
                     aria-label="Previous users page"
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page === 1}
-                    className="p-1.5 text-[var(--fg-faint)] hover:text-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <span className="text-[var(--fg-faint)] text-xs">{page} / {pages}</span>
+                    className="p-1.5 text-[var(--fg-faint)] hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  >Previous</button>
+                  <span className="text-[var(--fg-faint)] text-meta">{page} / {pages}</span>
                   <button
                     aria-label="Next users page"
                     onClick={() => setPage((p) => Math.min(pages, p + 1))}
                     disabled={page === pages}
-                    className="p-1.5 text-[var(--fg-faint)] hover:text-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
+                    className="p-1.5 text-[var(--fg-faint)] hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  >Next</button>
                 </div>
               </div>
             )}

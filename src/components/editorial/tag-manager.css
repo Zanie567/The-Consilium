@@ -1,19 +1,17 @@
 /* /editorial/tags (TagManager.tsx). Colours are the site tokens from globals.css. */
 /* In the components layer so Tailwind utility classes on the same element (h-auto, pl-10…) win. */
 @layer components {
+  /* Panels are ruled sections, as elsewhere in the portal (DIRECTION §7): a rule above, no box. */
   .tag-panel {
-    margin-bottom: 1rem;
-    padding: 1rem 1.1rem;
-    border: 1px solid var(--border);
-    background: var(--bg-elevated);
+    margin-bottom: 1.5rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--rule-strong);
   }
   .tag-panel-title {
     margin-bottom: 0.6rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--fg);
   }
   .tag-overlaps > summary::-webkit-details-marker { display: none; }
   .tag-chevron { transition: transform 0.2s ease; }
@@ -44,15 +42,15 @@
     white-space: nowrap;
     transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
   }
-  .tag-btn:hover:not(:disabled) { border-color: #c9a227; }
+  .tag-btn:hover:not(:disabled) { border-color: var(--fg); }
   .tag-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   /* Row actions: quiet until pointed at, so a long list reads as tags, not buttons. */
   .tag-btn-ghost { border-color: transparent; background: transparent; color: var(--fg-muted); padding: 0 0.5rem; }
   .tag-btn-ghost:hover:not(:disabled) { border-color: var(--border-strong); color: var(--fg); background: var(--bg-elevated); }
-  .tag-btn-primary { background: #1a2744; border-color: #1a2744; color: #c9a227; }
-  .tag-btn-primary:hover:not(:disabled) { background: #243460; }
-  .dark .tag-btn-primary { background: #c9a227; border-color: #c9a227; color: #1a2744; }
-  .dark .tag-btn-primary:hover:not(:disabled) { background: #d4b04a; }
+  .tag-btn-primary { background: #1a2744; border-color: #1a2744; color: #f5f0e8; }
+  .tag-btn-primary:hover:not(:disabled) { background: #243460; border-color: #243460; }
+  .dark .tag-btn-primary { background: #f5f0e8; border-color: #f5f0e8; color: #1a2744; }
+  .dark .tag-btn-primary:hover:not(:disabled) { background: #ffffff; }
   .tag-btn-danger { background: #9b1c1c; border-color: #9b1c1c; color: #fff; }
   .tag-btn-danger:hover:not(:disabled) { background: #7f1616; border-color: #7f1616; }
 
@@ -62,39 +60,35 @@
     gap: 0.2rem;
     min-height: 1.75rem;
     padding: 0 0.3rem;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    color: #a8841e;
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 3px;
   }
-  .dark .tag-link { color: #c9a227; }
-  .tag-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tag-link:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
 
   .tag-tab {
     min-height: 2.25rem;
     padding: 0.35rem 0.75rem;
     border: 1px solid var(--border);
     background: var(--bg-elevated);
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--fg-muted);
   }
-  .tag-tab-on { background: #1a2744; border-color: #1a2744; color: #c9a227; }
+  .tag-tab-on { background: #1a2744; border-color: #1a2744; color: #f5f0e8; }
+  .dark .tag-tab-on { background: #f5f0e8; border-color: #f5f0e8; color: #1a2744; }
 
+  /* A status word, not a pill. */
   .tag-pill {
     display: inline-block;
-    padding: 0.05rem 0.4rem;
-    border: 1px solid var(--border-strong);
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
-    vertical-align: middle;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--fg-faint);
   }
-  .tag-pill-likely { border-color: rgba(217, 119, 6, 0.5); background: rgba(217, 119, 6, 0.1); color: #b45309; }
-  .dark .tag-pill-likely { color: #fbbf24; }
+  .tag-pill-likely { color: var(--warn); }
 
   .tag-alias {
     display: inline-flex;
@@ -170,7 +164,6 @@
     border: 1px solid var(--border-strong);
     border-top: 3px solid #c9a227;
     background: var(--bg-elevated);
-    box-shadow: var(--shadow-card-hover);
   }
   .tag-dialog-label { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 600; color: var(--fg); }
   .tag-dialog-note { margin-top: 0.6rem; font-size: 0.8rem; line-height: 1.5; color: var(--fg-muted); }

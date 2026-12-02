@@ -51,20 +51,20 @@ export function StreakCadenceControl({ initialIntervalWeeks }: { initialInterval
   }
 
   return (
-    <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-4 sm:p-5 shadow-[var(--shadow-card)] flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="border border-rule p-4 sm:p-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <label
           htmlFor="streak-cadence"
-          className="block text-xs font-bold uppercase tracking-widest text-[var(--fg)]"
+          className="block text-meta font-semibold text-[var(--fg)]"
         >
           Streak cadence
         </label>
-        <p className="mt-1 text-xs text-[var(--fg-muted)]">
+        <p className="mt-1 text-meta text-[var(--fg-muted)]">
           Keep your streak by publishing at least this often.
         </p>
       </div>
       <div className="flex items-center gap-3">
-        <span aria-live="polite" className="text-[10px] text-[var(--fg-faint)]">
+        <span aria-live="polite" className="text-meta text-[var(--fg-faint)]">
           {status === 'saved' ? 'Saved.' : status === 'error' ? errorMessage : ''}
         </span>
         <select
@@ -72,7 +72,7 @@ export function StreakCadenceControl({ initialIntervalWeeks }: { initialInterval
           value={intervalWeeks}
           disabled={saving}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="min-h-[44px] border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] outline-none focus:border-gold disabled:opacity-60"
+          className="min-h-[44px] border border-rule bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] outline-none focus:border-ink disabled:opacity-60"
         >
           {OPTIONS.map((weeks) => (
             <option key={weeks} value={weeks}>

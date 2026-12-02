@@ -16,10 +16,10 @@ export default function ArticlesLoading() {
       {/* Page header skeleton */}
       <div className="mb-6 flex items-center justify-between pl-10 md:pl-0">
         <div>
-          <div className="h-7 w-40 bg-[var(--bg-subtle)] rounded mb-2" />
-          <div className="h-4 w-24 bg-[var(--bg-subtle)] rounded" />
+          <div className="h-7 w-40 bg-[var(--bg-subtle)] mb-2" />
+          <div className="h-4 w-24 bg-[var(--bg-subtle)]" />
         </div>
-        <div className="h-10 w-20 bg-[var(--bg-subtle)] rounded" />
+        <div className="h-10 w-20 bg-[var(--bg-subtle)]" />
       </div>
 
       {/* Search, format and sort skeleton */}
@@ -36,36 +36,36 @@ export default function ArticlesLoading() {
         {['All', 'Draft', 'Published', 'Scheduled'].map((label) => (
           <div
             key={label}
-            className="h-9 w-20 bg-[var(--bg-subtle)] rounded"
+            className="h-9 w-20 bg-[var(--bg-subtle)]"
           />
         ))}
       </div>
 
       {/* List skeleton: a thumbnail, two lines of text, a status and the actions per row */}
-      <div className="bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden">
-        <div className="hidden border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3 md:flex md:gap-4">
-          <div className="h-3 w-20 bg-[var(--border)] rounded flex-1" />
-          <div className="h-3 w-16 bg-[var(--border)] rounded" />
-          <div className="h-3 w-20 bg-[var(--border)] rounded" />
+      <div className="border border-rule overflow-hidden">
+        <div className="hidden border-b border-rule bg-[var(--bg-subtle)] px-4 py-3 md:flex md:gap-4">
+          <div className="h-3 w-20 bg-[var(--border)] flex-1" />
+          <div className="h-3 w-16 bg-[var(--border)]" />
+          <div className="h-3 w-20 bg-[var(--border)]" />
         </div>
 
         {Array.from({ length: 8 }).map((_, i) => (
           <div
             key={i}
-            className="border-b border-[var(--border)] last:border-0 px-3 py-3 md:px-4 flex flex-wrap items-center gap-3 md:flex-nowrap md:gap-4"
+            className="border-b border-rule last:border-0 px-3 py-3 md:px-4 flex flex-wrap items-center gap-3 md:flex-nowrap md:gap-4"
           >
             <div className="aspect-[3/2] w-[5.25rem] shrink-0 bg-[var(--bg-subtle)] md:w-24" />
             <div className="flex-1 min-w-0 space-y-2">
               <div
-                className="h-4 bg-[var(--bg-subtle)] rounded"
+                className="h-4 bg-[var(--bg-subtle)]"
                 style={{ width: `${55 + (i % 4) * 10}%` }}
               />
-              <div className="h-3 w-40 bg-[var(--bg-subtle)] rounded" />
+              <div className="h-3 w-40 bg-[var(--bg-subtle)]" />
             </div>
-            <div className="h-5 w-20 bg-[var(--bg-subtle)] rounded" />
+            <div className="h-5 w-20 bg-[var(--bg-subtle)]" />
             <div className="hidden items-center gap-1.5 md:flex">
-              <div className="h-5 w-8 bg-[var(--bg-subtle)] rounded" />
-              <div className="h-5 w-14 bg-[var(--bg-subtle)] rounded" />
+              <div className="h-5 w-8 bg-[var(--bg-subtle)]" />
+              <div className="h-5 w-14 bg-[var(--bg-subtle)]" />
             </div>
           </div>
         ))}

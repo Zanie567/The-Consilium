@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { normaliseSearchText, type SearchParamValue } from '@/lib/searchText'
 
 export const metadata: Metadata = {
-  title: 'Reset Password | The Consilium',
+  title: 'Reset Password',
   robots: { index: false, follow: false },
 }
 
@@ -15,21 +15,20 @@ export default async function ResetPasswordPage({ searchParams }: Props) {
   const token = normaliseSearchText((await searchParams).token, 128)
 
   return (
-    <div className="min-h-screen bg-navy flex items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
+    <div className="min-h-screen bg-[var(--bg)] px-4 pt-12 pb-40 sm:pt-16">
+      <div className="mx-auto w-full max-w-sm">
+        <div className="mb-8 border-b border-rule-strong pb-6">
           <h1
-            className="text-3xl font-bold text-gold tracking-widest uppercase mb-2"
-            style={{ fontFamily: 'var(--font-serif)' }}
+            className="font-serif text-[1.75rem] font-semibold leading-tight text-ink mb-1"
           >
             The Consilium
           </h1>
-          <p className="text-cream/40 text-xs tracking-widest uppercase">Reset Password</p>
+          <p className="text-muted text-meta">Reset Password</p>
         </div>
         {token ? (
           <ResetPasswordForm token={token} />
         ) : (
-          <p className="text-cream/60 text-sm text-center">Invalid or missing reset link.</p>
+          <p className="text-muted text-ui text-center">Invalid or missing reset link.</p>
         )}
       </div>
     </div>

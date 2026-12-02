@@ -10,7 +10,7 @@ import type { ScenarioState } from '@/lib/testingScenarios'
 type Persona = keyof typeof TEST_PERSONA_LABELS
 const PERSONAS = Object.keys(TEST_PERSONA_LABELS) as Persona[]
 
-const button = 'inline-flex min-h-[36px] items-center border px-3 text-xs font-bold uppercase tracking-widest disabled:opacity-50 border-[var(--border-strong)] hover:border-gold'
+const button = 'inline-flex min-h-[36px] items-center border px-3 text-meta font-semibold disabled:opacity-50 border-[var(--border-strong)] hover:border-ink'
 
 function appliedLabel(id: ScenarioId, state: ScenarioState | null): string | null {
   if (!state) return null
@@ -97,43 +97,43 @@ export function TestingScenarios({ testing }: { testing?: Session['testing'] }) 
   return (
     <div className="space-y-8">
       <section aria-labelledby="scenarios-heading" className="space-y-3">
-        <h2 id="scenarios-heading" className="text-lg font-bold">Scenarios</h2>
+        <h2 id="scenarios-heading" className="text-lg font-semibold">Scenarios</h2>
         <p className="text-sm opacity-80">
           Put a test persona into a known situation, then use “Test as …” to see what they actually get. Scenarios only change the five
           test accounts, can be applied again safely, and “Reset” puts the persona back exactly as it was.
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label htmlFor="scenario-persona" className="block text-xs uppercase tracking-widest opacity-70">Persona</label>
-            <select id="scenario-persona" value={persona} onChange={(e) => setPersona(e.target.value as Persona)} className="min-h-[36px] border border-[var(--border)] bg-[var(--bg)] px-2 text-sm">
+            <label htmlFor="scenario-persona" className="block text-meta opacity-70">Persona</label>
+            <select id="scenario-persona" value={persona} onChange={(e) => setPersona(e.target.value as Persona)} className="min-h-[36px] border border-rule bg-[var(--bg)] px-2 text-sm">
               {PERSONAS.map((p) => <option key={p} value={p}>{TEST_PERSONA_LABELS[p]}</option>)}
             </select>
           </div>
           <button type="button" disabled={busy} className={button} onClick={() => void post({ action: 'reset', persona }, `${TEST_PERSONA_LABELS[persona]} reset.`)}>Reset {TEST_PERSONA_LABELS[persona]}</button>
           <button type="button" disabled={busy} className={button} onClick={() => void post({ action: 'reset' }, 'Every test persona reset.')}>Reset all personas</button>
         </div>
-        <p className="text-xs opacity-70">
+        <p className="text-meta opacity-70">
           Ownership: each scenario article, notification and achievement belongs to the persona it was applied to, so resetting one persona
           never removes another persona’s scenario or earlier data, and notifications other personas received about a removed scenario article
           go with it. Limits: the five personas are shared, long-lived fixture accounts. Articles and history they already had are never
           deleted, and notifications created by a tester’s own actions that do not point at a scenario article are kept, so no scenario here
           is a full “brand-new account” simulation.
         </p>
-        <p role="status" aria-live="polite" className={`min-h-[1.25rem] text-sm ${message ? (message.ok ? 'text-emerald-600' : 'text-red-500') : ''}`}>{message?.text}</p>
+        <p role="status" aria-live="polite" className={`min-h-[1.25rem] text-sm ${message ? (message.ok ? 'text-ok' : 'text-error') : ''}`}>{message?.text}</p>
 
-        <ul className="divide-y divide-[var(--border)] border border-[var(--border)]">
+        <ul className="divide-y divide-[var(--border)] border border-rule">
           {applicable.map((s) => {
             const applied = appliedLabel(s.id, state)
             return (
               <li key={s.id} data-testid={`scenario-${s.id}`} className="p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-[240px] flex-1">
-                    <p className="font-semibold">{s.label}{applied && <span className="ml-2 text-xs font-bold uppercase tracking-widest text-emerald-600">{applied}</span>}</p>
+                    <p className="font-semibold">{s.label}{applied && <span className="ml-2 text-meta font-semibold text-ok">{applied}</span>}</p>
                     <p className="mt-0.5 text-sm opacity-80">{s.description}</p>
-                    <ul className="mt-2 space-y-0.5 text-xs">
+                    <ul className="mt-2 space-y-0.5 text-meta">
                       {s.expectations(persona).map((e) => (
                         <li key={e.what} className="flex gap-2">
-                          <span aria-hidden className={e.shouldShow ? 'text-emerald-600' : 'text-red-500'}>{e.shouldShow ? '✓' : '✗'}</span>
+                          <span aria-hidden className={e.shouldShow ? 'text-ok' : 'text-error'}>{e.shouldShow ? '✓' : '✗'}</span>
                           <span><span className="sr-only">{e.shouldShow ? 'Should show: ' : 'Should not show: '}</span>{e.what} <span className="opacity-60">({e.where})</span></span>
                         </li>
                       ))}
@@ -147,11 +147,11 @@ export function TestingScenarios({ testing }: { testing?: Session['testing'] }) 
             )
           })}
         </ul>
-        <p className="text-xs opacity-60">{SCENARIOS.length} scenarios in the catalogue. A ✓ means it must be there, a ✗ means it must not be.</p>
+        <p className="text-meta opacity-60">{SCENARIOS.length} scenarios in the catalogue. A ✓ means it must be there, a ✗ means it must not be.</p>
       </section>
 
       <section aria-labelledby="access-heading" className="space-y-3">
-        <h2 id="access-heading" className="text-lg font-bold">Check access</h2>
+        <h2 id="access-heading" className="text-lg font-semibold">Check access</h2>
         <p className="text-sm opacity-80">
           Opens this persona’s pages and tries administrator-only pages and APIs, as the persona, against the real server. Start a test
           session first.
@@ -161,16 +161,16 @@ export function TestingScenarios({ testing }: { testing?: Session['testing'] }) 
         </button>
         {rows && (
           <div data-testid="access-results">
-            <p role="status" className={`text-sm font-bold ${failed.length === 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+            <p role="status" className={`text-sm font-semibold ${failed.length === 0 ? 'text-ok' : 'text-error'}`}>
               {failed.length === 0 ? `All ${rows.length} checks behaved as expected.` : `${failed.length} of ${rows.length} checks did not behave as expected.`}
             </p>
-            <table className="mt-2 w-full text-left text-xs">
+            <table className="mt-2 w-full text-left text-meta">
               <caption className="sr-only">Access check results</caption>
-              <thead><tr className="uppercase tracking-widest opacity-70"><th scope="col" className="py-1">Result</th><th scope="col">Expected</th><th scope="col">What was tried</th><th scope="col">Outcome</th></tr></thead>
+              <thead><tr className="opacity-70"><th scope="col" className="py-1">Result</th><th scope="col">Expected</th><th scope="col">What was tried</th><th scope="col">Outcome</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.probe.url} className="border-t border-[var(--border)]">
-                    <td className={`py-1 font-bold ${r.pass ? 'text-emerald-600' : 'text-red-500'}`}>{r.pass ? 'Pass' : 'FAIL'}</td>
+                  <tr key={r.probe.url} className="border-t border-rule">
+                    <td className={`py-1 font-semibold ${r.pass ? 'text-ok' : 'text-error'}`}>{r.pass ? 'Pass' : 'FAIL'}</td>
                     <td>{r.probe.expect === 'allowed' ? 'opens' : 'refused'}</td>
                     <td>{r.probe.label}</td>
                     <td>{r.detail}</td>

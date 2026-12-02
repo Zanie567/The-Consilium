@@ -24,8 +24,8 @@ export default async function TagsPage() {
   if (!loaded) {
     return (
       <div className="p-4 sm:p-6 lg:p-8 max-w-6xl">
-        <h1 className="mb-4 pl-10 text-2xl font-bold text-[var(--fg)] md:pl-0" style={{ fontFamily: 'var(--font-serif)' }}>Tags</h1>
-        <div role="alert" className="border border-red-500/20 bg-red-500/10 px-5 py-4 text-sm text-red-600 dark:text-red-400">
+        <h1 className="portal-title mb-4 pl-10 md:pl-0">Tags</h1>
+        <div role="alert" className="border border-rule px-5 py-4 text-sm text-error">
           Tags could not be loaded. If this persists, the tag taxonomy migration (20261115120000) may not be applied yet.
         </div>
       </div>

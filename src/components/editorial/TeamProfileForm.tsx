@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
-import { Check, AlertCircle, Loader2, Upload, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { apiRequest, asApiError } from '@/lib/apiClient'
 import { getInitials } from '@/lib/authorUtils'
 import { detectImageMimeType } from '@/lib/imageSniff'
@@ -34,7 +34,7 @@ interface TeamProfileFormProps {
 // The photo is also the account photo (bylines), so it follows the account photo rules.
 const ACCEPTED = 'image/jpeg,image/png,image/webp'
 const ACCEPTED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
-const labelClass = 'block text-xs uppercase tracking-widest text-[var(--fg-muted)] mb-1.5'
+const labelClass = 'block text-meta text-[var(--fg-muted)] mb-1.5'
 
 export function TeamProfileForm({
   view,
@@ -195,8 +195,7 @@ export function TeamProfileForm({
           ) : (
             <span
               aria-hidden="true"
-              className="absolute inset-0 flex items-center justify-center text-2xl font-bold text-gold"
-              style={{ fontFamily: 'var(--font-serif)' }}
+              className="absolute inset-0 flex items-center justify-center text-2xl font-semibold text-accent-ink font-serif"
             >
               {getInitials(name || fallbackName)}
             </span>
@@ -215,9 +214,9 @@ export function TeamProfileForm({
           <div className="flex flex-wrap gap-2">
             <label
               htmlFor="tp-photo"
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-[var(--border-strong)] px-4 text-xs font-bold uppercase tracking-widest text-[var(--fg)] hover:border-gold"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-[var(--border-strong)] px-4 text-meta font-semibold text-[var(--fg)] hover:border-ink"
             >
-              <Upload size={14} aria-hidden="true" />
+              
               {shownImage ? 'Change photo' : 'Upload photo'}
             </label>
             {shownImage && (
@@ -225,14 +224,14 @@ export function TeamProfileForm({
                 type="button"
                 onClick={clearPhoto}
                 disabled={saving}
-                className="inline-flex min-h-[44px] items-center gap-2 px-3 text-xs font-bold uppercase tracking-widest text-[var(--fg-muted)] hover:text-red-500"
+                className="inline-flex min-h-[44px] items-center gap-2 px-3 text-meta font-semibold text-[var(--fg-muted)] hover:text-error"
               >
                 <X size={14} aria-hidden="true" />
                 Remove
               </button>
             )}
           </div>
-          <p className="text-xs text-[var(--fg-faint)]">
+          <p className="text-meta text-[var(--fg-faint)]">
             JPEG, PNG or WebP, up to {maxPhotoBytes / (1024 * 1024)} MB. Also used as your account photo.
           </p>
         </div>
@@ -248,15 +247,15 @@ export function TeamProfileForm({
           maxLength={maxNameLength}
           disabled={saving}
           autoComplete="name"
-          className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-gold focus:outline-none"
+          className="w-full border border-rule bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-ink focus:outline-none"
         />
-        <p className="mt-1 text-xs text-[var(--fg-faint)]">Use the name you&apos;d like readers to see, here and on your articles.</p>
+        <p className="mt-1 text-meta text-[var(--fg-faint)]">Use the name you&apos;d like readers to see, here and on your articles.</p>
       </div>
 
       <div>
         <span className={labelClass}>Public title</span>
-        <p className="rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--fg)]">{positionLabel}</p>
-        <p className="mt-1 text-xs text-[var(--fg-faint)]">Set by an administrator. It can&apos;t be changed here.</p>
+        <p className="border border-rule bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--fg)]">{positionLabel}</p>
+        <p className="mt-1 text-meta text-[var(--fg-faint)]">Set by an administrator. It can&apos;t be changed here.</p>
       </div>
 
       <div>
@@ -269,9 +268,9 @@ export function TeamProfileForm({
           rows={6}
           disabled={saving}
           placeholder="A few sentences on what you do at The Consilium."
-          className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-gold focus:outline-none"
+          className="w-full border border-rule bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-ink focus:outline-none"
         />
-        <p className="mt-1 text-right text-xs text-[var(--fg-faint)]">
+        <p className="mt-1 text-right text-meta text-[var(--fg-faint)]">
           {bio.length}/{maxBioLength}
         </p>
       </div>
@@ -280,18 +279,16 @@ export function TeamProfileForm({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex min-h-[44px] items-center gap-2 bg-navy px-6 text-xs font-bold uppercase tracking-widest text-cream transition-colors hover:bg-navy/90 disabled:opacity-60"
+          className="button--primary inline-flex min-h-[44px] items-center gap-2 px-6 text-meta font-semibold transition-colors disabled:opacity-60"
         >
-          {saving && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
           {saving ? 'Saving…' : exists ? 'Save changes' : 'Create profile'}
         </button>
         {(nameDirty || bioDirty || file || removeImage) && !saving && (
-          <span className="text-xs text-amber-600">Unsaved changes</span>
+          <span className="text-meta text-warn">Unsaved changes</span>
         )}
         <p role="status" aria-live="polite" // No colour until there is a message: an empty status must not start out error-red,
           // or a successful save fades from red to green.
-          className={`flex items-center gap-2 text-sm ${status ? (status.ok ? 'text-emerald-600' : 'text-red-500') : ''}`}>
-          {status && (status.ok ? <Check size={14} aria-hidden="true" /> : <AlertCircle size={14} aria-hidden="true" />)}
+          className={`flex items-center gap-2 text-sm ${status ? (status.ok ? 'text-ok' : 'text-error') : ''}`}>
           {status?.message}
         </p>
       </div>

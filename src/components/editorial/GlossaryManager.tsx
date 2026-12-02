@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { PlusCircle, Pencil, Trash2, Search, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { apiRequest, asApiError } from '@/lib/apiClient'
 
 /**
@@ -52,8 +52,8 @@ function pageNumbers(current: number, total: number): (number | null)[] {
 }
 
 const inputClass =
-  'w-full rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-gold focus:outline-none'
-const labelClass = 'block text-xs uppercase tracking-widest text-[var(--fg-muted)] mb-1.5'
+  'w-full border border-rule bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-ink focus:outline-none'
+const labelClass = 'block text-meta text-[var(--fg-muted)] mb-1.5'
 
 function formFor(term: GlossaryTermRow): FormValues {
   return {
@@ -248,10 +248,10 @@ export function GlossaryManager({
   return (
     <div className="space-y-6">
       {/* Site-wide switch */}
-      <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="border border-rule p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-[var(--fg)]">Term linking on articles</p>
-          <p className="text-xs text-[var(--fg-muted)] mt-1">
+          <p className="text-meta text-[var(--fg-muted)] mt-1">
             {enabled
               ? `Live. The first mention of each active term (${activeCount} right now) gets a tooltip on published articles.`
               : 'Off. Articles render exactly as before. Seed your terms, then flip this on when you are ready.'}
@@ -266,12 +266,12 @@ export function GlossaryManager({
           onClick={toggleEnabled}
           className={[
             'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-50',
-            enabled ? 'bg-gold' : 'bg-[var(--border)]',
+            enabled ? 'bg-ink text-paper' : 'bg-[var(--border)]',
           ].join(' ')}
         >
           <span
             className={[
-              'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform',
+              'inline-block h-5 w-5 transform rounded-full bg-white transition-transform',
               enabled ? 'translate-x-6' : 'translate-x-1',
             ].join(' ')}
           />
@@ -300,23 +300,23 @@ export function GlossaryManager({
         <button
           type="button"
           onClick={openCreate}
-          className="flex items-center gap-2 bg-navy text-cream text-xs font-bold uppercase tracking-widest px-3 sm:px-5 py-2.5 hover:bg-navy/90 transition-colors min-h-[44px]"
+          className="button--primary flex items-center gap-2 text-meta font-semibold px-3 sm:px-5 py-2.5 transition-colors min-h-[44px]"
         >
-          <PlusCircle size={14} />
+          
           <span className="hidden sm:inline">New term</span>
           <span className="sm:hidden">New</span>
         </button>
       </div>
 
-      {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className="text-sm text-error">{error}</p>}
 
       {/* Create / edit form */}
       {editing !== null && (
         <form
           onSubmit={submit}
-          className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-4 sm:p-5 space-y-4"
+          className="border border-rule p-4 sm:p-5 space-y-4"
         >
-          <p className="text-xs font-bold uppercase tracking-widest text-gold">
+          <p className="text-meta font-semibold text-accent-ink">
             {editing === 'new' ? 'New term' : 'Edit term'}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -376,14 +376,14 @@ export function GlossaryManager({
             <button
               type="submit"
               disabled={saving}
-              className="bg-navy text-cream text-xs font-bold uppercase tracking-widest px-5 py-2.5 hover:bg-navy/90 transition-colors disabled:opacity-50 min-h-[44px]"
+              className="button--primary text-meta font-semibold px-5 py-2.5 transition-colors disabled:opacity-50 min-h-[44px]"
             >
               {saving ? 'Saving...' : editing === 'new' ? 'Add term' : 'Save changes'}
             </button>
             <button
               type="button"
               onClick={closeForm}
-              className="text-xs uppercase tracking-widest text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
+              className="text-meta text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
             >
               Cancel
             </button>
@@ -393,12 +393,12 @@ export function GlossaryManager({
 
       {/* Term list */}
       {initialTerms.length === 0 ? (
-        <p className="text-sm text-[var(--fg-faint)] border border-dashed border-[var(--border)] rounded-lg p-8 text-center">
+        <p className="text-sm text-[var(--fg-faint)] border border-dashed border-rule p-8 text-center">
           No glossary terms yet. Add the concepts your readers ask about most, quantitative
           easing and the Phillips curve are good places to start.
         </p>
       ) : filtered.length === 0 ? (
-        <p className="text-sm text-[var(--fg-faint)] border border-dashed border-[var(--border)] rounded-lg p-8 text-center">
+        <p className="text-sm text-[var(--fg-faint)] border border-dashed border-rule p-8 text-center">
           Nothing matches that search.
         </p>
       ) : (
@@ -406,34 +406,34 @@ export function GlossaryManager({
           {paged.map((term) => (
             <div
               key={term.id}
-              className="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-4 sm:p-5"
+              className="border border-rule p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-base font-semibold text-[var(--fg)]">{term.term}</h2>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] uppercase tracking-widest ${
+                      className={`px-2.5 py-0.5 text-meta ${
                         term.isActive
-                          ? 'bg-emerald-500/10 text-emerald-600'
+                          ? 'text-ok'
                           : 'bg-[var(--bg-subtle)] text-[var(--fg-faint)]'
                       }`}
                     >
                       {term.isActive ? 'Active' : 'Inactive'}
                     </span>
                     {term.aliases.length > 0 && (
-                      <span className="text-[10px] uppercase tracking-widest text-[var(--fg-faint)]">
+                      <span className="text-meta text-[var(--fg-faint)]">
                         also {term.aliases.join(', ')}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[var(--fg-muted)] mt-1.5 max-w-2xl">{term.definition}</p>
+                  <p className="text-meta text-[var(--fg-muted)] mt-1.5 max-w-2xl">{term.definition}</p>
                   {term.learnMoreUrl && (
                     <a
                       href={term.learnMoreUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] text-gold hover:underline mt-1 inline-block break-all"
+                      className="text-meta text-accent-ink hover:underline mt-1 inline-block break-all"
                     >
                       {term.learnMoreUrl}
                     </a>
@@ -443,16 +443,16 @@ export function GlossaryManager({
                   <button
                     type="button"
                     onClick={() => openEdit(term)}
-                    className="flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-[var(--fg-muted)] hover:text-[var(--fg)] border border-[var(--border)] px-3 py-2 transition-colors"
+                    className="flex items-center gap-1.5 text-meta text-[var(--fg-muted)] hover:text-[var(--fg)] border border-rule px-3 py-2 transition-colors"
                   >
-                    <Pencil size={12} />
+                    
                     Edit
                   </button>
                   <button
                     type="button"
                     disabled={busyId === term.id}
                     onClick={() => setActive(term, !term.isActive)}
-                    className="text-[11px] uppercase tracking-widest text-[var(--fg-muted)] hover:text-[var(--fg)] border border-[var(--border)] px-3 py-2 transition-colors disabled:opacity-50"
+                    className="text-meta text-[var(--fg-muted)] hover:text-[var(--fg)] border border-rule px-3 py-2 transition-colors disabled:opacity-50"
                   >
                     {term.isActive ? 'Deactivate' : 'Activate'}
                   </button>
@@ -461,10 +461,8 @@ export function GlossaryManager({
                     disabled={busyId === term.id}
                     onClick={() => remove(term)}
                     aria-label={`Delete ${term.term}`}
-                    className="flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-red-500/80 hover:text-red-500 border border-[var(--border)] px-3 py-2 transition-colors disabled:opacity-50"
-                  >
-                    <Trash2 size={12} />
-                  </button>
+                    className="flex items-center gap-1.5 text-meta text-error hover:text-error border border-rule px-3 py-2 transition-colors disabled:opacity-50"
+                  >Delete</button>
                 </div>
               </div>
             </div>
@@ -472,7 +470,7 @@ export function GlossaryManager({
 
           {/* Pagination */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <p className="text-[var(--fg-faint)] text-xs">
+            <p className="text-[var(--fg-faint)] text-meta">
               Showing {(currentPage - 1) * PAGE_SIZE + 1} to{' '}
               {Math.min(currentPage * PAGE_SIZE, filtered.length)} of {filtered.length} terms
             </p>
@@ -482,13 +480,11 @@ export function GlossaryManager({
                 onClick={() => goToPage(currentPage - 1)}
                 disabled={currentPage === 1}
                 aria-label="Previous page"
-                className="p-1.5 text-[var(--fg-faint)] hover:text-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronLeft size={16} />
-              </button>
+                className="p-1.5 text-[var(--fg-faint)] hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              >Previous</button>
               {pageNumbers(currentPage, totalPages).map((p, i) =>
                 p === null ? (
-                  <span key={`gap-${i}`} className="px-1 text-[var(--fg-faint)] text-xs">
+                  <span key={`gap-${i}`} className="px-1 text-[var(--fg-faint)] text-meta">
                     …
                   </span>
                 ) : (
@@ -499,10 +495,10 @@ export function GlossaryManager({
                     aria-label={`Page ${p}`}
                     aria-current={p === currentPage ? 'page' : undefined}
                     className={[
-                      'min-w-[28px] px-1.5 py-1 text-xs rounded transition-colors',
+                      'min-w-[28px] px-1.5 py-1 text-meta transition-colors',
                       p === currentPage
-                        ? 'bg-navy text-cream font-bold'
-                        : 'text-[var(--fg-muted)] hover:text-gold',
+                        ? 'bg-ink text-paper font-semibold'
+                        : 'text-[var(--fg-muted)] hover:text-ink',
                     ].join(' ')}
                   >
                     {p}
@@ -514,10 +510,8 @@ export function GlossaryManager({
                 onClick={() => goToPage(currentPage + 1)}
                 disabled={currentPage === totalPages}
                 aria-label="Next page"
-                className="p-1.5 text-[var(--fg-faint)] hover:text-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronRight size={16} />
-              </button>
+                className="p-1.5 text-[var(--fg-faint)] hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              >Next</button>
             </div>
           </div>
         </div>
