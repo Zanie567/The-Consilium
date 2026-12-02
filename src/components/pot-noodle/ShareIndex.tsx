@@ -39,7 +39,7 @@ export function ShareIndex({ url, title, text }: { url: string; title: string; t
     <div className="flex flex-wrap items-center gap-3">
       {canShare && (
         <button type="button" onClick={share} className="inline-flex min-h-11 items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-semibold text-[var(--fg)] hover:border-gold">
-           Share the Index
+          Share the Index
         </button>
       )}
       {canCopy && (

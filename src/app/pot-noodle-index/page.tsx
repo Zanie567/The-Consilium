@@ -13,7 +13,7 @@ import './pot-noodle.css'
 const PATH = '/pot-noodle-index'
 const TITLE = 'The Pot Noodle Index'
 const DESCRIPTION =
-  'How far does a student budget actually stretch? The Pot Noodle Index compares everyday student costs across cities and universities, from the weekly shop to a pint at the student bar. Add your prices and share the form.'
+  'How far does a student budget go? The Pot Noodle Index compares what students pay for everyday things in different cities and universities, from the weekly shop to a pint at the student bar. Add your prices and pass the form on.'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -30,15 +30,15 @@ const sectionTitle = 'section-heading text-balance'
 const serif = { fontFamily: 'var(--font-serif)' }
 
 const QUESTIONS = [
-  { q: 'Where does a student budget stretch furthest?', a: 'How everyday costs compare between cities, universities and countries.' },
-  { q: 'Which costs differ most?', a: 'From the weekly shop to a pint at the student bar: which everyday costs vary most from place to place.' },
-  { q: 'How is it changing?', a: 'How those costs move over time, as responses keep coming in.' },
+  { q: 'Where does a student budget go furthest?', a: 'How everyday costs compare between cities, universities and countries.' },
+  { q: 'Which costs differ most?', a: 'Which everyday costs vary most from one place to another, and which hardly move at all.' },
+  { q: 'How is it changing?', a: 'How those costs move over time, as more responses come in.' },
 ]
 
 const STEPS = [
-  { title: 'Think about what you spend', body: 'Your weekly shop, a pint at the student bar, the everyday costs of student life. Rough averages are fine.' },
-  { title: 'Fill in the form', body: 'It takes about five minutes. Give prices in your local currency and tell us which one.' },
-  { title: 'Pass it on', body: 'Share the form with friends and coursemates, wherever they study. Every response makes the index more reliable.' },
+  { title: 'Work out what you spend', body: 'Your weekly shop, a pint at the student bar, the everyday costs of student life. A rough average is fine. You do not need to find the receipts.' },
+  { title: 'Fill in the form', body: 'It takes about five minutes. Give prices in your local currency, and tell us which currency that is.' },
+  { title: 'Pass it on', body: 'Send the form to friends and coursemates, wherever they study. Each response makes the index a little more reliable.' },
 ]
 
 export default function PotNoodleIndexPage() {
@@ -62,8 +62,8 @@ export default function PotNoodleIndexPage() {
                 The Pot Noodle Index
               </h1>
               <p className="mt-5 max-w-xl font-serif text-[length:var(--step-1)] leading-snug text-cream/85">
-                How far does a student budget actually stretch? We’re comparing everyday student costs across cities and
-                universities, from the weekly shop to a pint at the student bar, using prices you send us.
+                How far does a student budget go? We are comparing what students pay for everyday things in different
+                cities and universities, from the weekly shop to a pint at the student bar. The prices come from you.
               </p>
             </div>
             <div>
@@ -89,9 +89,9 @@ export default function PotNoodleIndexPage() {
           <div className="lg:col-span-5">
             <h2 id="about-title" className={sectionTitle} style={serif}>A cost-of-living index for students</h2>
             <p className="mt-5 max-w-md leading-relaxed text-[var(--fg-muted)]">
-              Economists have long used everyday purchases to compare prices across places and over time.{' '}
-              <em>The Economist</em>’s Big Mac Index, started in 1986, is the best known. The Pot Noodle Index, named for the most
-              basic of student staples, applies the idea to what students actually spend.
+              Economists have long compared prices between places, and over time, by pricing the same everyday things. The
+              best known example is <em>The Economist</em>’s Big Mac Index, started in 1986. The Pot Noodle Index applies the
+              idea to what students actually spend. It is named after a student staple that needs nothing more than a kettle.
             </p>
           </div>
           <div className="lg:col-span-7">
@@ -104,8 +104,8 @@ export default function PotNoodleIndexPage() {
               ))}
             </ul>
             <p className="mt-6 text-sm leading-relaxed text-[var(--fg-muted)]">
-              These are the questions the index is designed to answer. How many of them it can answer depends on how many
-              responses we receive, and from where.
+              These are the questions the index is meant to answer. How many it can answer depends on how many responses we
+              get, and from where.
             </p>
           </div>
         </div>
@@ -148,11 +148,11 @@ export default function PotNoodleIndexPage() {
                 <div className="pni-form-pending">
                   <p className="text-lg font-semibold text-[var(--fg)]" style={serif}>The form opens here soon</p>
                   <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--fg-muted)]">
-                    We’re finishing the submission form. Check back shortly, or{' '}
+                    We are finishing the form. Check back shortly, or{' '}
                     <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--fg)] underline decoration-[var(--accent)] underline-offset-4 hover:decoration-2">
                       follow The Consilium on Instagram<span className="sr-only"> (opens in a new tab)</span>
                     </a>{' '}
-                    for the launch.
+                    to hear when it opens.
                   </p>
                 </div>
               )}
@@ -160,18 +160,18 @@ export default function PotNoodleIndexPage() {
             <aside className="lg:col-span-4" aria-label="Sharing and privacy">
               <h3 className="text-lg font-bold text-[var(--fg)]" style={serif}>Share the form</h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
-                The more cities and universities responses come from, the more the index can compare.
+                The more places the responses come from, the more places the index can compare.
               </p>
               <div className="mt-4">
-                <ShareIndex url={pageUrl} title={TITLE} text="How far does a student budget stretch? Add your prices to The Consilium’s Pot Noodle Index." />
+                <ShareIndex url={pageUrl} title={TITLE} text="How far does a student budget go? Add your prices to The Consilium’s Pot Noodle Index." />
               </div>
               <div className="mt-8 border-t border-[var(--border-strong)] pt-5 text-sm leading-relaxed text-[var(--fg-muted)]">
                 <p>
-                  Responses are collected by Google Forms, which confirms each submission inside the form. The form asks for your
-                  name and email address; please don’t include anything else personal it doesn’t ask for.
+                  Google Forms collects the responses and confirms each one inside the form. The form asks for your name and
+                  email address. Please leave out anything personal it does not ask for.
                 </p>
                 <p className="mt-3">
-                  How we handle data: <Link href="/privacy" className="font-semibold text-[var(--fg)] underline decoration-[var(--accent)] underline-offset-4 hover:decoration-2">Privacy Policy</Link>.
+                  How we handle your data is set out in our <Link href="/privacy" className="font-semibold text-[var(--fg)] underline decoration-[var(--accent)] underline-offset-4 hover:decoration-2">Privacy Policy</Link>.
                 </p>
               </div>
             </aside>
@@ -187,7 +187,7 @@ export default function PotNoodleIndexPage() {
             <p className="mt-5 max-w-md leading-relaxed text-[var(--fg-muted)]">
               {results
                 ? 'The latest verified figures, with the dates they cover and the method behind them.'
-                : 'No figures yet. The index will be published here, and in The Consilium’s newsletter, once there are enough responses for the numbers to mean something.'}
+                : 'No figures yet. The index will appear here, and in The Consilium’s newsletter, once there are enough responses for the numbers to mean something.'}
             </p>
           </div>
           <div className="lg:col-span-7">{results ? <PublishedIndex results={results} /> : <AwaitingResults />}</div>

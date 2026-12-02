@@ -15,7 +15,7 @@ export function AwaitingResults() {
   return (
     <div className="pni-receipt" role="group" aria-label="Index results: not yet published">
       <p className="pni-receipt-head">The Pot Noodle Index</p>
-      <p className="pni-receipt-sub">No figures yet</p>
+      <p className="pni-receipt-sub">Nothing rung up yet</p>
       <dl className="pni-receipt-rows">
         {rows.map(([term, value]) => (
           <div key={term}>
@@ -24,7 +24,7 @@ export function AwaitingResults() {
           </div>
         ))}
       </dl>
-      <p className="pni-receipt-foot">First results will be printed here</p>
+      <p className="pni-receipt-foot">The first results will print here</p>
     </div>
   )
 }

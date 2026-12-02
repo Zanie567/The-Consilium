@@ -2,8 +2,7 @@ import { formatValue, type PublishedResults } from '@/lib/potNoodleIndex'
 
 /**
  * The hero's shelf-edge price label: the index's one bold graphic. Until results are published it
- * shows an empty price ("£ –.––"), never a made-up figure. It swings in once on load (CSS only; still
- * under prefers-reduced-motion) and hangs from a ruled shelf edge.
+ * shows an empty price ("£ –.––"), never a made-up figure. It hangs, still, from a ruled shelf edge.
  */
 export function ShelfLabel({ results }: { results: PublishedResults | null }) {
   const latest = results?.series.at(-1)
