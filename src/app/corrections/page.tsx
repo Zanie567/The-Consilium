@@ -12,24 +12,17 @@ export const metadata: Metadata = {
 
 export default function CorrectionsPage() {
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div className="bg-[var(--bg)]">
+      <div className="page-wrap page-wrap--text pt-10 pb-20 lg:pt-14">
         {/* Header */}
-        <div className="mb-12 pb-8 border-b border-[var(--border)]">
-          <p className="text-gold text-[0.65rem] font-bold uppercase tracking-[0.3em] mb-4">
-            Editorial Standards
-          </p>
-          <h1
-            className="text-4xl sm:text-5xl font-bold text-[var(--fg)] leading-tight mb-5"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            Corrections Policy
-          </h1>
-          <p className="text-[var(--fg-muted)] text-lg leading-relaxed">
+        <header className="mb-10 pb-8 border-b border-rule">
+          <p className="kicker">Editorial standards</p>
+          <h1 className="page-title mt-2">Corrections Policy</h1>
+          <p className="standfirst mt-4">
             The Consilium holds itself to the same standards of accuracy that we demand of the ideas
             we scrutinise. When we get something wrong, we correct it promptly and say what changed.
           </p>
-        </div>
+        </header>
 
         <div className="prose-consilium space-y-10">
 
@@ -91,26 +84,26 @@ export default function CorrectionsPage() {
             </p>
 
             <div className="not-prose my-6 space-y-4">
-              <div className="border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+              <div className="border border-rule p-5">
                 <p className="text-[var(--fg)] font-semibold text-sm mb-1">By email</p>
                 <p className="text-[var(--fg-muted)] text-sm mb-2">
                   Send a detailed message to our editorial team:
                 </p>
                 <a
                   href={`mailto:${CONTACT_EMAIL}?subject=Correction%20Request`}
-                  className="text-gold font-semibold text-sm hover:underline"
+                  className="text-accent-ink font-semibold text-sm hover:underline"
                 >
                   {CONTACT_EMAIL}
                 </a>
               </div>
 
-              <div className="border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+              <div className="border border-rule p-5">
                 <p className="text-[var(--fg)] font-semibold text-sm mb-1">Via the contact form</p>
                 <p className="text-[var(--fg-muted)] text-sm mb-2">
                   Use the subject line &ldquo;Correction Request&rdquo; and include the article
                   title.
                 </p>
-                <Link href="/contact" className="text-gold font-semibold text-sm hover:underline">
+                <Link href="/contact" className="text-accent-ink font-semibold text-sm hover:underline">
                   Go to the contact form
                 </Link>
               </div>
@@ -191,12 +184,12 @@ export default function CorrectionsPage() {
 
         </div>
 
-        <div className="mt-14 pt-8 border-t border-[var(--border)]">
+        <div className="mt-14 pt-8 border-t border-rule">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-gold text-xs font-bold uppercase tracking-widest hover:gap-3 transition-all duration-200 group"
+            className="inline-flex items-center gap-2 text-accent-ink text-xs font-bold hover:gap-3 transition-all duration-200 group"
           >
-            <span className="transition-transform duration-200 group-hover:-translate-x-1">
+            <span className="transition-transform duration-200">
               &larr;
             </span>
             Back to Homepage

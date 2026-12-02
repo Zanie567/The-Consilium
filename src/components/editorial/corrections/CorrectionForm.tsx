@@ -2,7 +2,6 @@
 
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Eye, Send, CheckCircle, Wand2 } from 'lucide-react'
 import { apiRequest, asApiError, type ApiError } from '@/lib/apiClient'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { CorrectionNotice, CorrectionsSection } from '@/components/article/ArticleCorrections'
@@ -24,7 +23,7 @@ import 'katex/dist/katex.min.css'
 
 const TiptapEditor = dynamic(
   () => import('@/components/editor/TiptapEditor').then((m) => m.TiptapEditor),
-  { ssr: false, loading: () => <div className="min-h-[320px] border border-[var(--border)] bg-[var(--bg)]" /> },
+  { ssr: false, loading: () => <div className="min-h-[320px] border border-rule bg-[var(--bg)]" /> },
 )
 
 export type FormMode =
@@ -304,7 +303,7 @@ export function CorrectionForm({ article, version, canApprove, authors, mode, pu
   const publishLabel = mode.kind === 'revise' ? 'Save revision' : canApprove ? 'Publish…' : 'Submit for approval…'
 
   return (
-    <section aria-labelledby="correction-form-heading" className="border border-[var(--border)] bg-[var(--bg-elevated)] shadow-[var(--shadow-card)]">
+    <section aria-labelledby="correction-form-heading" className="border border-rule">
       <ConfirmDialog
         open={confirm !== null}
         title={confirm === 'publish' ? `Publish this ${CORRECTION_TYPE_LABELS[fields.type].toLowerCase()}?` : mode.kind === 'revise' ? 'Save this revision?' : 'Submit for approval?'}
@@ -317,16 +316,16 @@ export function CorrectionForm({ article, version, canApprove, authors, mode, pu
         onCancel={() => { if (!busy) setConfirm(null) }}
       />
 
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3 sm:px-6">
-        <h2 id="correction-form-heading" className="text-xs font-bold uppercase tracking-widest text-[var(--fg)]">{heading}</h2>
-        <button type="button" onClick={onCancel} className="text-xs text-[var(--fg-faint)] hover:text-gold">Close</button>
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-4 py-3 sm:px-6">
+        <h2 id="correction-form-heading" className="text-meta font-semibold text-[var(--fg)]">{heading}</h2>
+        <button type="button" onClick={onCancel} className="text-meta text-[var(--fg-faint)] hover:text-ink">Close</button>
       </header>
 
       <div className="space-y-8 px-4 py-5 sm:px-6">
         {restored && (
-          <p role="status" className="border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-sm text-[var(--fg-muted)]">
+          <p role="status" className="border border-warn px-4 py-3 text-sm text-[var(--fg-muted)]">
             Restored your unsent work on this device.{' '}
-            <button type="button" onClick={discardRestored} className="font-semibold text-gold underline underline-offset-2">Start again instead</button>
+            <button type="button" onClick={discardRestored} className="font-semibold text-accent-ink underline underline-offset-2">Start again instead</button>
           </p>
         )}
         {mode.kind === 'amend' && (
@@ -342,17 +341,17 @@ export function CorrectionForm({ article, version, canApprove, authors, mode, pu
               {CORRECTION_TYPES.map((type) => (
                 <label
                   key={type}
-                  className={`flex cursor-pointer flex-col gap-1 border p-3 text-sm transition-colors focus-within:ring-2 focus-within:ring-gold/60 ${fields.type === type ? 'border-gold bg-gold/5' : 'border-[var(--border)] hover:border-gold/50'}`}
+                  className={`flex cursor-pointer flex-col gap-1 border p-3 text-sm transition-colors focus-within:ring-2 focus-within:ring-ink ${fields.type === type ? 'border-gold bg-gold/5' : 'border-rule hover:border-gold/50'}`}
                 >
                   <span className="flex items-center gap-2 font-semibold text-[var(--fg)]">
-                    <input type="radio" name="correction-type" value={type} checked={fields.type === type} onChange={() => set('type', type)} className="accent-gold" />
+                    <input type="radio" name="correction-type" value={type} checked={fields.type === type} onChange={() => set('type', type)} className="accent-navy" />
                     {CORRECTION_TYPE_LABELS[type]}
                   </span>
-                  <span className="text-xs leading-relaxed text-[var(--fg-faint)]">{CORRECTION_TYPE_GUIDANCE[type]}</span>
+                  <span className="text-meta leading-relaxed text-[var(--fg-faint)]">{CORRECTION_TYPE_GUIDANCE[type]}</span>
                 </label>
               ))}
             </div>
-            <p className="mt-2 text-xs text-[var(--fg-faint)]">
+            <p className="mt-2 text-meta text-[var(--fg-faint)]">
               Spelling, punctuation or formatting only? Use <strong>Save changes</strong> in the article editor instead; no public note is needed.
             </p>
           </fieldset>
@@ -388,27 +387,27 @@ export function CorrectionForm({ article, version, canApprove, authors, mode, pu
               <div className="flex flex-wrap items-center gap-3">
                 {fields.coverImage
                   // eslint-disable-next-line @next/next/no-img-element -- internal preview of an uploaded image
-                  ? <img src={fields.coverImage} alt="Current cover image" className="h-20 w-32 border border-[var(--border)] object-cover" />
-                  : <span className="text-xs text-[var(--fg-faint)]">No cover image</span>}
-                <label className="cursor-pointer text-xs font-semibold text-gold hover:underline">
+                  ? <img src={fields.coverImage} alt="Current cover image" className="h-20 w-32 border border-rule object-cover" />
+                  : <span className="text-meta text-[var(--fg-faint)]">No cover image</span>}
+                <label className="cursor-pointer text-meta font-semibold text-accent-ink hover:underline">
                   {uploading ? 'Uploading…' : 'Replace image'}
                   <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void uploadCover(f) }} />
                 </label>
                 {fields.coverImage && (
-                  <button type="button" onClick={() => set('coverImage', '')} className="text-xs text-[var(--fg-faint)] hover:text-red-500">Remove</button>
+                  <button type="button" onClick={() => set('coverImage', '')} className="text-meta text-[var(--fg-faint)] hover:text-error">Remove</button>
                 )}
               </div>
-              {uploadError && <p role="alert" className="mt-1 text-xs text-red-500">{uploadError}</p>}
-              <p className="mt-1 text-[11px] text-[var(--fg-faint)]">Replace the picture here when it was wrong or misleading, so the change and the note are published together.</p>
+              {uploadError && <p role="alert" className="mt-1 text-meta text-error">{uploadError}</p>}
+              <p className="mt-1 text-meta text-[var(--fg-faint)]">Replace the picture here when it was wrong or misleading, so the change and the note are published together.</p>
             </div>
             <div>
               <p className={labelClass}>Article text</p>
-              <div className="border border-[var(--border)]">
+              <div className="border border-rule">
                 <TiptapEditor key={editorKey} ariaLabel="Article text" content={fields.content} onChange={(value: string) => set('content', value)} />
               </div>
             </div>
-            <details className="border border-[var(--border)] bg-[var(--bg)] px-3 py-2" open={hasTextChange}>
-              <summary className="cursor-pointer text-xs font-semibold text-[var(--fg-muted)]">
+            <details className="border border-rule bg-[var(--bg)] px-3 py-2" open={hasTextChange}>
+              <summary className="cursor-pointer text-meta font-semibold text-[var(--fg-muted)]">
                 {hasTextChange ? 'Your changes to the live article' : 'No changes to the article text yet'}
               </summary>
               <div className="mt-2">
@@ -416,8 +415,8 @@ export function CorrectionForm({ article, version, canApprove, authors, mode, pu
               </div>
             </details>
             {staleText && (
-              <details className="border border-amber-500/40 bg-amber-500/5 px-3 py-2" open>
-                <summary className="cursor-pointer text-xs font-semibold text-[var(--fg-muted)]">Your earlier amendment, for reference (re-apply it above)</summary>
+              <details className="border border-warn px-3 py-2" open>
+                <summary className="cursor-pointer text-meta font-semibold text-[var(--fg-muted)]">Your earlier amendment, for reference (re-apply it above)</summary>
                 <div className="mt-2">
                   <TextChanges before={liveText} after={{ ...staleText, excerpt: staleText.excerpt || null }} emptyMessage="Your earlier version matches the current text." />
                 </div>
@@ -443,9 +442,9 @@ export function CorrectionForm({ article, version, canApprove, authors, mode, pu
           <button
             type="button"
             onClick={() => set('publicNote', suggestPublicNote(fields.type, fields.originalText, fields.correctedText))}
-            className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline"
+            className="mt-2 inline-flex items-center gap-1.5 text-meta font-semibold text-accent-ink hover:underline"
           >
-            <Wand2 size={12} /> Draft it from step 2
+             Draft it from step 2
           </button>
         </Step>
 
@@ -456,20 +455,20 @@ export function CorrectionForm({ article, version, canApprove, authors, mode, pu
         </Step>
 
         <Step n={6} title="Preview">
-          <button type="button" onClick={() => void showPreview()} className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--border)] px-4 py-2 text-xs font-bold uppercase tracking-widest text-[var(--fg-muted)] hover:border-gold hover:text-gold">
-            <Eye size={14} /> {preview ? 'Refresh preview' : 'Show preview'}
+          <button type="button" onClick={() => void showPreview()} className="inline-flex min-h-[44px] items-center gap-2 border border-rule px-4 py-2 text-meta font-semibold text-[var(--fg-muted)] hover:border-ink hover:text-ink">
+             {preview ? 'Refresh preview' : 'Show preview'}
           </button>
-          {previewError && <p role="alert" className="mt-2 text-sm text-red-500">{previewError}</p>}
+          {previewError && <p role="alert" className="mt-2 text-sm text-error">{previewError}</p>}
           {preview && (
-            <div className="mt-4 border border-dashed border-gold/50 bg-[var(--bg)] p-4 sm:p-8" data-testid="correction-preview">
-              <p className="mb-4 text-[10px] font-bold uppercase tracking-widest text-gold/70">Preview: as readers will see it</p>
+            <div className="mt-4 border border-dashed border-rule bg-[var(--bg)] p-4 sm:p-8" data-testid="correction-preview">
+              <p className="mb-4 text-meta font-semibold text-accent-ink">Preview: as readers will see it</p>
               <div className="mx-auto max-w-[680px]">
                 <CorrectionNotice corrections={previewCorrections} />
                 {proposedText.coverImage && (
                   // eslint-disable-next-line @next/next/no-img-element -- preview of the uploaded cover image
                   <img src={proposedText.coverImage} alt="" className="mb-6 max-h-72 w-full object-cover" />
                 )}
-                <h3 className="mb-4 text-3xl font-extrabold leading-tight text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>{proposedText.title}</h3>
+                <h3 className="mb-4 text-3xl font-semibold leading-tight text-[var(--fg)] font-serif">{proposedText.title}</h3>
                 {proposedText.excerpt && <p className="mb-6 border-l-[3px] border-gold pl-5 text-lg italic text-[var(--fg-muted)]">{proposedText.excerpt}</p>}
                 {proposedText.authorName && <p className="mb-6 text-sm font-semibold text-[var(--fg)]">{proposedText.authorName}</p>}
                 {/* Sanitised by the same server renderer as the public article page. */}
@@ -481,31 +480,31 @@ export function CorrectionForm({ article, version, canApprove, authors, mode, pu
         </Step>
 
         {(localError || error) && (
-          <div role="alert" className="border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-500">
+          <div role="alert" className="border border-rule px-4 py-3 text-sm text-error">
             <p>{localError || error?.message}</p>
             {error?.code === 'ARTICLE_CHANGED' && (
-              <button type="button" onClick={() => void reloadArticle()} className="mt-2 rounded border border-red-500/40 px-3 py-1 text-xs font-semibold hover:bg-red-500/10">
+              <button type="button" onClick={() => void reloadArticle()} className="mt-2 border border-error px-3 py-1 text-meta font-semibold hover:bg-wash">
                 Load the current article (keeps your notes)
               </button>
             )}
-            {error && !localError && <p className="mt-1 text-xs text-red-400">Your text is still in this form{error.requestId ? ` · reference ${error.requestId}` : ''}.</p>}
+            {error && !localError && <p className="mt-1 text-meta text-error">Your text is still in this form{error.requestId ? ` · reference ${error.requestId}` : ''}.</p>}
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-5">
+        <div className="flex flex-wrap items-center gap-3 border-t border-rule pt-5">
           {mode.kind === 'revise' ? (
-            <PrimaryButton onClick={() => ask('submit')} disabled={busy} icon={<Send size={14} />}>{busy ? 'Saving…' : publishLabel}</PrimaryButton>
+            <PrimaryButton onClick={() => ask('submit')} disabled={busy}>{busy ? 'Saving…' : publishLabel}</PrimaryButton>
           ) : canApprove ? (
             <>
-              <PrimaryButton onClick={() => ask('publish')} disabled={busy} icon={<CheckCircle size={14} />}>{busy ? 'Publishing…' : `Publish ${CORRECTION_TYPE_LABELS[fields.type].toLowerCase()}…`}</PrimaryButton>
-              <button type="button" onClick={() => ask('submit')} disabled={busy} className="min-h-[44px] border border-[var(--border)] px-4 py-2 text-xs font-bold uppercase tracking-widest text-[var(--fg-muted)] hover:border-gold hover:text-gold disabled:opacity-60">
+              <PrimaryButton onClick={() => ask('publish')} disabled={busy}>{busy ? 'Publishing…' : `Publish ${CORRECTION_TYPE_LABELS[fields.type].toLowerCase()}…`}</PrimaryButton>
+              <button type="button" onClick={() => ask('submit')} disabled={busy} className="min-h-[44px] border border-rule px-4 py-2 text-meta font-semibold text-[var(--fg-muted)] hover:border-ink hover:text-ink disabled:opacity-60">
                 Save for approval later
               </button>
             </>
           ) : (
-            <PrimaryButton onClick={() => ask('submit')} disabled={busy} icon={<Send size={14} />}>{busy ? 'Submitting…' : publishLabel}</PrimaryButton>
+            <PrimaryButton onClick={() => ask('submit')} disabled={busy}>{busy ? 'Submitting…' : publishLabel}</PrimaryButton>
           )}
-          <p className="text-xs text-[var(--fg-faint)]">
+          <p className="text-meta text-[var(--fg-faint)]">
             {canApprove
               ? 'You approve this as a senior editor; your name is recorded as the approver.'
               : 'An administrator approves corrections before they are published.'}
@@ -516,14 +515,14 @@ export function CorrectionForm({ article, version, canApprove, authors, mode, pu
   )
 }
 
-const labelClass = 'mb-1 block text-[10px] font-bold uppercase tracking-widest text-[var(--fg-faint)]'
-const inputClass = 'w-full border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] outline-none focus:border-gold focus-visible:ring-2 focus-visible:ring-gold/40'
+const labelClass = 'mb-1 block text-meta font-semibold text-[var(--fg-faint)]'
+const inputClass = 'w-full border border-rule bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] outline-none focus:border-ink focus-visible:ring-2 focus-visible:ring-ink'
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <div>
       <h3 className="mb-3 flex items-baseline gap-2 text-sm font-semibold text-[var(--fg)]">
-        <span className="text-xs font-bold text-gold" aria-hidden="true">{n}</span>
+        <span className="text-meta font-semibold text-accent-ink" aria-hidden="true">{n}</span>
         {title}
       </h3>
       {children}
@@ -536,15 +535,14 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <label className="block">
       <span className={labelClass}>{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] text-[var(--fg-faint)]">{hint}</span>}
+      {hint && <span className="mt-1 block text-meta text-[var(--fg-faint)]">{hint}</span>}
     </label>
   )
 }
 
-function PrimaryButton({ onClick, disabled, icon, children }: { onClick: () => void; disabled?: boolean; icon: ReactNode; children: ReactNode }) {
+function PrimaryButton({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="inline-flex min-h-[44px] items-center justify-center gap-2 bg-navy px-5 py-3 text-xs font-bold uppercase tracking-widest text-gold hover:bg-navy-dark disabled:opacity-60">
-      {icon}
+    <button type="button" onClick={onClick} disabled={disabled} className="button--primary inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-3 text-meta font-semibold disabled:opacity-60">
       {children}
     </button>
   )

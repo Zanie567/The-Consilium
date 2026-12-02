@@ -28,7 +28,7 @@ export function RouteFeedback({ userId }: { userId: string }) {
   return (
     <div
       role="alert"
-      className="fixed bottom-4 right-4 z-50 max-w-sm flex items-start gap-3 border border-red-500/30 bg-[var(--bg-elevated)] px-4 py-3 text-sm text-red-500 shadow-lg"
+      className="fixed bottom-4 right-4 z-50 max-w-sm flex items-start gap-3 border border-rule bg-[var(--bg-elevated)] px-4 py-3 text-sm text-error"
     >
       <p className="flex-1">{shown.message}</p>
       <button

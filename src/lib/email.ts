@@ -102,7 +102,7 @@ export function articleSubmittedEmail(writerName: string, articleTitle: string, 
       <p>Hi,</p>
       <p><strong>${esc(writerName)}</strong> has submitted an article for review:</p>
       <p><strong>${esc(articleTitle)}</strong></p>
-      <p><a href="${process.env.NEXTAUTH_URL}/editorial/review/${articleId}">Review it in the editorial dashboard →</a></p>
+      <p><a href="${process.env.NEXTAUTH_URL}/editorial/review/${articleId}">Review it in the editorial dashboard</a></p>
       <p>The Consilium</p>
     `,
   }
@@ -116,7 +116,7 @@ export function articleReturnedEmail(articleTitle: string, editorNote: string, a
       <p>An editor has requested revisions to your article <strong>"${esc(articleTitle)}"</strong>. Their feedback:</p>
       <blockquote style="border-left:3px solid #c9a227;padding:8px 16px;margin:16px 0;color:#555">${esc(editorNote)}</blockquote>
       <p>Please review the feedback, make the necessary changes and resubmit your article for editorial review.</p>
-      <p><a href="${process.env.NEXTAUTH_URL}/editorial/articles/${articleId}/edit">Open your article →</a></p>
+      <p><a href="${process.env.NEXTAUTH_URL}/editorial/articles/${articleId}/edit">Open your article</a></p>
       <p>The Consilium</p>
     `,
   }
@@ -128,7 +128,7 @@ export function articlePublishedEmail(articleTitle: string, articleSlug: string)
     html: `
       <p>Congratulations!</p>
       <p>Your article <strong>"${esc(articleTitle)}"</strong> has been published.</p>
-      <p><a href="${process.env.NEXTAUTH_URL}/articles/${articleSlug}">Read it live →</a></p>
+      <p><a href="${process.env.NEXTAUTH_URL}/articles/${articleSlug}">Read it live</a></p>
       <p>The Consilium</p>
     `,
   }
@@ -140,7 +140,7 @@ export function passwordResetEmail(resetUrl: string) {
     html: `
       <p>Hi,</p>
       <p>A password reset was requested for your editorial account.</p>
-      <p><a href="${resetUrl}">Reset your password →</a></p>
+      <p><a href="${resetUrl}">Reset your password</a></p>
       <p>This link expires in 1 hour. If you did not request this, ignore this email.</p>
       <p>The Consilium</p>
     `,
@@ -211,7 +211,7 @@ export function roleChangedEmail(userName: string | null, newRole: string, promo
       ${['WRITER', 'EDITOR', 'GROWTH'].includes(newRole)
         ? `<p>You can now create your public Meet the Team profile from the editorial dashboard (Team Profile in the menu).</p>`
         : ''}
-      <p><a href="${process.env.NEXTAUTH_URL}/editorial">Go to the editorial dashboard →</a></p>
+      <p><a href="${process.env.NEXTAUTH_URL}/editorial">Go to the editorial dashboard</a></p>
       <p>The Consilium</p>
     `,
   }
@@ -233,7 +233,7 @@ export function commentFlaggedEmail(
         ${esc(commentExcerpt.slice(0, 200))}${commentExcerpt.length > 200 ? '…' : ''}
       </blockquote>
       <p><strong>Flag reason:</strong> ${esc(flagReason)}</p>
-      <p><a href="${base}/editorial/comments">Review in the moderation dashboard →</a></p>
+      <p><a href="${base}/editorial/comments">Review in the moderation dashboard</a></p>
       <p>The Consilium</p>
     `,
   }
@@ -245,7 +245,7 @@ export function verifyEmailEmail(userName: string | null, url: string) {
     html: `
       <p>Hi${userName ? ` ${esc(userName)}` : ''},</p>
       <p>Confirm that this is your email address. If an administrator has already given this address access to The Consilium, confirming it is what switches that access on.</p>
-      <p><a href="${esc(url)}">Confirm my email →</a></p>
+      <p><a href="${esc(url)}">Confirm my email</a></p>
       <p>The link works once and expires in 24 hours. If you didn't ask for this, you can ignore this message.</p>
       <p>The Consilium</p>
     `,
@@ -261,7 +261,7 @@ export function memberInvitedEmail(displayName: string | null, role: string) {
       <p>Hi${displayName ? ` ${esc(displayName)}` : ''},</p>
       <p>You've been given <strong>${esc(label)}</strong> access on The Consilium.</p>
       <p>To use it, create an account (or sign in) with <strong>this email address</strong>. Google sign-in works too, as long as it is the same address. Your access switches on the first time you sign in, and you'll find a Team Profile page to add your photo and description for the Meet the Team page.</p>
-      <p><a href="${esc(base)}/signup">Create your account →</a></p>
+      <p><a href="${esc(base)}/signup">Create your account</a></p>
       <p>The Consilium</p>
     `,
   }

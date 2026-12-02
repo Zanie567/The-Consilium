@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, ChevronDown, ExternalLink, GitMerge, Plus, Search, Undo2, X } from 'lucide-react'
+import { ChevronDown, Search, X } from 'lucide-react'
 import { apiRequest, asApiError } from '@/lib/apiClient'
 import { foldTagText, findTagOverlaps, findExactTag, similarTags, OVERLAP_LABELS, type TagOption } from '@/lib/tags/taxonomy'
 import type { ManagedTag, PendingSuggestion } from '@/lib/tags/manage'
@@ -88,11 +88,11 @@ export function TagManager({ tags, suggestions }: { tags: ManagedTag[]; suggesti
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl">
       <header className="mb-6 pl-10 md:pl-0">
-        <h1 className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>Tags</h1>
+        <h1 className="portal-title">Tags</h1>
         <p className="mt-1 max-w-2xl text-sm text-[var(--fg-muted)]">
           The approved topics writers choose from. Renaming keeps a tag’s address, merging redirects the old one, and nothing here deletes an article’s tags.
         </p>
-        <p className="mt-2 text-xs text-[var(--fg-muted)]">
+        <p className="mt-2 text-meta text-[var(--fg-muted)]">
           <strong className="text-[var(--fg)]">{counts.active}</strong> active
           {counts.retired > 0 && <> · {counts.retired} retired</>}
           {counts.merged > 0 && <> · {counts.merged} merged</>}
@@ -119,13 +119,13 @@ export function TagManager({ tags, suggestions }: { tags: ManagedTag[]; suggesti
                 <li key={s.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-[var(--fg)]">{s.name}</p>
-                    <p className="mt-0.5 text-xs text-[var(--fg-muted)]">
+                    <p className="mt-0.5 text-meta text-[var(--fg-muted)]">
                       {s.suggestedBy.name ?? 'A writer'}
                       {s.article && <> for <Link className="underline decoration-gold/50 underline-offset-2 hover:decoration-gold" href={`/editorial/articles/${s.article.id}/edit`}>{s.article.title || '(Untitled)'}</Link></>}
                     </p>
-                    {s.note && <p className="mt-1 text-xs italic text-[var(--fg-muted)]">“{s.note}”</p>}
+                    {s.note && <p className="mt-1 text-meta italic text-[var(--fg-muted)]">“{s.note}”</p>}
                     {similar.length > 0 && (
-                      <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                      <p className="mt-1 text-meta text-warn">
                         Similar to {similar.map(({ tag }) => `“${tag.name}”`).join(' and ')}
                       </p>
                     )}
@@ -150,23 +150,23 @@ export function TagManager({ tags, suggestions }: { tags: ManagedTag[]; suggesti
             </span>
             <ChevronDown size={15} aria-hidden className="tag-chevron text-[var(--fg-faint)]" />
           </summary>
-          <p className="mt-2 text-xs text-[var(--fg-muted)]">
+          <p className="mt-2 text-meta text-[var(--fg-muted)]">
             Found by wording alone. Nothing is merged automatically: check that two tags really mean the same topic before merging.
           </p>
           <ul className="mt-2 divide-y divide-[var(--border)]">
             {overlaps.map(({ a, b, reason, strength }) => (
               <li key={`${a.id}-${b.id}`} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center">
                 <p className="min-w-0 flex-1 text-sm">
-                  <span className="font-semibold text-[var(--fg)]">{a.name}</span> <span className="text-xs text-[var(--fg-faint)]">({a.articleCount})</span>
+                  <span className="font-semibold text-[var(--fg)]">{a.name}</span> <span className="text-meta text-[var(--fg-faint)]">({a.articleCount})</span>
                   <span className="mx-2 text-[var(--fg-faint)]">and</span>
-                  <span className="font-semibold text-[var(--fg)]">{b.name}</span> <span className="text-xs text-[var(--fg-faint)]">({b.articleCount})</span>
+                  <span className="font-semibold text-[var(--fg)]">{b.name}</span> <span className="text-meta text-[var(--fg-faint)]">({b.articleCount})</span>
                   <span className={`ml-2 tag-pill ${strength === 'likely' ? 'tag-pill-likely' : ''}`}>{OVERLAP_LABELS[reason]}</span>
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {/* Default direction: fold the less used tag into the more used one. */}
                   {[a.articleCount >= b.articleCount ? [b, a] : [a, b]].map(([from, to]) => (
                     <button key="merge" type="button" className="tag-btn" disabled={busy} onClick={() => setDialog({ kind: 'merge', tag: byId.get(from.id)!, into: to.id })}>
-                      <GitMerge size={12} aria-hidden /> Merge “{from.name}” into “{to.name}”…
+                       Merge “{from.name}” into “{to.name}”…
                     </button>
                   ))}
                 </div>
@@ -209,7 +209,7 @@ export function TagManager({ tags, suggestions }: { tags: ManagedTag[]; suggesti
         </div>
 
         {shown.length === 0 ? (
-          <div className="border border-[var(--border)] bg-[var(--bg-elevated)] px-6 py-12 text-center text-sm text-[var(--fg-muted)]">
+          <div className="border border-rule px-6 py-12 text-center text-sm text-[var(--fg-muted)]">
             {tags.length === 0 ? 'No tags yet. Create the first one above.' : 'No tags match.'}
           </div>
         ) : (
@@ -266,10 +266,10 @@ function CreateTag({ options, busy, onCreate }: { options: TagOption[]; busy: bo
       <div className="flex flex-col gap-2 sm:flex-row">
         <input id="new-tag" value={name} onChange={(e) => setName(e.target.value)} placeholder="For example, Monetary Policy" className="tag-field flex-1" maxLength={80} autoComplete="off" aria-describedby="new-tag-hint" />
         <button type="submit" className="tag-btn tag-btn-primary h-10 justify-center px-5" disabled={busy || !name.trim() || Boolean(exact)}>
-          <Plus size={13} aria-hidden /> Create tag
+           Create tag
         </button>
       </div>
-      <p id="new-tag-hint" className="mt-1.5 text-xs text-[var(--fg-muted)]" aria-live="polite">
+      <p id="new-tag-hint" className="mt-1.5 text-meta text-[var(--fg-muted)]" aria-live="polite">
         {exact
           ? exact.via ? `“${exact.via}” is already another name for “${exact.tag.name}”.` : `“${exact.tag.name}” already exists${exact.tag.retired ? ' (retired: restore it below)' : ''}.`
           : similar.length > 0
@@ -299,21 +299,21 @@ function TagRow({ tag, busy, onDialog, onAddAlias, onRemoveAlias, onRestore, onU
     <li className={`tag-row tag-row-${state}`}>
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <h3 className="text-[0.95rem] font-semibold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>{tag.name}</h3>
+          <h3 className="text-[0.95rem] font-semibold text-[var(--fg)] font-serif">{tag.name}</h3>
           {state !== 'active' && <span className="tag-pill">{state === 'merged' ? 'Merged' : 'Retired'}</span>}
-          <a href={`/tag/${tag.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] text-[var(--fg-muted)] hover:text-gold">
-            /tag/{tag.slug} <ExternalLink size={10} aria-hidden /><span className="sr-only">(opens the public page)</span>
+          <a href={`/tag/${tag.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-meta text-[var(--fg-muted)] hover:text-ink">
+            /tag/{tag.slug} <span className="sr-only">(opens the public page)</span>
           </a>
         </div>
         {tag.mergedInto && (
-          <p className="mt-1 flex items-center gap-1 text-xs text-[var(--fg-muted)]">
-            <ArrowRight size={11} aria-hidden /> Articles and its address now go to <strong className="text-[var(--fg)]">{tag.mergedInto.name}</strong>
+          <p className="mt-1 flex items-center gap-1 text-meta text-[var(--fg-muted)]">
+             Articles and its address now go to <strong className="text-[var(--fg)]">{tag.mergedInto.name}</strong>
           </p>
         )}
-        {tag.description && <p className="mt-1 text-xs text-[var(--fg-muted)]">{tag.description}</p>}
+        {tag.description && <p className="mt-1 text-meta text-[var(--fg-muted)]">{tag.description}</p>}
         {!tag.mergedInto && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {tag.aliases.length > 0 && <span className="text-[11px] text-[var(--fg-faint)]">Also found by</span>}
+            {tag.aliases.length > 0 && <span className="text-meta text-[var(--fg-faint)]">Also found by</span>}
             {tag.aliases.map((a) => (
               <span key={a.id} className="tag-alias">
                 {a.name}
@@ -331,13 +331,13 @@ function TagRow({ tag, busy, onDialog, onAddAlias, onRemoveAlias, onRestore, onU
                   if (await onAddAlias(alias)) { setAlias(''); setAdding(false) }
                 }}
               >
-                <input ref={aliasRef} value={alias} onChange={(e) => setAlias(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setAdding(false) }} aria-label={`New alias for ${tag.name}`} placeholder="Another wording" className="tag-field h-7 w-40 text-xs" maxLength={80} />
+                <input ref={aliasRef} value={alias} onChange={(e) => setAlias(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setAdding(false) }} aria-label={`New alias for ${tag.name}`} placeholder="Another wording" className="tag-field h-7 w-40 text-meta" maxLength={80} />
                 <button type="submit" className="tag-btn h-7" disabled={busy || !alias.trim()}>Add</button>
                 <button type="button" className="tag-btn h-7" onClick={() => setAdding(false)}>Cancel</button>
               </form>
             ) : (
               <button type="button" className="tag-link" onClick={() => setAdding(true)} aria-label={`Add an alias to ${tag.name}`}>
-                <Plus size={11} aria-hidden /> Alias
+                 Alias
               </button>
             )}
           </div>
@@ -346,18 +346,18 @@ function TagRow({ tag, busy, onDialog, onAddAlias, onRemoveAlias, onRestore, onU
       <p className="tag-count">
         <span className="font-semibold tabular-nums text-[var(--fg)]">{tag.articleCount}</span>{' '}
         <span className="text-[var(--fg-muted)]">{tag.articleCount === 1 ? 'article' : 'articles'}</span>
-        {tag.articleCount > 0 && <span className="block text-[11px] text-[var(--fg-faint)]">{tag.publishedCount} published</span>}
+        {tag.articleCount > 0 && <span className="block text-meta text-[var(--fg-faint)]">{tag.publishedCount} published</span>}
       </p>
       <div className="tag-actions">
         {state === 'merged' ? (
-          <button type="button" className="tag-btn tag-btn-ghost" disabled={busy} onClick={onUndoMerge}><Undo2 size={12} aria-hidden /> Undo merge</button>
+          <button type="button" className="tag-btn tag-btn-ghost" disabled={busy} onClick={onUndoMerge}> Undo merge</button>
         ) : (
           <>
             <button type="button" className="tag-btn tag-btn-ghost" disabled={busy} onClick={() => onDialog({ kind: 'rename', tag })} aria-label={`Rename ${tag.name}`}>Rename</button>
             <button type="button" className="tag-btn tag-btn-ghost" disabled={busy} onClick={() => onDialog({ kind: 'describe', tag })} aria-label={`Describe ${tag.name}`}>Describe</button>
             {state === 'active' && (
               <button type="button" className="tag-btn tag-btn-ghost" disabled={busy} onClick={() => onDialog({ kind: 'merge', tag })} aria-label={`Merge ${tag.name} into another tag`}>
-                <GitMerge size={12} aria-hidden /> Merge
+                 Merge
               </button>
             )}
             {state === 'active'
@@ -491,7 +491,7 @@ function TagDialog({ dialog, options, busy, onClose, run }: {
         <>
           <label className="tag-dialog-label" htmlFor={`${titleId}-approve`}>Tag name (correct the wording if needed)</label>
           <input id={`${titleId}-approve`} value={text} onChange={(e) => setText(e.target.value)} className="tag-field w-full" maxLength={80} />
-          {similar.length > 0 && <p className="tag-dialog-note text-amber-700 dark:text-amber-400">Similar existing tags: {similar.map(({ tag }) => `“${tag.name}”`).join(', ')}. Consider “Use existing tag” instead.</p>}
+          {similar.length > 0 && <p className="tag-dialog-note text-warn">Similar existing tags: {similar.map(({ tag }) => `“${tag.name}”`).join(', ')}. Consider “Use existing tag” instead.</p>}
           <p className="tag-dialog-note">{dialog.suggestion.suggestedBy.name ?? 'The writer'} will be notified and can then choose it.</p>
         </>
       )
@@ -539,7 +539,7 @@ function TagDialog({ dialog, options, busy, onClose, run }: {
   return (
     <div className="tag-dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="tag-dialog">
-        <h2 id={titleId} className="text-lg font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>{title}</h2>
+        <h2 id={titleId} className="text-lg font-semibold text-[var(--fg)] font-serif">{title}</h2>
         <form
           className="mt-4"
           onSubmit={(e) => { e.preventDefault(); if (action && !busy) void run(action) }}

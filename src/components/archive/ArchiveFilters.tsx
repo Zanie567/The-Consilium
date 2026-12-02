@@ -90,7 +90,7 @@ export function ArchiveFilters({ q, categorySlug, tags, categories, topics }: Ar
         </div>
         <button
           type="submit"
-          className="btn-press h-12 bg-navy px-7 text-xs font-bold uppercase tracking-widest text-gold transition-colors hover:bg-navy-light dark:bg-gold dark:text-navy dark:hover:bg-gold-light"
+          className="button button--primary h-12 px-7"
         >
           Apply filters
         </button>

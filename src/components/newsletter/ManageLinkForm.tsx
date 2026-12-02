@@ -43,7 +43,7 @@ export function ManageLinkForm({ compact = false }: { compact?: boolean }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
       {!compact && <p className="text-sm text-[var(--fg-muted)] leading-relaxed">Enter the address you subscribed with and we will email you a personal link to your preferences.</p>}
-      <label htmlFor={id} className="block text-xs font-bold uppercase tracking-widest text-[var(--fg-muted)]">
+      <label htmlFor={id} className="block text-xs font-bold text-[var(--fg-muted)]">
         Email address
       </label>
       <input id={id} name="email" type="email" autoComplete="email" maxLength={254} required className={inputClass} aria-invalid={state === 'error' || undefined} />
@@ -51,7 +51,7 @@ export function ManageLinkForm({ compact = false }: { compact?: boolean }) {
         {state === 'loading' ? 'Sending…' : 'Email me a link'}
       </button>
       {state === 'error' && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+        <p role="alert" className="text-sm text-error">
           {message}
         </p>
       )}

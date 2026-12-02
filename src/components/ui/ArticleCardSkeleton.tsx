@@ -18,7 +18,7 @@
 export function ArticleCardSkeleton() {
   return (
     <div
-      className="bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden shadow-[var(--shadow-card)] h-full flex flex-col"
+      className="bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden h-full flex flex-col"
       aria-hidden="true"
     >
       {/* Image area - h-48 flex-shrink-0 to match ArticleCard */}

@@ -71,7 +71,7 @@ export function DraftRecoveryList({ userId }: { userId: string }) {
   }
   return (
     <section className="p-6 max-w-3xl space-y-5">
-      <h1 className="text-2xl font-bold">Local draft recovery</h1>
+      <h1 className="portal-title">Local draft recovery</h1>
       <p>
         These unsaved copies belong to your account on this device. They are not server-saved and
         never submit or publish automatically. Copies older than 30 days can be downloaded or
@@ -83,7 +83,7 @@ export function DraftRecoveryList({ userId }: { userId: string }) {
         const expired = loadedAt - d.at > RECOVERY_MAX_AGE
         return (
           <article key={recoveryKey(d)} className="border p-4 space-y-3">
-            <h2 className="text-lg font-bold">{d.fields.title || 'Untitled draft'}</h2>
+            <h2 className="text-lg font-semibold">{d.fields.title || 'Untitled draft'}</h2>
             <p>
               {new Date(d.at).toLocaleString()}
               {expired ? ' — expired' : ''}

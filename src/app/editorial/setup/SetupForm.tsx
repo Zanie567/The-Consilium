@@ -44,12 +44,12 @@ export function SetupForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <p role="alert" className="text-red-400 text-xs bg-red-500/10 border border-red-500/20 px-4 py-3">
+        <p role="alert" className="form-error">
           {error}
         </p>
       )}
       <div>
-        <label htmlFor="setup-name" className="block text-cream/60 text-xs uppercase tracking-widest mb-1.5">
+        <label htmlFor="setup-name" className="form-label mb-1.5">
           Full Name
         </label>
         <input
@@ -58,12 +58,12 @@ export function SetupForm() {
           required
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
-          className="w-full bg-navy-light border border-navy-light focus:border-gold px-4 py-2.5 text-cream text-sm outline-none transition-colors"
+          className="field w-full"
           placeholder="Your name"
         />
       </div>
       <div>
-        <label htmlFor="setup-email" className="block text-cream/60 text-xs uppercase tracking-widest mb-1.5">
+        <label htmlFor="setup-email" className="form-label mb-1.5">
           Email
         </label>
         <input
@@ -72,12 +72,12 @@ export function SetupForm() {
           required
           value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })}
-          className="w-full bg-navy-light border border-navy-light focus:border-gold px-4 py-2.5 text-cream text-sm outline-none transition-colors"
+          className="field w-full"
           placeholder="admin@example.com"
         />
       </div>
       <div>
-        <label htmlFor="setup-password" className="block text-cream/60 text-xs uppercase tracking-widest mb-1.5">
+        <label htmlFor="setup-password" className="form-label mb-1.5">
           Password
         </label>
         <input
@@ -86,12 +86,12 @@ export function SetupForm() {
           required
           value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })}
-          className="w-full bg-navy-light border border-navy-light focus:border-gold px-4 py-2.5 text-cream text-sm outline-none transition-colors"
+          className="field w-full"
           placeholder="Min. 8 characters"
         />
       </div>
       <div>
-        <label htmlFor="setup-confirm" className="block text-cream/60 text-xs uppercase tracking-widest mb-1.5">
+        <label htmlFor="setup-confirm" className="form-label mb-1.5">
           Confirm Password
         </label>
         <input
@@ -100,13 +100,13 @@ export function SetupForm() {
           required
           value={form.confirm}
           onChange={(e) => setForm({ ...form, confirm: e.target.value })}
-          className="w-full bg-navy-light border border-navy-light focus:border-gold px-4 py-2.5 text-cream text-sm outline-none transition-colors"
+          className="field w-full"
         />
       </div>
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-gold text-navy py-2.5 text-sm font-bold uppercase tracking-widest hover:bg-gold/90 transition-colors disabled:opacity-60 mt-2"
+        className="button button--primary w-full disabled:opacity-60 mt-2"
       >
         {loading ? 'Creating account…' : 'Create Admin Account'}
       </button>

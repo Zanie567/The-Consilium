@@ -18,7 +18,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { usePresence } from '@/hooks/usePresence'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
-import { BookOpen, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { apiRequest } from '@/lib/apiClient'
 
 const LS_KEY = (id: string) => `consilium_rp_${id}`
@@ -231,7 +231,7 @@ function ScopedReadingTracker({ articleId, userId }: { articleId: string; userId
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 left-4 z-[60] max-w-xs border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs text-[var(--fg-muted)] shadow-lg"
+          className="fixed bottom-4 left-4 z-[60] max-w-xs border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs text-[var(--fg-muted)]"
         >
           Your reading position isn&rsquo;t saving right now. You can keep reading — we&rsquo;ll
           retry automatically.
@@ -245,26 +245,26 @@ function ScopedReadingTracker({ articleId, userId }: { articleId: string; userId
             className="presence-rise fixed top-16 inset-x-0 z-[60] flex justify-center px-4 pointer-events-none"
             style={{ '--presence-y': '-12px', '--presence-ms': '250ms' } as React.CSSProperties}
           >
-            <div className="pointer-events-auto bg-navy border border-gold/30 shadow-xl flex items-center gap-3 px-4 py-2.5 max-w-sm w-full">
-              <BookOpen size={15} className="text-gold shrink-0" />
+            <div className="pointer-events-auto on-navy bg-navy border border-gold/30 flex items-center gap-3 px-4 py-2.5 max-w-sm w-full">
+              
               <div className="flex-1 min-w-0">
                 <p className="text-cream text-xs font-semibold leading-snug">
                   Continue where you left off
                 </p>
-                <p className="text-cream/45 text-[10px]">
+                <p className="text-cream/70 text-meta">
                   {Math.round(shownBanner.progress)}% through this article
                 </p>
               </div>
               <button
                 onClick={() => scrollToSaved(shownBanner.scrollY)}
-                className="shrink-0 bg-gold text-navy text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 hover:bg-gold/85 transition-colors"
+                className="button button--primary shrink-0"
               >
                 Jump back
               </button>
               <button
                 onClick={dismissBanner}
                 aria-label="Dismiss"
-                className="text-cream/40 hover:text-cream transition-colors"
+                className="text-cream/70 hover:text-cream transition-colors"
               >
                 <X size={14} />
               </button>
@@ -276,17 +276,17 @@ function ScopedReadingTracker({ articleId, userId }: { articleId: string; userId
       {nudgePresence.mounted && (
           <div
             data-shown={nudgePresence.shown ? '' : undefined}
-            className="presence-rise fixed bottom-6 right-4 sm:right-6 z-[60] max-w-[280px] bg-navy border border-gold/25 shadow-2xl p-4"
+            className="presence-rise fixed bottom-6 right-4 sm:right-6 z-[60] max-w-[280px] on-navy bg-navy border border-gold/25 p-4"
             style={{ '--presence-y': '20px', '--presence-ms': '300ms' } as React.CSSProperties}
           >
             <button
               onClick={() => setGuestNudge(false)}
               aria-label="Dismiss"
-              className="absolute top-2 right-2 text-cream/30 hover:text-cream/70 transition-colors"
+              className="absolute top-2 right-2 text-cream/70 hover:text-cream/70 transition-colors"
             >
               <X size={13} />
             </button>
-            <p className="text-gold text-[0.6rem] font-bold uppercase tracking-[0.25em] mb-1.5">
+            <p className="text-accent-ink text-meta font-semibold mb-1.5">
               Reading progress saved
             </p>
             <p className="text-cream/70 text-xs leading-relaxed mb-3">
@@ -297,13 +297,13 @@ function ScopedReadingTracker({ articleId, userId }: { articleId: string; userId
               <Link
                 href="/signup"
                 onClick={() => setGuestNudge(false)}
-                className="flex-1 bg-gold text-navy text-[10px] font-bold uppercase tracking-widest py-2 text-center hover:bg-gold/85 transition-colors"
+                className="button button--primary flex-1 text-center"
               >
                 Create Account
               </Link>
               <button
                 onClick={() => setGuestNudge(false)}
-                className="flex-1 border border-cream/20 text-cream/50 text-[10px] font-bold uppercase tracking-widest py-2 hover:border-cream/40 hover:text-cream/70 transition-colors"
+                className="flex-1 border border-cream/20 text-cream/80 text-meta font-bold py-2 hover:border-cream/40 hover:text-cream/70 transition-colors"
               >
                 Maybe Later
               </button>

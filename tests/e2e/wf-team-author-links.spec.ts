@@ -57,9 +57,10 @@ test('published team members link to their author page; unpublished ones do not'
   await expect(writerDialog).toHaveCount(0)
 
   const dialog = await openProfile(page, editor.name)
-  const link = dialog.getByRole('link', { name: 'Read their articles →' })
+  const link = dialog.getByRole('link', { name: 'Read their articles', exact: true })
   await expect(link).toHaveAttribute('href', `/author/${editor.id}`)
-  await expect(link).toHaveCSS('text-transform', 'uppercase')
+  // Sentence case, as written: labels are no longer set in capitals (docs/design-review/DIRECTION.md).
+  await expect(link).toHaveCSS('text-transform', 'none')
   await link.click()
 
   await expect(page).toHaveURL(new URL(`/author/${editor.id}`, page.url()).href)
@@ -74,7 +75,7 @@ test('published team members link to their author page; unpublished ones do not'
   const phone = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } })
   const phonePage = await phone.newPage()
   const phoneDialog = await openProfile(phonePage, editor.name)
-  const phoneLink = phoneDialog.getByRole('link', { name: 'Read their articles →' })
+  const phoneLink = phoneDialog.getByRole('link', { name: 'Read their articles', exact: true })
   await phoneLink.scrollIntoViewIfNeeded()
   await expect(phoneLink).toBeInViewport()
   await phone.close()

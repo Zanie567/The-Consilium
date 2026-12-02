@@ -72,7 +72,7 @@ export function DistributionBars({ values, unitLabel, actualValue = null }: Prop
           <span className="w-28 shrink-0 text-right text-[var(--fg-faint)] tabular-nums">
             {fmt(b.from)} to {fmt(b.to)}
           </span>
-          <div className="flex-1 h-5 rounded-sm bg-[var(--bg-subtle)] overflow-hidden">
+          <div className="flex-1 h-5 bg-[var(--bg-subtle)] overflow-hidden">
             <div
               className={b.hasActual ? 'h-full bg-gold' : 'h-full bg-gold/40'}
               style={{ width: `${maxCount === 0 ? 0 : (b.count / maxCount) * 100}%` }}
@@ -81,7 +81,7 @@ export function DistributionBars({ values, unitLabel, actualValue = null }: Prop
           <span className="w-10 shrink-0 text-[var(--fg-muted)] tabular-nums">{b.count}</span>
         </div>
       ))}
-      <p className="text-[11px] text-[var(--fg-faint)] pt-1">
+      <p className="text-meta text-[var(--fg-faint)] pt-1">
         Counts of predictions per range, in {unitLabel}.
         {actualValue !== null ? ' The solid bar contains the actual value.' : ''}
       </p>

@@ -32,9 +32,10 @@ const MARKETS_REFRESH_MS = 15 * 60 * 1000
 
 type Dir = 'up' | 'down' | 'flat'
 
-const UP_COLOR = '#22c55e'
-const DOWN_COLOR = '#ef4444'
-const FLAT_COLOR = '#9ca3af'
+// Theme tokens (globals.css) chosen to pass AA on the page background in both themes.
+const UP_COLOR = 'var(--ticker-pos)'
+const DOWN_COLOR = 'var(--ticker-neg)'
+const FLAT_COLOR = 'var(--fg-faint)'
 
 function arrowColor(d: Dir) {
   if (d === 'up') return UP_COLOR
@@ -103,56 +104,36 @@ export function buildDisplayItems(
   return items
 }
 
-function Separator() {
-  return (
-    <span
-      className="shrink-0 select-none px-3 text-[var(--fg-faint)]"
-      aria-hidden
-      style={{ fontSize: '10px' }}
-    >
-      ·
-    </span>
-  )
-}
-
 function Item({ item }: { item: DisplayItem }) {
   const color = arrowColor(item.direction)
   const arrowIdx = item.value.lastIndexOf('  ')
   const mainText = arrowIdx >= 0 ? item.value.slice(0, arrowIdx) : item.value
-  const arrowText = arrowIdx >= 0 ? item.value.slice(arrowIdx) : ''
+  const arrowText = arrowIdx >= 0 ? item.value.slice(arrowIdx).trim() : ''
+  const glyph = arrowText.slice(0, 1)
+  const change = arrowText.slice(1)
 
   return (
-    <span className="flex items-center shrink-0">
-      <span
-        className="whitespace-nowrap"
-        style={{ fontSize: '12px', letterSpacing: '0.02em' }}
-      >
-        <span className="text-[var(--fg)]">{item.label}  {mainText}</span>
-        {arrowText && (
-          <span style={{ color }} aria-hidden>
-            {arrowText}
+    <li className="shrink-0 whitespace-nowrap">
+      <span className="text-[var(--fg-muted)]">{item.label}</span>{' '}
+      <span className="text-[var(--fg)] tabular-nums">{mainText}</span>
+      {arrowText && (
+        <>
+          {' '}
+          <span style={{ color }} className="tabular-nums">
+            {/* The triangle is a picture of the direction; say it in words for screen readers. */}
+            <span aria-hidden>{glyph}</span>
+            <span className="sr-only">{item.direction === 'up' ? 'up' : item.direction === 'down' ? 'down' : 'unchanged'}</span>
+            {change}
           </span>
-        )}
-      </span>
-      <Separator />
-    </span>
+        </>
+      )}
+    </li>
   )
 }
 
 export function EconomicTicker() {
   const [quotes, setQuotes] = useState<MarketQuote[]>([])
   const [observations, setObservations] = useState<MacroObservation[]>([])
-  const [paused, setPaused] = useState(false)
-  const [prefersReduced, setPrefersReduced] = useState(false)
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setPrefersReduced(mq.matches)
-    const handler = (e: MediaQueryListEvent) => setPrefersReduced(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
-
   // Market quotes move through the day; macro observations are published at
   // most daily, so they are read once per page rather than polled.
   useEffect(() => {
@@ -187,90 +168,21 @@ export function EconomicTicker() {
 
   const items = buildDisplayItems(quotes, observations)
 
-  const wrapperStyle: React.CSSProperties = {
-    background: 'var(--bg-subtle)',
-    height: '30px',
-    display: 'flex',
-    alignItems: 'center',
-    width: '100%',
-    overflow: 'hidden',
-    borderBottom: '1px solid var(--border)',
-  }
-
-  const label = (
-    <div
-      aria-hidden
-      style={{
-        flexShrink: 0,
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 12px',
-        height: '100%',
-        borderRight: '1px solid var(--border)',
-        color: 'var(--fg-faint)',
-        fontSize: '10px',
-        fontWeight: 700,
-        letterSpacing: '0.12em',
-        textTransform: 'uppercase',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      MARKETS
-    </div>
-  )
-
-  if (prefersReduced) {
-    return (
-      <div
-        role="region"
-        aria-label="Economic data ticker"
-        style={wrapperStyle}
-      >
-        {label}
-        <div
-          style={{ flex: 1, overflowX: 'auto', display: 'flex', alignItems: 'center', scrollbarWidth: 'none' }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', minWidth: 'max-content' }}>
-            {items.map((item) => <Item key={item.key} item={item} />)}
-          </div>
-        </div>
-      </div>
-    )
-  }
-
+  // A still row of figures, like a paper's markets box. It used to scroll as a marquee, which
+  // keyboard and touch readers could not pause (WCAG 2.2.2) and which signalled "live" without
+  // the figures being any more current. Narrow screens scroll it sideways by hand.
   return (
-    <div
-      role="marquee"
-      aria-label="Economic data ticker"
-      style={wrapperStyle}
-      // Hover-to-pause is for a real mouse only. A tap on a touchscreen sends a
-      // compatibility mouseenter with no mouseleave to follow (iOS Safari), which
-      // used to freeze the ticker until the page was reloaded.
-      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setPaused(true) }}
-      onPointerLeave={(e) => { if (e.pointerType === 'mouse') setPaused(false) }}
-    >
-      {label}
-      <div style={{ flex: 1, overflow: 'hidden', height: '100%', display: 'flex', alignItems: 'center' }}>
-        {/* The animation starts only once there is something to scroll, so the
-            -50% loop distance is never resolved against an empty, 0px track. */}
-        {items.length > 0 && <div
-          style={{
-            display: 'flex',
-            width: 'max-content',
-            animation: 'consilium-ticker 60s linear infinite',
-            animationPlayState: paused ? 'paused' : 'running',
-            willChange: 'transform',
-          }}
-        >
-          {/* Copy 1 - readable by screen readers */}
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+    <div role="region" aria-label="Economic data ticker" className="page-wrap">
+      {/* `relative` makes the scroller the containing block of the items' sr-only words (which are
+          absolutely positioned). Without it they escaped the scroller and widened the whole page in
+          mobile WebKit (tests/e2e/wf-ticker.spec.ts, iPhone at 375px). */}
+      <div data-ticker-scroller className="relative overflow-x-auto border-b border-[var(--rule)] [scrollbar-width:none]">
+        <div className="flex w-max items-baseline gap-4 py-2 font-sans text-[length:var(--step--1)]">
+          <span className="shrink-0 font-semibold text-[var(--fg)]">Markets</span>
+          <ul className="flex items-baseline gap-5">
             {items.map((item) => <Item key={item.key} item={item} />)}
-          </div>
-          {/* Copy 2 - seamless loop duplicate */}
-          <div style={{ display: 'flex', alignItems: 'center' }} aria-hidden>
-            {items.map((item) => <Item key={`d-${item.key}`} item={item} />)}
-          </div>
-        </div>}
+          </ul>
+        </div>
       </div>
     </div>
   )

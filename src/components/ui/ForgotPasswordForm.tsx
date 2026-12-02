@@ -29,8 +29,8 @@ export function ForgotPasswordForm() {
 
   if (submitted) {
     return (
-      <div className="bg-white/5 border border-cream/10 p-8 text-center">
-        <p className="text-cream text-sm leading-relaxed">
+      <div className="border-t border-rule-strong pt-6">
+        <p className="text-ink text-ui leading-relaxed">
           If an account with that email exists, we&apos;ve sent a reset link. Check your inbox.
         </p>
       </div>
@@ -38,23 +38,24 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white/5 border border-cream/10 p-8 space-y-5">
-      <p className="text-cream/60 text-sm">
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <p className="text-muted text-ui">
         Enter your email and we&apos;ll send you a link to reset your password.
       </p>
 
-      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="form-error">{error}</p>}
 
       <div>
-        <label className="block text-cream/70 text-xs font-bold uppercase tracking-widest mb-2">
+        <label htmlFor="forgot-email" className="form-label mb-2">
           Email
         </label>
         <input
+            id="forgot-email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="w-full bg-white/10 border border-cream/20 px-4 py-3 text-cream text-base sm:text-sm placeholder:text-cream/30 focus:outline-none focus:border-gold transition-colors"
+          className="field w-full"
           placeholder="you@example.com"
         />
       </div>
@@ -62,7 +63,7 @@ export function ForgotPasswordForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-gold text-navy py-3 text-sm font-bold uppercase tracking-widest hover:bg-gold/90 transition-colors disabled:opacity-60"
+        className="button button--primary w-full disabled:opacity-60"
       >
         {loading ? 'Sending...' : 'Send Reset Link'}
       </button>

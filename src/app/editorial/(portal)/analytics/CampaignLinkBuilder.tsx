@@ -44,7 +44,7 @@ export function CampaignLinkBuilder({ articles }: {
 
   const slug = (raw: string) => raw.toLowerCase().trim().replace(/\s+/g, '_')
   const url = createCampaignUrl(path, source === 'other' ? slug(customSource) : source, medium, slug(campaign), slug(content))
-  const fieldClass = 'w-full bg-[var(--bg-elevated)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--fg)] focus:outline-none focus:border-gold'
+  const fieldClass = 'w-full border border-rule px-3 py-2 text-sm text-[var(--fg)] focus:outline-none focus:border-ink'
   const onSource = (next: string) => {
     const option = SOURCE_OPTIONS.find(item => item.value === next)
     setSource(next)
@@ -63,14 +63,14 @@ export function CampaignLinkBuilder({ articles }: {
 
   return (
     <div className="p-6 space-y-4">
-      <p className="text-xs text-[var(--fg-muted)]">
+      <p className="text-meta text-[var(--fg-muted)]">
         Generate a separate URL for every promotion. Use lowercase identifiers such as
         <span className="font-semibold"> week_02</span> and <span className="font-semibold">story_01</span>.
         Do not enter names, email addresses or other personal information.
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <label className="space-y-1 text-xs text-[var(--fg-muted)]">
-          <span className="font-semibold uppercase tracking-wide">Destination</span>
+        <label className="space-y-1 text-meta text-[var(--fg-muted)]">
+          <span className="font-semibold">Destination</span>
           <select className={fieldClass} value={path} onChange={e => {setPath(e.target.value);setCopied(false)}}>
             <option value="/">Homepage</option>
             {articles.map(article => (
@@ -78,28 +78,28 @@ export function CampaignLinkBuilder({ articles }: {
             ))}
           </select>
         </label>
-        <label className="space-y-1 text-xs text-[var(--fg-muted)]">
-          <span className="font-semibold uppercase tracking-wide">Platform / source</span>
+        <label className="space-y-1 text-meta text-[var(--fg-muted)]">
+          <span className="font-semibold">Platform / source</span>
           <select className={fieldClass} value={source} onChange={e => onSource(e.target.value)}>
             {SOURCE_OPTIONS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
           </select>
         </label>
         {source === 'other' && (
-          <label className="space-y-1 text-xs text-[var(--fg-muted)]">
-            <span className="font-semibold uppercase tracking-wide">Partner / custom source</span>
+          <label className="space-y-1 text-meta text-[var(--fg-muted)]">
+            <span className="font-semibold">Partner / custom source</span>
             <input className={fieldClass} value={customSource} maxLength={64}
               onChange={e => {setCustomSource(e.target.value);setCopied(false)}}
               placeholder="edinburgh_econsoc" />
           </label>
         )}
-        <label className="space-y-1 text-xs text-[var(--fg-muted)]">
-          <span className="font-semibold uppercase tracking-wide">Campaign name</span>
+        <label className="space-y-1 text-meta text-[var(--fg-muted)]">
+          <span className="font-semibold">Campaign name</span>
           <input className={fieldClass} value={campaign} maxLength={64}
             onChange={e => {setCampaign(e.target.value);setCopied(false)}}
             placeholder="weekly_edition_02" />
         </label>
-        <label className="space-y-1 text-xs text-[var(--fg-muted)]">
-          <span className="font-semibold uppercase tracking-wide">Post / creative (optional)</span>
+        <label className="space-y-1 text-meta text-[var(--fg-muted)]">
+          <span className="font-semibold">Post / creative (optional)</span>
           <input className={fieldClass} value={content} maxLength={64}
             onChange={e => {setContent(e.target.value);setCopied(false)}}
             placeholder="sanctions_story_01" />
@@ -107,14 +107,14 @@ export function CampaignLinkBuilder({ articles }: {
       </div>
       {url ? (
         <div className="space-y-2">
-          <p className="font-mono text-xs break-all p-3 bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)]">{url}</p>
+          <p className="font-mono text-meta break-all p-3 bg-[var(--bg-subtle)] border border-rule text-[var(--fg)]">{url}</p>
           <button type="button" onClick={copy}
-            className="bg-navy text-gold px-4 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-navy-dark">
+            className="button--primary px-4 py-2.5 text-meta font-semibold">
             {copied ? 'Copied link' : 'Copy campaign link'}
           </button>
         </div>
       ) : (
-        <p className="text-xs text-[var(--fg-faint)]">
+        <p className="text-meta text-[var(--fg-faint)]">
           Enter a campaign name using letters, numbers, underscores or hyphens to generate a shareable link.
         </p>
       )}

@@ -55,22 +55,22 @@ export function EditorialLoginForm() {
   if (showReset) {
     return (
       <div className="space-y-4">
-        {error && <p role="alert" className="text-red-400 text-xs bg-red-500/10 border border-red-500/20 px-4 py-3">{error}</p>}
+        {error && <p role="alert" className="form-error">{error}</p>}
         {resetSent ? (
           <div className="text-center">
-            <p className="text-cream/70 text-sm mb-4">
+            <p className="text-muted text-ui mb-4">
               If that email is registered, you&apos;ll receive a reset link shortly.
             </p>
             <button
               onClick={() => { setShowReset(false); setResetSent(false); setError('') }}
-              className="text-gold text-xs hover:underline"
+              className="text-link text-meta"
             >
-              ← Back to login
+              Back to sign in
             </button>
           </div>
         ) : (
           <form onSubmit={handleReset} className="space-y-4">
-            <p className="text-cream/60 text-xs text-center mb-2">
+            <p className="text-muted text-meta text-center mb-2">
               Enter your editorial email address.
             </p>
             <input
@@ -79,21 +79,21 @@ export function EditorialLoginForm() {
               value={resetEmail}
               onChange={(e) => setResetEmail(e.target.value)}
               placeholder="your@email.com"
-              className="w-full bg-white/5 border border-white/10 focus:border-gold px-4 py-2.5 text-cream text-sm outline-none transition-colors"
+              className="field w-full"
             />
             <button
               type="submit"
               disabled={resetLoading}
-              className="w-full bg-gold text-navy py-2.5 text-sm font-bold uppercase tracking-widest hover:bg-gold/90 transition-colors disabled:opacity-60"
+              className="button button--primary w-full disabled:opacity-60"
             >
               {resetLoading ? 'Sending…' : 'Send Reset Link'}
             </button>
             <button
               type="button"
               onClick={() => { setShowReset(false); setError('') }}
-              className="w-full text-cream/40 text-xs hover:text-cream/70 transition-colors"
+              className="w-full text-muted text-meta underline hover:text-ink"
             >
-              ← Back to login
+              Back to sign in
             </button>
           </form>
         )}
@@ -104,12 +104,12 @@ export function EditorialLoginForm() {
   return (
     <form onSubmit={handleLogin} className="space-y-4">
       {error && (
-        <p role="alert" className="text-red-400 text-xs bg-red-500/10 border border-red-500/20 px-4 py-3 text-center">
+        <p role="alert" className="form-error">
           {error}
         </p>
       )}
       <div>
-        <label htmlFor="editorial-login-email" className="block text-cream/50 text-xs uppercase tracking-widest mb-1.5">
+        <label htmlFor="editorial-login-email" className="form-label mb-1.5">
           Email
         </label>
         <input
@@ -118,12 +118,12 @@ export function EditorialLoginForm() {
           required
           value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })}
-          className="w-full bg-white/5 border border-white/10 focus:border-gold px-4 py-2.5 text-cream text-sm outline-none transition-colors"
+          className="field w-full"
           placeholder="your@email.com"
         />
       </div>
       <div>
-        <label htmlFor="editorial-login-password" className="block text-cream/50 text-xs uppercase tracking-widest mb-1.5">
+        <label htmlFor="editorial-login-password" className="form-label mb-1.5">
           Password
         </label>
         <input
@@ -132,13 +132,13 @@ export function EditorialLoginForm() {
           required
           value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })}
-          className="w-full bg-white/5 border border-white/10 focus:border-gold px-4 py-2.5 text-cream text-sm outline-none transition-colors"
+          className="field w-full"
         />
       </div>
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-gold text-navy py-2.5 text-sm font-bold uppercase tracking-widest hover:bg-gold/90 transition-colors disabled:opacity-60"
+        className="button button--primary w-full disabled:opacity-60"
       >
         {loading ? 'Signing in…' : 'Sign In'}
       </button>
@@ -146,7 +146,7 @@ export function EditorialLoginForm() {
         <button
           type="button"
           onClick={() => { setShowReset(true); setError('') }}
-          className="text-cream/30 text-xs hover:text-cream/60 transition-colors"
+          className="text-muted text-meta underline hover:text-ink"
         >
           Forgot password?
         </button>

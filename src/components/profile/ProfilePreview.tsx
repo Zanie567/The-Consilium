@@ -21,11 +21,11 @@ function Avatar({ image, name, size }: { image: string | null; name: string; siz
       alt=""
       width={size === 'lg' ? 80 : 56}
       height={size === 'lg' ? 80 : 56}
-      className={`${box} shrink-0 rounded-full object-cover ring-2 ring-gold/40`}
+      className={`${box} shrink-0 object-cover`}
     />
   ) : (
-    <div className={`flex ${box} shrink-0 items-center justify-center rounded-full bg-gold/20 ring-2 ring-gold/40`}>
-      <span className={`${size === 'lg' ? 'text-2xl' : 'text-lg'} font-bold text-gold`} style={{ fontFamily: 'var(--font-serif)' }}>
+    <div className={`flex ${box} shrink-0 items-center justify-center`}>
+      <span className={`${size === 'lg' ? 'text-2xl' : 'text-lg'} font-bold text-accent-ink`} style={{ fontFamily: 'var(--font-serif)' }}>
         {getInitials(name)}
       </span>
     </div>
@@ -46,28 +46,27 @@ export function ProfilePreview({ preview, titles, fallbackLabel, unsaved }: Prop
 
   return (
     <div aria-label="Preview of your public profile" role="group" className="space-y-4">
-      <div className="border border-gold/25 bg-navy p-5 sm:p-6">
+      <div className="border-t border-rule-strong pt-5">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-[0.6rem] font-bold uppercase tracking-[0.3em] text-cream/40">Author page</p>
-          <p className={`text-[0.6rem] font-bold uppercase tracking-[0.2em] ${unsaved ? 'text-amber-300' : 'text-cream/40'}`} data-testid="preview-status">
+          <p className="text-meta text-muted">Author page</p>
+          <p className={`text-meta ${unsaved ? 'font-semibold text-warn' : 'text-muted'}`} data-testid="preview-status">
             {status}
           </p>
         </div>
         <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
           <Avatar image={preview.author.image} name={authorName} size="lg" />
           <div className="min-w-0 flex-1">
-            <p className="mb-1.5 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-gold/70 [overflow-wrap:anywhere]">
+            <p className="kicker mb-1.5 [overflow-wrap:anywhere]">
               {label}
             </p>
             <p
-              className="mb-2 text-2xl font-bold leading-tight text-cream [overflow-wrap:anywhere]"
-              style={{ fontFamily: 'var(--font-serif)' }}
+              className="mb-2 text-2xl font-semibold leading-tight text-ink [overflow-wrap:anywhere] font-serif"
               data-testid="preview-author-name"
             >
               {authorName}
             </p>
             {preview.author.bio && (
-              <p className="whitespace-pre-line text-sm leading-relaxed text-cream/65 [overflow-wrap:anywhere]" data-testid="preview-author-bio">
+              <p className="whitespace-pre-line text-ui leading-relaxed text-muted [overflow-wrap:anywhere]" data-testid="preview-author-bio">
                 {preview.author.bio}
               </p>
             )}
@@ -76,21 +75,21 @@ export function ProfilePreview({ preview, titles, fallbackLabel, unsaved }: Prop
       </div>
 
       {card && (
-        <div className="border border-[var(--border)] bg-[var(--bg-elevated)] p-4" data-testid="preview-team-card">
+        <div className="border border-rule p-4" data-testid="preview-team-card">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-[0.6rem] font-bold uppercase tracking-[0.3em] text-[var(--fg-faint)]">Our Team card</p>
-            <p className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-[var(--fg-faint)]">
+            <p className="text-meta font-bold text-[var(--fg-faint)]">Our Team card</p>
+            <p className="text-meta font-bold text-[var(--fg-faint)]">
               {card.onPublicPage ? 'On the Our Team page' : 'Not on the Our Team page'}
             </p>
           </div>
           <div className="flex items-start gap-3">
             <Avatar image={card.image} name={card.name ?? 'Your name'} size="sm" />
             <div className="min-w-0">
-              <p className="font-bold text-[var(--fg)] [overflow-wrap:anywhere]" style={{ fontFamily: 'var(--font-serif)' }}>
+              <p className="font-bold text-[var(--fg)] [overflow-wrap:anywhere] font-serif">
                 {card.name ?? 'Your name'}
               </p>
               {card.positionLabel && (
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gold">{card.positionLabel}</p>
+                <p className="text-meta font-bold text-accent-ink">{card.positionLabel}</p>
               )}
               <p className="mt-1 line-clamp-4 whitespace-pre-line text-xs text-[var(--fg-muted)] [overflow-wrap:anywhere]" data-testid="preview-team-bio">
                 {card.bio ?? 'No biography: the card cannot appear without one.'}

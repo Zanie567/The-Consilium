@@ -38,7 +38,7 @@ export function ArticleEditorMobileSettings({ editor, coverFileRef }: ArticleEdi
         role="dialog"
         aria-modal="true"
         aria-label="Document settings"
-        className="min-[1100px]:hidden fixed inset-x-0 bottom-0 z-[206] bg-[var(--bg-elevated)] rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]"
+        className="min-[1100px]:hidden fixed inset-x-0 bottom-0 z-[206] bg-[var(--bg-elevated)] overflow-hidden flex flex-col max-h-[82vh]"
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
             event.preventDefault()
@@ -62,11 +62,11 @@ export function ArticleEditorMobileSettings({ editor, coverFileRef }: ArticleEdi
           <div className="w-10 h-1 rounded-full bg-[var(--border)]" />
         </div>
 
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-rule shrink-0">
           <span className="text-sm font-semibold text-[var(--fg)]">Document settings</span>
           <button
             onClick={() => editor.actions.setSettingsOpen(false)}
-            className="text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors p-1.5 rounded-md hover:bg-[var(--bg-subtle)] active:scale-[0.92]"
+            className="text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors p-1.5 hover:bg-[var(--bg-subtle)]"
             aria-label="Close settings"
           >
             <X size={16} />

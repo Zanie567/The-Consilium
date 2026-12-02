@@ -14,7 +14,7 @@ export function GrowthSettings() {
   return (
     <form
       aria-busy={loading}
-      className="border border-[var(--border)] p-5 mb-6 space-y-3"
+      className="border border-rule p-5 mb-6 space-y-3"
       onSubmit={async (event) => {
         event.preventDefault()
         if (loading) return
@@ -43,11 +43,11 @@ export function GrowthSettings() {
           onChange={(event) => setUrl(event.target.value)}
           placeholder="https://www.linkedin.com/company/…"
           maxLength={500}
-          className="block w-full border border-[var(--border)] bg-[var(--bg)] p-2 mt-2"
+          className="block w-full border border-rule bg-[var(--bg)] p-2 mt-2"
         />
       </label>
-      <p className="text-xs">Leave empty to hide the publication LinkedIn link.</p>
-      <button type="submit" disabled={loading} className="border border-[var(--border)] p-2">
+      <p className="text-meta">Leave empty to hide the publication LinkedIn link.</p>
+      <button type="submit" disabled={loading} className="border border-rule p-2">
         {loading ? 'Loading…' : 'Save publication links'}
       </button>
       <p role="status" className="text-sm">

@@ -81,7 +81,7 @@ export function TestingControls({ banner = false, testing, ordinaryRole }: { ban
           const menu = buildNav({ role }).flatMap((g) => g.items).map((i) => i.label)
           const active = testing?.persona === persona
           return <div key={persona} className={`border p-4 ${active ? 'border-gold' : 'border-[var(--border)]'}`} aria-current={active ? 'true' : undefined}>
-            <h3 className="text-sm font-bold uppercase tracking-widest">{TEST_PERSONA_LABELS[persona]}{active && <span className="ml-2 text-gold">· active</span>}</h3>
+            <h3 className="text-sm font-bold">{TEST_PERSONA_LABELS[persona]}{active && <span className="ml-2 text-accent-ink">· active</span>}</h3>
             <p className="mt-1 text-sm opacity-80">{blurb}</p>
             <p className="mt-2 text-xs opacity-70">Should see in the menu: {menu.join(', ')}</p>
             <button disabled={!ready || busy} className="mt-3 underline p-1 disabled:opacity-50" onClick={() => change(persona)}>Test as {TEST_PERSONA_LABELS[persona]}</button>

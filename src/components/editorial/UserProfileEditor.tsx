@@ -5,14 +5,11 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { format } from 'date-fns'
 import Link from 'next/link'
 import Image from 'next/image'
-import {
-  Save, KeyRound, PowerOff, Mail, ExternalLink,
-  ChevronLeft, Check, AlertCircle, Pencil, X,
-} from 'lucide-react'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { DisplayTitlesPicker } from '@/components/profile/DisplayTitlesPicker'
 import { apiRequest, asApiError } from '@/lib/apiClient'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { roleLabel } from '@/lib/roleLabel'
 
 interface Category { id: string; name: string; slug: string }
 
@@ -50,10 +47,10 @@ interface Props {
 
 const STATUS_STYLE: Record<string, string> = {
   DRAFT: 'bg-[var(--bg-subtle)] text-[var(--fg-faint)]',
-  PENDING_REVIEW: 'bg-amber-500/10 text-amber-600',
-  PUBLISHED: 'bg-emerald-500/10 text-emerald-600',
-  SCHEDULED: 'bg-blue-500/10 text-blue-600',
-  REJECTED: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+  PENDING_REVIEW: 'text-warn',
+  PUBLISHED: 'text-ok',
+  SCHEDULED: 'text-info',
+  REJECTED: 'text-warn',
   ARCHIVED: 'bg-[var(--bg-subtle)] text-[var(--fg-faint)]',
 }
 
@@ -62,10 +59,9 @@ const ROLE_OPTIONS = ['ADMIN', 'EDITOR', 'WRITER', 'GROWTH', 'READER'] as const
 // ── Toast ─────────────────────────────────────────────────────────────────────
 function Toast({ msg, ok }: { msg: string; ok: boolean }) {
   return (
-    <div role={ok ? 'status' : 'alert'} className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-2 px-4 py-3 shadow-xl text-xs font-semibold ${
-      ok ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'
+    <div role={ok ? 'status' : 'alert'} className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-2 px-4 py-3 text-meta font-semibold ${
+      ok ? 'bg-[#1d6b3a] text-white' : 'bg-[#9b1c1c] text-white'
     }`}>
-      {ok ? <Check size={14} /> : <AlertCircle size={14} />}
       {msg}
     </div>
   )
@@ -103,7 +99,7 @@ function EditableField({
 
   return (
     <div>
-      <p className="text-[var(--fg-faint)] text-[10px] uppercase tracking-wider mb-1">{label}</p>
+      <p className="text-[var(--fg-faint)] text-meta mb-1">{label}</p>
       {editing ? (
         <div className="flex items-center gap-2">
           <input
@@ -114,26 +110,20 @@ function EditableField({
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') cancel() }}
             autoFocus
-            className="flex-1 bg-[var(--bg)] border border-gold/60 px-3 py-1.5 text-[var(--fg)] text-sm focus:outline-none focus:border-gold"
+            className="flex-1 bg-[var(--bg)] border border-rule px-3 py-1.5 text-[var(--fg)] text-sm focus:outline-none focus:border-ink"
           />
-          <button onClick={save} disabled={saving} aria-label="Save" className="p-1.5 text-emerald-600 hover:text-emerald-500 transition-colors disabled:opacity-60">
-            <Save size={14} />
-          </button>
-          <button onClick={cancel} disabled={saving} aria-label="Cancel" className="p-1.5 text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors">
-            <X size={14} />
-          </button>
+          <button onClick={save} disabled={saving} aria-label="Save" className="p-1.5 text-ok hover:text-ok transition-colors disabled:opacity-60">Save</button>
+          <button onClick={cancel} disabled={saving} aria-label="Cancel" className="p-1.5 text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors">Cancel</button>
         </div>
       ) : (
         <div className="flex items-center gap-2 group">
           <p className="text-[var(--fg)] text-sm flex-1 break-all">{value || <span className="text-[var(--fg-faint)] italic">Not set</span>}</p>
-          {hint && <p className="text-[var(--fg-faint)] text-[10px]">{hint}</p>}
+          {hint && <p className="text-[var(--fg-faint)] text-meta">{hint}</p>}
           <button
             onClick={() => { setDraft(value); setEditing(true) }}
             aria-label={`Edit ${label}`}
-            className="flex h-8 w-8 shrink-0 items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 text-[var(--fg-faint)] hover:text-gold transition-all"
-          >
-            <Pencil size={13} />
-          </button>
+            className="flex h-8 shrink-0 items-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 text-[var(--fg-faint)] hover:text-ink transition-all"
+          >Edit</button>
         </div>
       )}
     </div>
@@ -245,7 +235,7 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
       <ConfirmDialog
         open={pendingRole !== null}
         title={`Change ${user.name ?? user.email}'s role?`}
-        message={`Access changes immediately from ${user.role} to ${pendingRole}.`}
+        message={`Access changes immediately from ${roleLabel(user.role)} to ${pendingRole ? roleLabel(pendingRole) : ""}.`}
         confirmLabel={`Change to ${pendingRole}`}
         busy={loading === 'role'}
         tone={pendingRole === 'ADMIN' ? 'danger' : 'default'}
@@ -259,9 +249,9 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
       />
 
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-xs text-[var(--fg-faint)] mb-6">
-        <Link href="/editorial/users" className="flex items-center gap-1 hover:text-gold transition-colors">
-          <ChevronLeft size={13} />
+      <div className="flex items-center gap-2 text-meta text-[var(--fg-faint)] mb-6">
+        <Link href="/editorial/users" className="flex items-center gap-1 hover:text-ink transition-colors">
+          
           User Management
         </Link>
         <span>/</span>
@@ -274,42 +264,39 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
         <div className="lg:col-span-1 space-y-4">
 
           {/* Photo + name card */}
-          <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 text-center">
+          <div className="border border-rule p-6 text-center">
             {user.image ? (
               <Image
                 src={user.image}
                 alt={user.name ?? ''}
                 width={88}
                 height={88}
-                className="rounded-full object-cover ring-2 ring-gold/30 mx-auto mb-4"
+                className="object-cover ring-2 ring-ink mx-auto mb-4"
               />
             ) : (
-              <div className="w-20 h-20 rounded-full bg-navy flex items-center justify-center mx-auto mb-4 ring-2 ring-gold/20">
-                <span className="text-gold text-2xl font-bold" style={{ fontFamily: 'var(--font-serif)' }}>
+              <div className="w-20 h-20 rounded-full bg-navy flex items-center justify-center mx-auto mb-4 ring-2 ring-ink">
+                <span className="text-accent-ink text-2xl font-semibold font-serif">
                   {initials}
                 </span>
               </div>
             )}
             <p
-              className="text-[var(--fg)] font-bold text-lg leading-tight mb-0.5"
-              style={{ fontFamily: 'var(--font-serif)' }}
+              className="text-[var(--fg)] font-semibold text-lg leading-tight mb-0.5 font-serif"
             >
               {user.name}
             </p>
-            <p className="text-[var(--fg-faint)] text-xs">{user.email}</p>
+            <p className="text-[var(--fg-faint)] text-meta">{user.email}</p>
             <div className="mt-3 flex items-center justify-center gap-2">
-              <span className={`text-xs font-bold px-2 py-0.5 ${user.isActive ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-500'}`}>
+              <span className={`text-meta font-semibold px-2 py-0.5 ${user.isActive ? 'text-ok' : 'text-error'}`}>
                 {user.isActive ? 'Active' : 'Deactivated'}
               </span>
-              <span className="text-xs font-bold px-2 py-0.5 bg-gold/10 text-gold">
-                {user.role}
-              </span>
+              <span className="text-meta text-muted">{roleLabel(user.role)}</span>
             </div>
           </div>
 
           {/* Profile fields */}
-          <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5 space-y-4">
-            <p className="text-[0.65rem] font-bold text-[var(--fg-faint)] uppercase tracking-widest">
+          <div className="border border-rule p-5 space-y-4">
+            <p className="text-meta font-semibold text-[var(--fg-faint)]">
               Profile Details
             </p>
             <EditableField label="Full Name" value={user.name ?? ''} onSave={saveField('name')} />
@@ -321,19 +308,19 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
               hint={`/author/${authorSlug}`}
             />
             <div>
-              <p className="text-[var(--fg-faint)] text-[10px] uppercase tracking-wider mb-1">Photo URL</p>
+              <p className="text-[var(--fg-faint)] text-meta mb-1">Photo URL</p>
               <EditableField label="Photo URL" value={user.image ?? ''} onSave={saveField('image')} />
             </div>
 
             {/* Role selector */}
             <div>
-              <p className="text-[var(--fg-faint)] text-[10px] uppercase tracking-wider mb-1.5">Role</p>
+              <p className="text-[var(--fg-faint)] text-meta mb-1.5">Role</p>
               <select
                 value={user.role}
                 onChange={(e) => setPendingRole(e.target.value)}
                 aria-label="Role"
                 disabled={loading === 'role'}
-                className="w-full bg-[var(--bg)] border border-[var(--border)] px-3 py-2 text-[var(--fg)] text-sm focus:outline-none focus:border-gold disabled:opacity-60"
+                className="w-full bg-[var(--bg)] border border-rule px-3 py-2 text-[var(--fg)] text-sm focus:outline-none focus:border-ink disabled:opacity-60"
               >
                 {ROLE_OPTIONS.map((r) => (
                   <option key={r} value={r}>{r}</option>
@@ -348,16 +335,16 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
                 type="button"
                 onClick={saveTitles}
                 disabled={!titlesChanged || loading === 'titles'}
-                className="mt-2 flex items-center gap-2 bg-gold px-4 py-2 text-xs font-bold uppercase tracking-widest text-navy transition-colors hover:bg-gold/90 disabled:opacity-50"
+                className="button--primary mt-2 flex items-center gap-2 px-4 py-2 text-meta font-semibold transition-colors disabled:opacity-50"
               >
-                <Save size={13} /> {loading === 'titles' ? 'Saving...' : 'Save titles'}
+                 {loading === 'titles' ? 'Saving...' : 'Save titles'}
               </button>
             </div>
 
             {/* Category assignments (editor only) */}
             {(user.role === 'EDITOR' || user.role === 'ADMIN') && categories.length > 0 && (
               <div>
-                <p className="text-[var(--fg-faint)] text-[10px] uppercase tracking-wider mb-2">
+                <p className="text-[var(--fg-faint)] text-meta mb-2">
                   Assigned Categories
                 </p>
                 <div className="flex flex-wrap gap-2 mb-2">
@@ -371,16 +358,16 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
                             e.target.checked ? [...prev, cat.id] : prev.filter((id) => id !== cat.id)
                           )
                         }}
-                        className="accent-gold"
+                        className="accent-navy"
                       />
-                      <span className="text-xs text-[var(--fg-muted)]">{cat.name}</span>
+                      <span className="text-meta text-[var(--fg-muted)]">{cat.name}</span>
                     </label>
                   ))}
                 </div>
                 <button
                   onClick={() => saveCategories(selectedCats)}
                   disabled={loading === 'cats'}
-                  className="text-xs text-gold hover:underline disabled:opacity-60"
+                  className="text-meta text-accent-ink hover:underline disabled:opacity-60"
                 >
                   {loading === 'cats' ? 'Saving…' : 'Save categories'}
                 </button>
@@ -389,8 +376,8 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
           </div>
 
           {/* Bio */}
-          <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5">
-            <p className="text-[0.65rem] font-bold text-[var(--fg-faint)] uppercase tracking-widest mb-3">
+          <div className="border border-rule p-5">
+            <p className="text-meta font-semibold text-[var(--fg-faint)] mb-3">
               Bio
             </p>
             <textarea
@@ -400,14 +387,14 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
               onBlur={() => { if (bioDraft !== (user.bio ?? '')) void saveField('bio')(bioDraft) }}
               rows={4}
               placeholder="Short biography shown on their public author page…"
-              className="w-full bg-[var(--bg)] border border-[var(--border)] px-3 py-2.5 text-[var(--fg)] text-sm focus:outline-none focus:border-gold resize-none"
+              className="w-full bg-[var(--bg)] border border-rule px-3 py-2.5 text-[var(--fg)] text-sm focus:outline-none focus:border-ink resize-none"
             />
-            <p className="text-[var(--fg-faint)] text-[10px] mt-1.5">Changes save when you click away.</p>
+            <p className="text-[var(--fg-faint)] text-meta mt-1.5">Changes save when you click away.</p>
           </div>
 
           {/* Account actions */}
-          <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5 space-y-3">
-            <p className="text-[0.65rem] font-bold text-[var(--fg-faint)] uppercase tracking-widest mb-1">
+          <div className="border border-rule p-5 space-y-3">
+            <p className="text-meta font-semibold text-[var(--fg-faint)] mb-1">
               Account Actions
             </p>
 
@@ -423,13 +410,13 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
               <button
                 onClick={toggleActive}
                 disabled={loading === 'active'}
-                className={`w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors disabled:opacity-60 ${
+                className={`w-full flex items-center gap-2 px-4 py-2.5 text-meta font-semibold transition-colors disabled:opacity-60 ${
                   user.isActive
-                    ? 'border border-amber-500/40 text-amber-600 hover:bg-amber-500/10'
-                    : 'border border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10'
+                    ? 'border border-warn text-warn hover:bg-wash'
+                    : 'border border-ok text-ok hover:bg-wash'
                 }`}
               >
-                <PowerOff size={13} />
+                
                 {loading === 'active' ? 'Updating…' : user.isActive ? 'Deactivate Account' : 'Reactivate Account'}
               </button>
             </Tooltip>
@@ -439,9 +426,9 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
               <button
                 onClick={sendResetEmail}
                 disabled={loading === 'email'}
-                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-widest border border-[var(--border)] text-[var(--fg-muted)] hover:border-gold hover:text-gold transition-colors disabled:opacity-60"
+                className="w-full flex items-center gap-2 px-4 py-2.5 text-meta font-semibold border border-rule text-[var(--fg-muted)] hover:border-ink hover:text-ink transition-colors disabled:opacity-60"
               >
-                <Mail size={13} />
+                
                 {loading === 'email' ? 'Sending…' : 'Send Password Reset Email'}
               </button>
             </Tooltip>
@@ -450,9 +437,9 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
             <Tooltip content="Set a new password directly for this account" variant="editorial" side="right">
               <button
                 onClick={() => setShowPwReset((v) => !v)}
-                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-widest border border-[var(--border)] text-[var(--fg-muted)] hover:border-gold hover:text-gold transition-colors"
+                className="w-full flex items-center gap-2 px-4 py-2.5 text-meta font-semibold border border-rule text-[var(--fg-muted)] hover:border-ink hover:text-ink transition-colors"
               >
-                <KeyRound size={13} />
+                
                 Set Password Directly
               </button>
             </Tooltip>
@@ -464,12 +451,12 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Min. 8 characters"
-                  className="flex-1 bg-[var(--bg)] border border-[var(--border)] px-3 py-1.5 text-[var(--fg)] text-xs focus:outline-none focus:border-gold"
+                  className="flex-1 bg-[var(--bg)] border border-rule px-3 py-1.5 text-[var(--fg)] text-meta focus:outline-none focus:border-ink"
                 />
                 <button
                   onClick={resetPassword}
                   disabled={loading === 'pw'}
-                  className="bg-navy text-gold px-3 py-1.5 text-xs font-bold hover:bg-navy-dark transition-colors disabled:opacity-60"
+                  className="button--primary px-3 py-1.5 text-meta font-semibold transition-colors disabled:opacity-60"
                 >
                   {loading === 'pw' ? 'Saving…' : 'Save'}
                 </button>
@@ -481,9 +468,9 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
               href={`/author/${authorSlug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-widest border border-[var(--border)] text-[var(--fg-muted)] hover:border-gold hover:text-gold transition-colors"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-meta font-semibold border border-rule text-[var(--fg-muted)] hover:border-ink hover:text-ink transition-colors"
             >
-              <ExternalLink size={13} />
+              
               View Public Author Page
             </a>
           </div>
@@ -493,24 +480,24 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
         <div className="lg:col-span-2 space-y-4">
 
           {/* Articles */}
-          <div className="bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between">
-              <p className="text-[0.65rem] font-bold text-[var(--fg-faint)] uppercase tracking-widest">
+          <div className="border border-rule overflow-hidden">
+            <div className="px-5 py-4 border-b border-rule flex items-center justify-between">
+              <p className="text-meta font-semibold text-[var(--fg-faint)]">
                 Articles
               </p>
-              <span className="text-[var(--fg-faint)] text-xs">{user.articles.length} total</span>
+              <span className="text-[var(--fg-faint)] text-meta">{user.articles.length} total</span>
             </div>
             {user.articles.length === 0 ? (
               <p className="px-5 py-10 text-center text-[var(--fg-faint)] text-sm">No articles yet.</p>
             ) : (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
-                    <th className="px-5 py-2.5 text-left text-[10px] font-semibold text-[var(--fg-faint)] uppercase tracking-wider">Title</th>
-                    <th className="px-4 py-2.5 text-left text-[10px] font-semibold text-[var(--fg-faint)] uppercase tracking-wider hidden sm:table-cell">Category</th>
-                    <th className="px-4 py-2.5 text-left text-[10px] font-semibold text-[var(--fg-faint)] uppercase tracking-wider">Status</th>
-                    <th className="px-4 py-2.5 text-left text-[10px] font-semibold text-[var(--fg-faint)] uppercase tracking-wider hidden md:table-cell">Submitted</th>
-                    <th className="px-4 py-2.5 text-left text-[10px] font-semibold text-[var(--fg-faint)] uppercase tracking-wider hidden lg:table-cell">Published</th>
+                  <tr className="border-b border-rule bg-[var(--bg-subtle)]">
+                    <th className="px-5 py-2.5 text-left text-meta font-semibold text-[var(--fg-faint)]">Title</th>
+                    <th className="px-4 py-2.5 text-left text-meta font-semibold text-[var(--fg-faint)] hidden sm:table-cell">Category</th>
+                    <th className="px-4 py-2.5 text-left text-meta font-semibold text-[var(--fg-faint)]">Status</th>
+                    <th className="px-4 py-2.5 text-left text-meta font-semibold text-[var(--fg-faint)] hidden md:table-cell">Submitted</th>
+                    <th className="px-4 py-2.5 text-left text-meta font-semibold text-[var(--fg-faint)] hidden lg:table-cell">Published</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border)]">
@@ -519,23 +506,23 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
                       <td className="px-5 py-3">
                         <Link
                           href={`/editorial/articles/${a.id}/edit`}
-                          className="text-[var(--fg)] hover:text-gold transition-colors text-xs font-medium line-clamp-1"
+                          className="text-[var(--fg)] hover:text-ink transition-colors text-meta font-medium line-clamp-1"
                         >
                           {a.title}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 text-[var(--fg-faint)] text-xs hidden sm:table-cell">
+                      <td className="px-4 py-3 text-[var(--fg-faint)] text-meta hidden sm:table-cell">
                         {a.category?.name ?? 'Uncategorised'}
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`text-[10px] font-bold px-2 py-0.5 ${STATUS_STYLE[a.status] ?? ''}`}>
+                        <span className={`text-meta font-semibold px-2 py-0.5 ${STATUS_STYLE[a.status] ?? ''}`}>
                           {articleStatusLabel(a.status)}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-[var(--fg-faint)] text-xs hidden md:table-cell">
+                      <td className="px-4 py-3 text-[var(--fg-faint)] text-meta hidden md:table-cell">
                         {format(new Date(a.createdAt), 'd MMM yyyy')}
                       </td>
-                      <td className="px-4 py-3 text-[var(--fg-faint)] text-xs hidden lg:table-cell">
+                      <td className="px-4 py-3 text-[var(--fg-faint)] text-meta hidden lg:table-cell">
                         {a.publishedAt ? format(new Date(a.publishedAt), 'd MMM yyyy') : 'Not published'}
                       </td>
                     </tr>
@@ -546,33 +533,33 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
           </div>
 
           {/* Activity log */}
-          <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5">
-            <p className="text-[0.65rem] font-bold text-[var(--fg-faint)] uppercase tracking-widest mb-4">
+          <div className="border border-rule p-5">
+            <p className="text-meta font-semibold text-[var(--fg-faint)] mb-4">
               Activity
             </p>
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-meta">
                 <span className="text-[var(--fg-muted)]">Account created</span>
                 <span className="text-[var(--fg-faint)]">{format(new Date(user.createdAt), 'd MMM yyyy')}</span>
               </div>
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-meta">
                 <span className="text-[var(--fg-muted)]">Last login</span>
                 <span className="text-[var(--fg-faint)]">
                   {user.lastLoginAt ? format(new Date(user.lastLoginAt), 'd MMM yyyy, HH:mm') : 'Never recorded'}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-meta">
                 <span className="text-[var(--fg-muted)]">Articles submitted</span>
                 <span className="text-[var(--fg-faint)]">{user.articles.length}</span>
               </div>
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-meta">
                 <span className="text-[var(--fg-muted)]">Articles published</span>
                 <span className="text-[var(--fg-faint)]">
                   {user.articles.filter((a) => a.status === 'PUBLISHED').length}
                 </span>
               </div>
               {user.articles.length > 0 && (
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-meta">
                   <span className="text-[var(--fg-muted)]">Last article submitted</span>
                   <span className="text-[var(--fg-faint)]">
                     {format(new Date(user.articles[0].createdAt), 'd MMM yyyy')}
@@ -583,27 +570,27 @@ export function UserProfileEditor({ user: initial, categories }: Props) {
           </div>
 
           {/* Admin notes */}
-          <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5">
+          <div className="border border-rule p-5">
             <div className="flex items-center justify-between mb-3">
-              <p className="text-[0.65rem] font-bold text-[var(--fg-faint)] uppercase tracking-widest">
+              <p className="text-meta font-semibold text-[var(--fg-faint)]">
                 Admin Notes
               </p>
-              <p className="text-[var(--fg-faint)] text-[10px]">Visible only to admins</p>
+              <p className="text-[var(--fg-faint)] text-meta">Visible only to admins</p>
             </div>
             <textarea
               value={adminNotes}
               onChange={(e) => { setAdminNotes(e.target.value); setNotesDirty(true) }}
               rows={4}
               placeholder="Private notes about this account (e.g. availability, communication preferences, issues)…"
-              className="w-full bg-[var(--bg)] border border-[var(--border)] px-3 py-2.5 text-[var(--fg)] text-sm focus:outline-none focus:border-gold resize-none"
+              className="w-full bg-[var(--bg)] border border-rule px-3 py-2.5 text-[var(--fg)] text-sm focus:outline-none focus:border-ink resize-none"
             />
             {notesDirty && (
               <button
                 onClick={saveNotes}
                 disabled={loading === 'notes'}
-                className="mt-2 flex items-center gap-2 bg-navy text-gold px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-navy-dark transition-colors disabled:opacity-60"
+                className="button--primary mt-2 flex items-center gap-2 px-4 py-2 text-meta font-semibold transition-colors disabled:opacity-60"
               >
-                <Save size={12} />
+                
                 {loading === 'notes' ? 'Saving…' : 'Save Notes'}
               </button>
             )}

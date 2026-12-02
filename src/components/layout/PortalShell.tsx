@@ -4,7 +4,6 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EditorialSidebarWrapper } from '@/components/layout/EditorialSidebarWrapper'
-import { PortalTransition } from '@/components/editorial/PortalTransition'
 import { RouteFeedback } from '@/components/editorial/RouteFeedback'
 
 const EDITORIAL_ROLES = ['ADMIN', 'EDITOR', 'WRITER', 'GROWTH']
@@ -32,19 +31,18 @@ export async function PortalShell({ children }: { children: React.ReactNode }) {
 
   if (!dbUser || !dbUser.isActive || dbUser.isBanned || !EDITORIAL_ROLES.includes(dbUser.role)) {
     return (
-      <div className="min-h-screen bg-navy flex items-center justify-center px-4">
-        <div className="text-center max-w-sm">
-          <p className="text-gold/40 text-xs tracking-[0.4em] uppercase mb-4">403</p>
+      <div className="min-h-screen bg-[var(--bg)] px-4 pt-12 pb-40 sm:pt-16">
+        <div className="mx-auto max-w-sm">
+          <p className="kicker mb-2">403</p>
           <h1
-            className="text-3xl font-bold text-gold mb-3"
-            style={{ fontFamily: 'var(--font-serif)' }}
+            className="page-title mb-3"
           >
             Access Denied
           </h1>
-          <p className="text-cream/50 text-sm leading-relaxed">
+          <p className="text-muted text-ui leading-relaxed">
             You do not have permission to access the editorial system.
           </p>
-          <p className="text-cream/35 text-xs leading-relaxed mt-3">
+          <p className="text-muted text-ui leading-relaxed mt-3">
             Just been given access? Reload this page — you don&apos;t need to sign in again.
           </p>
         </div>
@@ -93,7 +91,7 @@ export async function PortalShell({ children }: { children: React.ReactNode }) {
        * and never becomes a browser-level horizontal scrollbar.
        */}
       <div data-editorial-scroll-region className="flex-1 min-w-0 overflow-auto">
-        <PortalTransition>{children}</PortalTransition>
+        <div data-portal-content className="h-full">{children}</div>
       </div>
       <RouteFeedback userId={session.user.id} />
     </div>

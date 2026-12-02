@@ -14,7 +14,7 @@ export interface PreferenceCentreProps {
 
 function Toggle({ id, label, description, checked, onChange, disabled }: { id: string; label: string; description: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-4 border-b border-[var(--border)] last:border-b-0">
+    <div className="flex items-start justify-between gap-4 py-4 border-b border-rule last:border-b-0">
       <label htmlFor={id} className="cursor-pointer">
         <span className="block text-sm font-semibold text-[var(--fg)]">{label}</span>
         <span className="block text-xs text-[var(--fg-muted)] leading-relaxed mt-1">{description}</span>
@@ -27,7 +27,7 @@ function Toggle({ id, label, description, checked, onChange, disabled }: { id: s
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="peer mt-1 h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-[var(--border-strong)] transition-colors checked:bg-gold relative before:absolute before:top-0.5 before:left-0.5 before:h-4 before:w-4 before:rounded-full before:bg-white before:shadow before:transition-transform checked:before:translate-x-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:opacity-50"
+        className="peer mt-1 h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-[var(--border-strong)] transition-colors checked:bg-gold relative before:absolute before:top-0.5 before:left-0.5 before:h-4 before:w-4 before:rounded-full before:bg-white before:transition-transform checked:before:translate-x-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:opacity-50"
       />
     </div>
   )
@@ -144,7 +144,7 @@ export function PreferenceCentre(props: PreferenceCentreProps) {
 
       <div aria-live="polite" className="mt-4 min-h-[1.25rem]">
         {notice ? (
-          <p role={notice.kind === 'error' ? 'alert' : 'status'} className={`text-sm ${notice.kind === 'error' ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'}`}>
+          <p role={notice.kind === 'error' ? 'alert' : 'status'} className={`text-sm ${notice.kind === 'error' ? 'text-error' : 'text-ok'}`}>
             {notice.text}
           </p>
         ) : null}

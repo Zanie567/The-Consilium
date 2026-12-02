@@ -5,7 +5,6 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
-import { Flag, EyeOff, CheckCircle } from 'lucide-react'
 
 interface CommentRow {
   id: string
@@ -96,19 +95,18 @@ export default function CommentsPage() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
       <div className="mb-6 sm:mb-8 pl-10 md:pl-0">
         <h1
-          className="text-2xl font-bold text-[var(--fg)]"
-          style={{ fontFamily: 'var(--font-serif)' }}
+          className="portal-title"
         >
           Comment Moderation
         </h1>
       </div>
 
       {actionError && (
-        <div role="alert" className="mb-4 bg-red-500/10 border border-red-500/20 px-5 py-3 text-red-600 dark:text-red-400 text-sm">{actionError}</div>
+        <div role="alert" className="mb-4 border border-rule px-5 py-3 text-error text-sm">{actionError}</div>
       )}
       {/* Surface load failures instead of silently rendering "0 total comments" */}
       {error && (
-        <div role="alert" className="mb-6 bg-red-500/10 border border-red-500/20 px-5 py-4 text-red-600 dark:text-red-400 text-sm">
+        <div role="alert" className="mb-6 border border-rule px-5 py-4 text-error text-sm">
           <p>We couldn&apos;t load the comments. Please try again.</p>
           <button type="button" className="mt-2 underline" onClick={() => { void fetchComments() }}>Retry comments</button>
         </div>
@@ -123,13 +121,13 @@ export default function CommentsPage() {
         ].map((s) => (
           <div
             key={s.label}
-            className={`bg-[var(--bg-elevated)] border p-5 shadow-[var(--shadow-card)] ${
-              s.warn ? 'border-red-400' : 'border-[var(--border)]'
+            className={`border p-5 ${
+              s.warn ? 'border-error' : 'border-rule'
             }`}
           >
-            <p className="text-[var(--fg-faint)] text-[0.65rem] uppercase tracking-widest mb-1">{s.label}</p>
+            <p className="text-[var(--fg-faint)] text-meta mb-1">{s.label}</p>
             <p
-              className={`text-2xl font-bold ${s.warn ? 'text-red-500' : 'text-[var(--fg)]'}`}
+              className={`text-2xl font-semibold ${s.warn ? 'text-error' : 'text-[var(--fg)]'}`}
               style={{ fontFamily: 'var(--font-serif)' }}
             >
               {s.value === undefined ? '—' : s.value.toLocaleString()}
@@ -139,12 +137,12 @@ export default function CommentsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-0 border-b border-[var(--border)] mb-6">
+      <div className="flex gap-0 border-b border-rule mb-6">
         {(['reported', 'recent', 'hidden'] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => { setPage(0); setTab(t) }}
-            className={`px-5 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors border-b-2 -mb-px ${
+            className={`px-5 py-2.5 text-meta font-semibold transition-colors border-b-2 -mb-px ${
               tab === t
                 ? 'text-gold border-gold'
                 : 'text-[var(--fg-faint)] border-transparent hover:text-[var(--fg)]'
@@ -162,7 +160,7 @@ export default function CommentsPage() {
           ))}
         </div>
       ) : comments.length === 0 ? (
-        <div className="text-center py-16 border border-dashed border-[var(--border)]">
+        <div className="text-center py-16 border border-dashed border-rule">
           <p className="text-[var(--fg-faint)] text-sm">No comments in this view.</p>
         </div>
       ) : (
@@ -170,39 +168,39 @@ export default function CommentsPage() {
           {comments.map((comment) => (
             <div
               key={comment.id}
-              className={`bg-[var(--bg-elevated)] border shadow-[var(--shadow-card)] p-5 ${
-                comment.isReported ? 'border-red-300' : 'border-[var(--border)]'
+              className={`border p-5 ${
+                comment.isReported ? 'border-rule' : 'border-rule'
               }`}
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-2 flex-wrap">
-                    <span className="text-xs font-semibold text-[var(--fg)]">
+                    <span className="text-meta font-semibold text-[var(--fg)]">
                       {comment.user.name ?? 'Anonymous'}
                     </span>
-                    <span className="text-[var(--fg-faint)] text-[10px]">
+                    <span className="text-[var(--fg-faint)] text-meta">
                       {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
                     </span>
                     <Link
                       href={`/articles/${comment.article.slug}`}
                       target="_blank"
-                      className="text-[10px] text-gold hover:underline truncate max-w-[200px]"
+                      className="text-meta text-accent-ink hover:underline truncate max-w-[200px]"
                     >
                       {comment.article.title}
                     </Link>
                     {comment.isReported && (
-                      <span className="flex items-center gap-1 text-[10px] font-bold text-red-500 bg-red-50 px-2 py-0.5">
-                        <Flag size={9} /> Reported
+                      <span className="flex items-center gap-1 text-meta font-semibold text-error px-2 py-0.5">
+                         Reported
                       </span>
                     )}
                     {comment.isHidden && (
-                      <span className="flex items-center gap-1 text-[10px] font-bold text-[var(--fg-faint)] bg-[var(--bg-subtle)] px-2 py-0.5">
-                        <EyeOff size={9} /> Hidden
+                      <span className="flex items-center gap-1 text-meta font-semibold text-[var(--fg-faint)] bg-[var(--bg-subtle)] px-2 py-0.5">
+                         Hidden
                       </span>
                     )}
                   </div>
                   <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{comment.body}</p>
-                  <p className="text-[10px] text-[var(--fg-faint)] mt-1">{comment.upvotes} upvote{comment.upvotes !== 1 ? 's' : ''}</p>
+                  <p className="text-meta text-[var(--fg-faint)] mt-1">{comment.upvotes} upvote{comment.upvotes !== 1 ? 's' : ''}</p>
                 </div>
 
                 {/* Actions */}
@@ -210,25 +208,25 @@ export default function CommentsPage() {
                   {comment.isReported && !comment.isHidden && (
                     <button
                       onClick={() => handleAction(comment.id, 'approve')}
-                      className="flex items-center gap-1 text-[10px] font-bold text-green-600 hover:text-green-700 transition-colors"
+                      className="flex items-center gap-1 text-meta font-semibold text-ok hover:text-ok transition-colors"
                     >
-                      <CheckCircle size={11} /> Approve
+                       Approve
                     </button>
                   )}
                   {comment.isHidden && (
                     <button
                       onClick={() => handleAction(comment.id, 'unhide')}
-                      className="flex items-center gap-1 text-[10px] font-bold text-green-600 hover:text-green-700 transition-colors"
+                      className="flex items-center gap-1 text-meta font-semibold text-ok hover:text-ok transition-colors"
                     >
-                      <CheckCircle size={11} /> Restore
+                       Restore
                     </button>
                   )}
                   {!comment.isHidden && (
                     <button
                       onClick={() => handleAction(comment.id, 'hide')}
-                      className="flex items-center gap-1 text-[10px] font-bold text-[var(--fg-faint)] hover:text-red-500 transition-colors"
+                      className="flex items-center gap-1 text-meta font-semibold text-[var(--fg-faint)] hover:text-error transition-colors"
                     >
-                      <EyeOff size={11} /> Hide
+                       Hide
                     </button>
                   )}
                 </div>
@@ -244,19 +242,19 @@ export default function CommentsPage() {
           <button
             onClick={() => setPage((p) => Math.max(0, p - 1))}
             disabled={page === 0}
-            className="text-xs font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)] disabled:opacity-30 transition-colors"
+            className="text-meta font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)] disabled:opacity-30 transition-colors"
           >
-            ← Previous
+            Previous
           </button>
-          <span className="text-[var(--fg-faint)] text-xs">
+          <span className="text-[var(--fg-faint)] text-meta">
             Page {page + 1} of {totalPages}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
             disabled={page >= totalPages - 1}
-            className="text-xs font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)] disabled:opacity-30 transition-colors"
+            className="text-meta font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)] disabled:opacity-30 transition-colors"
           >
-            Next →
+            Next
           </button>
         </div>
       )}

@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { format } from 'date-fns'
-import { Clock } from 'lucide-react'
 import { BlurImage } from '@/components/ui/BlurImage'
 import { BookmarkButton } from '@/components/ui/BookmarkButton'
 import { displayAuthorName } from '@/lib/authorUtils'
@@ -12,90 +11,95 @@ interface Article {
   excerpt: string | null
   coverImage: string | null
   /** Precomputed by toArticleCard so the article body never reaches a cached list. */
-  readTime: string
+  readTime?: string
   publishedAt: Date | string | null
-  author: { name: string | null }
+  /** With an id (and ideally a slug) the byline links to the author's page. */
+  author: { name: string | null; id?: string; slug?: string | null }
   category: { name: string; slug: string } | null
 }
 
 interface ArticleCardProps {
   article: Article
-  /** Override the category badge label (e.g. on category pages where the category is already known) */
-  badgeLabel?: string
+  /** Override the section label (e.g. hide it with `null` on a section page, where it is already known). */
+  badgeLabel?: string | null
+  /**
+   * `list` (default): a row in a list of stories, picture to the right.
+   * `lead`: the front page's main story, picture above, largest headline.
+   * `secondary`: the two stories beside the lead, picture above, mid-size headline.
+   */
+  variant?: 'list' | 'lead' | 'secondary'
+  /** Heading level for the headline, so a list sits correctly under its section heading. */
+  headingLevel?: 2 | 3
+  /** Load the picture eagerly (the lead story is the largest thing on the front page). */
+  priority?: boolean
 }
 
-export function ArticleCard({ article, badgeLabel }: ArticleCardProps) {
-  const badge = badgeLabel ?? article.category?.name
-  const readTime = article.readTime
-  const articleHref = `/articles/${article.slug}`
+/**
+ * A story unit, set the way newspapers set teasers: section label, headline, standfirst, then the
+ * byline, date and read time. No box, shadow or hover lift; stories in a list are separated by the
+ * list's own rules. A story without a cover image is simply a text story; there is no placeholder.
+ */
+export function ArticleCard({ article, badgeLabel, variant = 'list', headingLevel = 3, priority = false }: ArticleCardProps) {
+  const label = badgeLabel === undefined ? article.category?.name : badgeLabel
+  const href = `/articles/${article.slug}`
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
+  const date = article.publishedAt ? format(new Date(article.publishedAt), 'd MMMM yyyy') : null
+  const stacked = variant !== 'list'
+
+  const image = article.coverImage ? (
+    <Link
+      href={href}
+      tabIndex={-1}
+      aria-hidden
+      className={
+        stacked
+          ? `story-picture relative mb-4 block ${variant === 'lead' ? 'aspect-[3/2]' : 'aspect-[16/10]'}`
+          : 'story-picture relative order-last block aspect-[4/3] w-24 shrink-0 self-start sm:w-36'
+      }
+    >
+      <BlurImage
+        src={article.coverImage}
+        alt=""
+        fill
+        priority={priority}
+        className="object-cover"
+        sizes={variant === 'lead' ? '(max-width: 1024px) 100vw, 60vw' : variant === 'secondary' ? '(max-width: 1024px) 100vw, 30vw' : '144px'}
+      />
+    </Link>
+  ) : null
 
   return (
-    <article className="bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden card-hover shadow-[var(--shadow-card)] h-full flex flex-col group">
-      <Link href={articleHref} className="block">
-        {/* Image */}
-        <div className="relative h-48 bg-navy/10 dark:bg-navy/20 overflow-hidden img-zoom flex-shrink-0 isolate">
-          {article.coverImage ? (
-            <BlurImage
-              src={article.coverImage}
-              alt={article.title}
-              fill
-              className="object-cover"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            />
-          ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-navy to-navy-light flex items-center justify-center">
-              <span
-                className="text-gold/15 text-4xl font-bold select-none"
-                style={{ fontFamily: 'var(--font-serif)' }}
-              >
-                TC
-              </span>
-            </div>
-          )}
-
-          {/* Top overlay row: category badge (left) + read time (right) */}
-          <div className="absolute top-0 left-0 right-0 z-10 flex items-start justify-between p-3">
-            {badge ? (
-              <span className="category-badge">{badge}</span>
+    <article className={`story story--${variant} ${stacked ? '' : 'flex gap-4 sm:gap-6'}`}>
+      {stacked && image}
+      <div className="min-w-0 flex-1">
+        {label && (
+          <p className="kicker mb-1.5">
+            {/* The article's own section links to that section's page; an overridden label is plain text. */}
+            {article.category && label === article.category.name ? (
+              <Link href={`/category/${article.category.slug}`} className="hover:underline decoration-1 underline-offset-4">{label}</Link>
             ) : (
-              <span aria-hidden="true" />
+              label
             )}
-            <span className="flex items-center gap-1 bg-navy/70 text-cream/90 text-[10px] font-semibold px-2 py-1 backdrop-blur-sm leading-none">
-              <Clock size={9} className="shrink-0" />
-              {readTime}
-            </span>
-          </div>
-        </div>
-      </Link>
-
-      {/* Content */}
-      <div className="p-5 flex flex-col flex-1">
-        <Link href={articleHref} className="block">
-          <h3
-            className="text-base font-bold text-[var(--fg)] mb-2 leading-snug group-hover:text-gold transition-colors duration-200 line-clamp-2"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            {article.title}
-          </h3>
-        </Link>
-        {article.excerpt && (
-          <p className="text-[var(--fg-muted)] text-sm leading-relaxed mb-4 line-clamp-2">
-            {article.excerpt}
           </p>
         )}
-
-        <div className="flex items-center justify-between text-[0.7rem] text-[var(--fg-faint)] border-t border-[var(--border)] pt-3 mt-auto">
-          <span className="font-semibold text-[var(--fg-muted)]">{displayAuthorName(article.author.name)}</span>
-          <div className="flex items-center gap-3">
-            <span>
-              {article.publishedAt
-                ? format(new Date(article.publishedAt), 'd MMM yyyy')
-                : ''}
-            </span>
-            <BookmarkButton articleId={article.id} />
-          </div>
+        <Heading className="story-headline">
+          <Link href={href}>{article.title}</Link>
+        </Heading>
+        {article.excerpt && <p className="story-standfirst">{article.excerpt}</p>}
+        <div className="meta mt-2 flex flex-wrap items-center gap-x-2">
+          {article.author.id ? (
+            <Link href={`/author/${article.author.slug ?? article.author.id}`} className="text-[var(--fg-muted)] hover:underline">
+              {displayAuthorName(article.author.name)}
+            </Link>
+          ) : (
+            <span className="text-[var(--fg-muted)]">{displayAuthorName(article.author.name)}</span>
+          )}
+          {date && <><span aria-hidden>·</span><time dateTime={new Date(article.publishedAt as string | Date).toISOString()}>{date}</time></>}
+          {article.readTime && <><span aria-hidden>·</span><span>{article.readTime}</span></>}
+          <BookmarkButton articleId={article.id} articleTitle={article.title} />
         </div>
       </div>
+      {!stacked && image}
     </article>
   )
 }

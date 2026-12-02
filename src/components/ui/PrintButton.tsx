@@ -1,6 +1,5 @@
 'use client'
 
-import { Printer } from 'lucide-react'
 import { Tooltip } from '@/components/ui/Tooltip'
 
 export function PrintButton() {
@@ -9,9 +8,8 @@ export function PrintButton() {
       <button
         onClick={() => window.print()}
         aria-label="Print article"
-        className="no-print flex items-center gap-1.5 text-[var(--fg-muted)] hover:text-gold transition-colors duration-200 text-xs font-semibold uppercase tracking-widest"
+        className="no-print min-h-6 font-sans text-[length:var(--step--1)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:underline underline-offset-2"
       >
-        <Printer size={15} />
         <span>Print</span>
       </button>
     </Tooltip>

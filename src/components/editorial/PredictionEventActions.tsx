@@ -43,7 +43,7 @@ export function PredictionEventActions({ eventId, status, unitLabel }: Props) {
   }
 
   const buttonClass =
-    'rounded border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--fg-muted)] hover:border-gold/60 hover:text-[var(--fg)] transition-colors disabled:opacity-50'
+    'border border-rule px-3 py-1.5 text-meta text-[var(--fg-muted)] hover:border-ink hover:text-[var(--fg)] transition-colors disabled:opacity-50'
 
   return (
     <div className="shrink-0">
@@ -80,7 +80,7 @@ export function PredictionEventActions({ eventId, status, unitLabel }: Props) {
                   'Cancel this event? Nobody will be scored and it cannot be undone.'
                 )
               }
-              className="rounded border border-red-500/30 px-3 py-1.5 text-xs text-red-500 hover:border-red-500/60 transition-colors disabled:opacity-50"
+              className="border border-rule px-3 py-1.5 text-meta text-error hover:border-error transition-colors disabled:opacity-50"
             >
               Cancel event
             </button>
@@ -107,19 +107,19 @@ export function PredictionEventActions({ eventId, status, unitLabel }: Props) {
             value={actualValue}
             onChange={(e) => setActualValue(e.target.value)}
             placeholder={`Actual (${unitLabel})`}
-            className="w-36 rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs text-[var(--fg)] focus:border-gold focus:outline-none"
+            className="w-36 border border-rule bg-[var(--bg)] px-2 py-1.5 text-meta text-[var(--fg)] focus:border-ink focus:outline-none"
           />
           <button
             type="submit"
             disabled={busy}
-            className="rounded bg-gold px-3 py-1.5 text-xs font-semibold text-navy hover:opacity-85 transition-opacity disabled:opacity-50"
+            className="button--primary px-3 py-1.5 text-meta font-semibold disabled:opacity-50"
           >
             {busy ? 'Scoring...' : 'Resolve'}
           </button>
         </form>
       )}
 
-      {error && <p role="alert" className="text-xs text-red-500 mt-2 text-right">{error}</p>}
+      {error && <p role="alert" className="text-meta text-error mt-2 text-right">{error}</p>}
     </div>
   )
 }

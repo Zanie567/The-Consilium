@@ -139,7 +139,7 @@ export default function DebateAnalyticsPage({ params }: { params: Promise<{ deba
   }, [data])
 
   if (loading) return <div className="p-8 text-[var(--fg-faint)] text-sm">Loading…</div>
-  if (error || !data) return <div className="p-8 text-red-600 text-sm">{error ?? 'Not found.'}</div>
+  if (error || !data) return <div className="p-8 text-error text-sm">{error ?? 'Not found.'}</div>
 
   const pagedVotes = [...data.votes]
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -149,26 +149,25 @@ export default function DebateAnalyticsPage({ params }: { params: Promise<{ deba
   return (
     <div className="p-8 max-w-4xl">
       <div className="mb-6">
-        <Link href="/editorial/debates" className="text-[var(--fg-faint)] text-xs hover:text-gold transition-colors">
-          ← All Debates
+        <Link href="/editorial/debates" className="text-[var(--fg-faint)] text-meta hover:text-ink transition-colors">
+          All debates
         </Link>
         <h1
-          className="text-2xl font-bold text-[var(--fg)] mt-2"
-          style={{ fontFamily: 'var(--font-serif)' }}
+          className="portal-title mt-2"
         >
           {data.title}
         </h1>
         <div className="flex items-center gap-3 mt-1">
           <span
-            className={`text-[0.6rem] font-bold uppercase tracking-[0.2em] px-2 py-0.5 ${
-              data.isActive ? 'bg-green-500/15 text-green-600' : 'bg-[var(--border)] text-[var(--fg-faint)]'
+            className={`text-meta font-semibold px-2 py-0.5 ${
+              data.isActive ? 'text-ok' : 'bg-[var(--border)] text-[var(--fg-faint)]'
             }`}
           >
             {data.isActive ? 'Active' : 'Inactive'}
           </span>
           <Link
             href={`/editorial/debates/${data.id}/edit`}
-            className="text-xs text-gold hover:underline font-semibold"
+            className="text-meta text-accent-ink hover:underline font-semibold"
           >
             Edit Debate
           </Link>
@@ -182,9 +181,9 @@ export default function DebateAnalyticsPage({ params }: { params: Promise<{ deba
           { label: 'For', value: `${data.forCount} (${data.forPct}%)` },
           { label: 'Against', value: `${data.againstCount} (${data.againstPct}%)` },
         ].map((stat) => (
-          <div key={stat.label} className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5 shadow-[var(--shadow-card)]">
-            <p className="text-[var(--fg-faint)] text-[0.65rem] uppercase tracking-widest mb-1">{stat.label}</p>
-            <p className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+          <div key={stat.label} className="border border-rule p-5">
+            <p className="text-[var(--fg-faint)] text-meta mb-1">{stat.label}</p>
+            <p className="text-2xl font-semibold text-[var(--fg)] font-serif">
               {stat.value}
             </p>
           </div>
@@ -192,19 +191,19 @@ export default function DebateAnalyticsPage({ params }: { params: Promise<{ deba
       </div>
 
       {/* Vote bars */}
-      <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 mb-8 shadow-[var(--shadow-card)] space-y-3">
+      <div className="border border-rule p-6 mb-8 space-y-3">
         <div>
-          <div className="flex justify-between text-xs mb-1">
-            <span className="text-navy font-bold uppercase tracking-wider">For</span>
+          <div className="flex justify-between text-meta mb-1">
+            <span className="text-ink font-semibold">For</span>
             <span className="text-[var(--fg-faint)]">{data.forPct}%</span>
           </div>
           <div className="h-3 bg-[var(--bg-subtle)]">
-            <div className="h-full bg-navy transition-all duration-700" style={{ width: `${data.forPct}%` }} />
+            <div className="h-full bg-navy dark:bg-cream transition-all duration-700" style={{ width: `${data.forPct}%` }} />
           </div>
         </div>
         <div>
-          <div className="flex justify-between text-xs mb-1">
-            <span className="text-gold font-bold uppercase tracking-wider">Against</span>
+          <div className="flex justify-between text-meta mb-1">
+            <span className="text-accent-ink font-semibold">Against</span>
             <span className="text-[var(--fg-faint)]">{data.againstPct}%</span>
           </div>
           <div className="h-3 bg-[var(--bg-subtle)]">
@@ -215,8 +214,8 @@ export default function DebateAnalyticsPage({ params }: { params: Promise<{ deba
 
       {/* Chart */}
       {data.votes.length > 0 && (
-        <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 mb-8 shadow-[var(--shadow-card)]">
-          <p className="text-[var(--fg-faint)] text-[0.65rem] uppercase tracking-widest mb-4">Cumulative Votes Over Time</p>
+        <div className="border border-rule p-6 mb-8">
+          <p className="text-[var(--fg-faint)] text-meta mb-4">Cumulative Votes Over Time</p>
           <div className="h-56">
             <canvas ref={chartRef} />
           </div>
@@ -225,16 +224,16 @@ export default function DebateAnalyticsPage({ params }: { params: Promise<{ deba
 
       {/* Vote log */}
       {data.votes.length > 0 && (
-        <div className="bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)]">
-          <div className="px-6 py-4 border-b border-[var(--border)]">
+        <div className="border border-rule">
+          <div className="px-6 py-4 border-b border-rule">
             <p className="text-[var(--fg)] font-semibold text-sm">Vote Log</p>
           </div>
-          <table className="w-full text-xs">
+          <table className="w-full text-meta">
             <thead>
-              <tr className="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
-                <th className="px-6 py-3 text-left text-[var(--fg-faint)] uppercase tracking-wider font-semibold">#</th>
-                <th className="px-6 py-3 text-left text-[var(--fg-faint)] uppercase tracking-wider font-semibold">Side</th>
-                <th className="px-6 py-3 text-left text-[var(--fg-faint)] uppercase tracking-wider font-semibold">Time</th>
+              <tr className="border-b border-rule bg-[var(--bg-subtle)]">
+                <th className="px-6 py-3 text-left text-[var(--fg-faint)] font-semibold">#</th>
+                <th className="px-6 py-3 text-left text-[var(--fg-faint)] font-semibold">Side</th>
+                <th className="px-6 py-3 text-left text-[var(--fg-faint)] font-semibold">Time</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
@@ -242,7 +241,7 @@ export default function DebateAnalyticsPage({ params }: { params: Promise<{ deba
                 <tr key={i} className="hover:bg-[var(--bg-subtle)] transition-colors">
                   <td className="px-6 py-3 text-[var(--fg-faint)]">{page * PER_PAGE + i + 1}</td>
                   <td className="px-6 py-3">
-                    <span className={`font-bold uppercase tracking-widest ${vote.side === 'FOR' ? 'text-navy' : 'text-gold'}`}>
+                    <span className={`font-semibold ${vote.side === 'FOR' ? 'text-navy' : 'text-gold'}`}>
                       {vote.side}
                     </span>
                   </td>
@@ -254,23 +253,23 @@ export default function DebateAnalyticsPage({ params }: { params: Promise<{ deba
             </tbody>
           </table>
           {totalPages > 1 && (
-            <div className="px-6 py-4 border-t border-[var(--border)] flex items-center justify-between">
+            <div className="px-6 py-4 border-t border-rule flex items-center justify-between">
               <button
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
                 disabled={page === 0}
-                className="text-xs font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)] disabled:opacity-30 transition-colors"
+                className="text-meta font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)] disabled:opacity-30 transition-colors"
               >
-                ← Previous
+                Previous
               </button>
-              <span className="text-[var(--fg-faint)] text-xs">
+              <span className="text-[var(--fg-faint)] text-meta">
                 Page {page + 1} of {totalPages}
               </span>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                 disabled={page >= totalPages - 1}
-                className="text-xs font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)] disabled:opacity-30 transition-colors"
+                className="text-meta font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)] disabled:opacity-30 transition-colors"
               >
-                Next →
+                Next
               </button>
             </div>
           )}

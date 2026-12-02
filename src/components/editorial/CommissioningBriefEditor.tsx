@@ -51,14 +51,14 @@ export function CommissioningBriefEditor({
   }
 
   return (
-    <section className="border border-[var(--border)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-card)]">
+    <section className="border border-rule p-5">
       <label
         htmlFor="commissioning-brief"
-        className="mb-1 block text-xs font-bold uppercase tracking-widest text-[var(--fg)]"
+        className="mb-1 block text-meta font-semibold text-[var(--fg)]"
       >
         Commissioning brief
       </label>
-      <p className="mb-3 text-xs text-[var(--fg-muted)]">
+      <p className="mb-3 text-meta text-[var(--fg-muted)]">
         Shown to writers on their dashboard to signal what the desk is looking for now.
       </p>
       <textarea
@@ -71,9 +71,9 @@ export function CommissioningBriefEditor({
           setValue(e.target.value)
           setStatus('idle')
         }}
-        className="w-full resize-none border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] outline-none focus:border-gold"
+        className="w-full resize-none border border-rule bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] outline-none focus:border-ink"
       />
-      <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--fg-faint)]">
+      <div className="mt-1 flex items-center justify-between text-meta text-[var(--fg-faint)]">
         <span aria-live="polite">
           {status === 'saved'
             ? 'Brief saved.'
@@ -89,7 +89,7 @@ export function CommissioningBriefEditor({
         type="button"
         onClick={save}
         disabled={saving || !dirty}
-        className="mt-2 min-h-[44px] bg-navy px-5 py-2 text-xs font-bold uppercase tracking-widest text-gold disabled:opacity-60"
+        className="button--primary mt-2 min-h-[44px] px-5 py-2 text-meta font-semibold disabled:opacity-60"
       >
         {saving ? 'Saving...' : 'Save brief'}
       </button>

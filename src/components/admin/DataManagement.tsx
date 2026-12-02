@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Trash2, Search, AlertTriangle } from 'lucide-react'
+import { Search } from 'lucide-react'
 // Note: This is a client component. Metadata must be set via the layout or a parent server component.
 
 type Stage = 'idle' | 'searching' | 'found' | 'confirming' | 'deleting' | 'done' | 'error'
@@ -77,7 +77,7 @@ export function DataManagement() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
       <div className="mb-8 pl-10 md:pl-0">
-        <h1 className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+        <h1 className="portal-title">
           Data Management
         </h1>
         <p className="text-[var(--fg-muted)] text-sm mt-1">
@@ -88,11 +88,11 @@ export function DataManagement() {
 
       <div className="max-w-xl">
         {stage === 'done' ? (
-          <div className="bg-emerald-500/10 border border-emerald-500/30 p-6 rounded-sm">
-            <p className="text-emerald-700 dark:text-emerald-400 text-sm font-medium mb-4">{message}</p>
+          <div className="border border-rule p-6">
+            <p className="text-ok text-sm font-medium mb-4">{message}</p>
             <button
               onClick={reset}
-              className="text-xs font-bold uppercase tracking-widest text-[var(--fg)] bg-[var(--bg-elevated)] border border-[var(--border)] px-4 py-2 hover:bg-[var(--bg-subtle)] transition-colors"
+              className="text-meta font-semibold text-[var(--fg)] border border-rule px-4 py-2 hover:bg-[var(--bg-subtle)] transition-colors"
             >
               Delete Another Account
             </button>
@@ -100,7 +100,7 @@ export function DataManagement() {
         ) : (
           <form onSubmit={handleDelete} className="space-y-4">
             <div>
-              <label htmlFor="erasure-email" className="block text-[var(--fg-muted)] text-xs font-bold uppercase tracking-widest mb-2">
+              <label htmlFor="erasure-email" className="block text-[var(--fg-muted)] text-meta font-semibold mb-2">
                 Reader Email Address
               </label>
               <div className="flex gap-2">
@@ -112,12 +112,12 @@ export function DataManagement() {
                   placeholder="reader@example.com"
                   required
                   disabled={stage === 'deleting'}
-                  className="flex-1 bg-[var(--bg-elevated)] border border-[var(--border)] px-4 py-2.5 text-[var(--fg)] text-sm placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-gold transition-colors disabled:opacity-60"
+                  className="flex-1 border border-rule px-4 py-2.5 text-[var(--fg)] text-sm placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-ink transition-colors disabled:opacity-60"
                 />
                 {stage === 'idle' || stage === 'error' ? (
                   <button
                     type="submit"
-                    className="flex items-center gap-2 bg-navy text-gold px-4 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-navy-dark transition-colors"
+                    className="button--primary flex items-center gap-2 px-4 py-2.5 text-meta font-semibold transition-colors"
                   >
                     <Search size={14} />
                     Search
@@ -127,48 +127,48 @@ export function DataManagement() {
             </div>
 
             {stage === 'error' && (
-              <div className="bg-red-50 border border-red-200 px-4 py-3 text-red-500 text-sm">
+              <div className="border border-rule px-4 py-3 text-error text-sm">
                 {message}
               </div>
             )}
 
             {stage === 'found' && (
-              <div className="bg-amber-50 border border-amber-200 p-4 rounded-sm">
-                <p className="text-amber-800 text-sm font-medium mb-1">Account found</p>
-                <p className="text-amber-700 text-xs mb-3">
+              <div className="border border-rule p-4">
+                <p className="text-warn text-sm font-medium mb-1">Account found</p>
+                <p className="text-warn text-meta mb-3">
                   <strong>{email}</strong>: click below to confirm deletion. This will permanently
                   remove their account, all authored articles (including published articles), reading history, bookmarks, and any newsletter subscription.
                   This action cannot be undone.
                 </p>
                 <button
                   type="submit"
-                  className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-red-700 transition-colors"
+                  className="flex items-center gap-2 bg-[#9b1c1c] text-white px-4 py-2 text-meta font-semibold hover:bg-[#7f1616] transition-colors"
                 >
-                  <AlertTriangle size={13} />
+                  
                   Confirm Delete
                 </button>
               </div>
             )}
 
             {stage === 'confirming' && (
-              <div className="bg-red-50 border border-red-300 p-4 rounded-sm">
-                <p className="text-red-800 text-sm font-bold mb-1">Are you absolutely sure?</p>
-                <p className="text-red-500 text-xs mb-3">
+              <div className="border border-rule p-4">
+                <p className="text-error text-sm font-semibold mb-1">Are you absolutely sure?</p>
+                <p className="text-error text-meta mb-3">
                   All personal data and authored articles for <strong>{email}</strong> will be permanently and
                   irreversibly deleted. A confirmation email will be sent to them.
                 </p>
                 <div className="flex gap-2">
                   <button
                     type="submit"
-                    className="flex items-center gap-2 bg-red-700 text-white px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-red-800 transition-colors"
+                    className="flex items-center gap-2 bg-[#9b1c1c] text-white px-4 py-2 text-meta font-semibold hover:bg-[#7f1616] transition-colors"
                   >
-                    <Trash2 size={13} />
+                    
                     Yes, delete everything
                   </button>
                   <button
                     type="button"
                     onClick={reset}
-                    className="px-4 py-2 text-xs font-bold uppercase tracking-widest text-[var(--fg-muted)] border border-[var(--border)] hover:border-[var(--border-strong)] transition-colors"
+                    className="px-4 py-2 text-meta font-semibold text-[var(--fg-muted)] border border-rule hover:border-[var(--border-strong)] transition-colors"
                   >
                     Cancel
                   </button>
@@ -184,8 +184,8 @@ export function DataManagement() {
           </form>
         )}
 
-        <div className="mt-8 p-4 bg-[var(--bg-subtle)] border border-[var(--border)] rounded-sm">
-          <p className="text-[var(--fg-muted)] text-xs leading-relaxed">
+        <div className="mt-8 p-4 bg-[var(--bg-subtle)] border border-rule">
+          <p className="text-[var(--fg-muted)] text-meta leading-relaxed">
             <strong className="text-[var(--fg)]">GDPR right to erasure:</strong> Under UK GDPR, readers
             have the right to request deletion of all personal data held about them. Use this tool
             to fulfil such requests. A confirmation email is automatically sent to the deleted

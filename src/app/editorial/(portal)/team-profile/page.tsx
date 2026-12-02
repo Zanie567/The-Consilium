@@ -79,17 +79,17 @@ export default async function TeamProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-8">
-      <p className="text-xs font-bold uppercase tracking-[0.3em] text-gold">Meet the Team</p>
-      <h1 className="mt-2 text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+      <p className="text-meta font-semibold text-accent-ink">Meet the Team</p>
+      <h1 className="portal-title mt-2">
         {profile ? 'Edit your team profile' : 'Create your team profile'}
       </h1>
 
       {!account || !appointment || !view ? (
-        <p role="alert" className="mt-6 border border-[var(--border)] bg-[var(--bg-elevated)] p-4 text-sm text-[var(--fg-muted)]">
+        <p role="alert" className="mt-6 border border-rule p-4 text-sm text-[var(--fg-muted)]">
           Your account has no assigned public appointment. Ask an administrator to assign and link your existing card.
         </p>
       ) : legacy.kind === 'blocked' ? (
-        <p role="alert" className="mt-6 border border-[var(--border)] bg-[var(--bg-elevated)] p-4 text-sm text-[var(--fg-muted)]">
+        <p role="alert" className="mt-6 border border-rule p-4 text-sm text-[var(--fg-muted)]">
           A team card for you already exists but isn&apos;t linked to your account yet. Ask an administrator to
           link it, so you edit that card instead of appearing on the Our Team page twice.
         </p>
@@ -110,7 +110,7 @@ export default async function TeamProfilePage() {
             )}
           </div>
           <TeamProfileStatus assessment={assessment} />
-          <div className="mt-8 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-5 sm:p-6">
+          <div className="mt-8 border border-rule p-5 sm:p-6">
             <TeamProfileForm
               view={view}
               exists={profile !== null}

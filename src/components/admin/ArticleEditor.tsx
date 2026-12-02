@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { AlertCircle, MessageSquare, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import type { Editor } from '@tiptap/react'
 import { ArticleEditorDocument } from './article-editor/ArticleEditorDocument'
 import { ArticleEditorMetadataPanel } from './article-editor/ArticleEditorMetadataPanel'
@@ -103,7 +103,7 @@ export function ArticleEditor(props: ArticleEditorProps) {
             aria-label="Article editor sidebar"
           >
             {showComments && (comments.length > 0 || commentsError) && (
-              <div className="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-lg shadow-[var(--shadow-card)] flex-none max-h-[38%] min-h-0 overflow-y-auto overscroll-contain">
+              <div className="border border-rule flex-none max-h-[38%] min-h-0 overflow-y-auto overscroll-contain">
                 {commentsPanel}
               </div>
             )}
@@ -111,7 +111,7 @@ export function ArticleEditor(props: ArticleEditorProps) {
               role="region"
               aria-label="Article settings (scroll independently)"
               tabIndex={0}
-              className="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-lg p-5 shadow-[var(--shadow-card)] flex-1 min-h-0 overflow-y-auto overscroll-contain focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+              className="border border-rule p-5 flex-1 min-h-0 overflow-y-auto overscroll-contain focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
             >
               <ArticleEditorMetadataPanel editor={editor} coverFileRef={coverFileRef} />
             </div>
@@ -125,13 +125,13 @@ export function ArticleEditor(props: ArticleEditorProps) {
           <button
             type="button"
             onClick={() => setCommentsDrawerOpen(true)}
-            className="min-[1100px]:hidden fixed bottom-4 right-4 z-[55] flex items-center gap-2 bg-navy text-gold text-xs font-bold px-4 py-3 rounded-full shadow-xl"
+            className="min-[1100px]:hidden fixed bottom-4 right-4 z-[55] flex items-center gap-2 bg-navy text-cream text-meta font-semibold px-4 py-3"
             aria-label="Open comments"
           >
-            <MessageSquare size={14} />
+            
             Comments
             {openThreadCount > 0 && (
-              <span className="bg-gold text-navy text-[10px] font-black px-1.5 py-0.5 rounded-full leading-none">
+              <span className="button--primary text-meta font-semibold px-1.5 py-0.5 leading-none">
                 {openThreadCount}
               </span>
             )}
@@ -143,14 +143,14 @@ export function ArticleEditor(props: ArticleEditorProps) {
             aria-hidden
           />
           <div
-            className={`min-[1100px]:hidden fixed top-[var(--testing-banner-height,0px)] bottom-0 right-0 z-[206] w-[340px] max-w-[92vw] bg-[var(--bg-elevated)] shadow-2xl flex flex-col transition-transform duration-300 ease-out ${commentsDrawerOpen ? 'translate-x-0' : 'translate-x-full'}`}
+            className={`min-[1100px]:hidden fixed top-[var(--testing-banner-height,0px)] bottom-0 right-0 z-[206] w-[340px] max-w-[92vw] bg-[var(--bg-elevated)] flex flex-col transition-transform duration-300 ease-out ${commentsDrawerOpen ? 'translate-x-0' : 'translate-x-full'}`}
             aria-hidden={!commentsDrawerOpen}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-rule shrink-0">
               <span className="text-sm font-semibold text-[var(--fg)]">Comments</span>
               <button
                 onClick={() => setCommentsDrawerOpen(false)}
-                className="text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors p-1.5 rounded-md hover:bg-[var(--bg-subtle)]"
+                className="text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors p-1.5 hover:bg-[var(--bg-subtle)]"
                 aria-label="Close comments"
               >
                 <X size={16} />
@@ -224,29 +224,29 @@ function EditorBanners({ editor }: EditorBannersProps) {
   return (
     <div className="max-w-[1120px] mx-auto px-3 sm:px-6 pt-4 sm:pt-5 space-y-3">
       {editor.recovery && (
-        <div role="alert" className="border border-amber-500 p-4 rounded">
+        <div role="alert" className="border border-warn p-4">
           <p>Unsaved local work from {new Date(editor.recovery.at).toLocaleString()} is available on this device.</p>
           <p>{editor.recovery.stale ? 'The server has changed since this copy. Saving recovered work will require resolving a conflict.' : 'This copy has not been saved to the server.'}</p>
           {editor.canEdit ? <button type="button" onClick={editor.actions.restoreLocalDraft}>Recover local work</button> : <p>This article is locked. Local work cannot replace it.</p>}
           <button type="button" onClick={editor.actions.discardLocalDraft}>Discard local recovery</button>
         </div>
       )}
-      {editor.recovered && <p role="status" className="border border-amber-500 p-4">Recovered local work — not server-saved. Review it and press Save draft. Recovery never changes publication status.</p>}
+      {editor.recovered && <p role="status" className="border border-warn p-4">Recovered local work — not server-saved. Review it and press Save draft. Recovery never changes publication status.</p>}
       {editor.recoveryError && <p role="alert">{editor.recoveryError}</p>}
       {liveNotice && (
-        <div role="note" className="bg-[var(--bg-elevated)] border border-[var(--border)] border-l-[3px] border-l-gold px-4 py-3 rounded text-sm text-[var(--fg-muted)]" data-testid="live-article-notice">
-          <p className="text-[10px] font-bold text-gold uppercase tracking-widest mb-1">Live article</p>
+        <div role="note" className="border border-rule border-l-[3px] border-l-gold px-4 py-3 text-sm text-[var(--fg-muted)]" data-testid="live-article-notice">
+          <p className="text-meta font-semibold text-accent-ink mb-1">Live article</p>
           <p>
             Changes are not saved automatically. Fix spelling, punctuation or formatting here and press
             {' '}<strong>Save changes</strong>; it is recorded as a minor copy edit. If a fact or the meaning changes, use{' '}
-            <a href={`/editorial/articles/${editor.articleId}/corrections`} className="text-gold font-semibold underline underline-offset-2">Manage corrections</a>{' '}
+            <a href={`/editorial/articles/${editor.articleId}/corrections`} className="text-accent-ink font-semibold underline underline-offset-2">Manage corrections</a>{' '}
             so readers see a dated note.
           </p>
         </div>
       )}
       {editor.initialEditorNote && (
-        <div className="bg-amber-500/8 border border-amber-500/20 px-4 py-3 rounded">
-          <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest mb-1">Editor feedback</p>
+        <div className="border border-rule px-4 py-3">
+          <p className="text-meta font-semibold text-warn mb-1">Editor feedback</p>
           <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{editor.initialEditorNote}</p>
         </div>
       )}
@@ -254,9 +254,9 @@ function EditorBanners({ editor }: EditorBannersProps) {
       {editor.error && (
         <div
           role="alert"
-          className="flex items-start gap-2 bg-red-500/8 border border-red-500/20 px-4 py-3 rounded text-red-500 text-sm"
+          className="flex items-start gap-2 border border-rule px-4 py-3 text-error text-sm"
         >
-          <AlertCircle size={14} className="mt-0.5 shrink-0" />
+          
           <div>
             <p>{editor.error.message}</p>
             {editor.error.code === 'ARTICLE_CONFLICT' && (
@@ -264,14 +264,14 @@ function EditorBanners({ editor }: EditorBannersProps) {
                 <button
                   type="button"
                   onClick={editor.actions.keepMyVersion}
-                  className="rounded border border-red-500/40 px-3 py-1 text-xs font-semibold hover:bg-red-500/10"
+                  className="border border-error px-3 py-1 text-meta font-semibold hover:bg-wash"
                 >
                   Keep my version
                 </button>
                 <button
                   type="button"
                   onClick={editor.actions.reloadLatest}
-                  className="rounded border border-red-500/40 px-3 py-1 text-xs font-semibold hover:bg-red-500/10"
+                  className="border border-error px-3 py-1 text-meta font-semibold hover:bg-wash"
                 >
                   Discard mine and reload
                 </button>
@@ -282,13 +282,13 @@ function EditorBanners({ editor }: EditorBannersProps) {
                 href="/editorial/login"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1 inline-block font-semibold underline underline-offset-2 hover:text-red-600"
+                className="mt-1 inline-block font-semibold underline underline-offset-2 hover:text-error"
               >
                 Sign in again in a new tab
               </a>
             )}
             {editor.error.requestId && (
-              <p className="mt-1 text-[11px] text-red-400">
+              <p className="mt-1 text-meta text-error">
                 Support reference: {editor.error.requestId}
               </p>
             )}
@@ -297,7 +297,7 @@ function EditorBanners({ editor }: EditorBannersProps) {
       )}
 
       {!editor.canEdit && (
-        <div className="bg-[var(--bg-elevated)] border border-[var(--border)] px-4 py-3 rounded text-[var(--fg-muted)] text-sm">
+        <div className="border border-rule px-4 py-3 text-[var(--fg-muted)] text-sm">
           {editor.currentStatus === 'PENDING_REVIEW'
             ? 'This article is under review and cannot be edited until an editor responds.'
             : 'This article is no longer a draft, so it cannot be edited by its writer. Ask an editor to unpublish or return it.'}

@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useRef } from 'react'
-import { ImagePlus, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import type React from 'react'
 import type { Editor } from '@tiptap/react'
 import type { TiptapEditorHandle } from '@/components/editor/TiptapEditor'
@@ -48,7 +48,7 @@ export function ArticleEditorDocument({ editor, editorRef, excerptDomRef, titleD
   const docCoverInputRef = useRef<HTMLInputElement>(null)
 
   return (
-    <div className="flex-1 min-w-0 w-full max-w-[960px] bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)] min-h-[calc(100vh-120px)]">
+    <div className="flex-1 min-w-0 w-full max-w-[960px] border border-rule min-h-[calc(100vh-120px)]">
       {/* Hidden file input for the document-body cover-image button */}
       <input
         ref={docCoverInputRef}
@@ -75,15 +75,15 @@ export function ArticleEditorDocument({ editor, editorRef, excerptDomRef, titleD
                   type="button"
                   onClick={() => docCoverInputRef.current?.click()}
                   disabled={editor.uploading}
-                  className="flex items-center gap-2 text-white text-xs font-semibold bg-black/50 border border-white/20 px-4 py-2 rounded hover:bg-black/70 transition-colors"
+                  className="flex items-center gap-2 text-white text-meta font-semibold bg-black/50 border border-white/20 px-4 py-2 hover:bg-black/70 transition-colors"
                 >
-                  <ImagePlus size={13} />
+                  
                   {editor.uploading ? 'Uploading...' : 'Change'}
                 </button>
                 <button
                   type="button"
                   onClick={actions.removeCoverImage}
-                  className="flex items-center gap-2 text-white/80 text-xs bg-black/40 border border-white/10 px-3 py-2 rounded hover:bg-black/60 transition-colors"
+                  className="flex items-center gap-2 text-white/80 text-meta bg-black/40 border border-white/10 px-3 py-2 hover:bg-black/60 transition-colors"
                 >
                   <X size={13} />
                   Remove
@@ -97,9 +97,9 @@ export function ArticleEditorDocument({ editor, editorRef, excerptDomRef, titleD
               type="button"
               onClick={() => docCoverInputRef.current?.click()}
               disabled={editor.uploading}
-              className="w-full py-6 flex items-center justify-center gap-2 text-[var(--fg-faint)] text-sm font-bold hover:text-gold hover:bg-[var(--bg)] transition-colors disabled:opacity-50 tracking-wide"
+              className="w-full py-6 flex items-center justify-center gap-2 text-[var(--fg-faint)] text-sm font-semibold hover:text-ink hover:bg-[var(--bg)] transition-colors disabled:opacity-50"
             >
-              <ImagePlus size={16} />
+              
               {editor.uploading ? 'Uploading...' : 'Add cover image'}
             </button>
           )
@@ -114,7 +114,7 @@ export function ArticleEditorDocument({ editor, editorRef, excerptDomRef, titleD
           disabled={!editor.canEdit || Boolean(editor.recovery)}
           placeholder="Your headline here..."
           rows={1}
-          className="w-full bg-transparent border-none outline-none resize-none text-4xl sm:text-5xl font-serif font-bold leading-tight placeholder:text-[var(--fg-faint)] disabled:opacity-60 overflow-hidden mb-4 text-[var(--fg)]"
+          className="w-full bg-transparent border-none outline-none resize-none text-4xl sm:text-5xl font-serif font-semibold leading-tight placeholder:text-[var(--fg-faint)] disabled:opacity-60 overflow-hidden mb-4 text-[var(--fg)]"
         />
 
         <textarea

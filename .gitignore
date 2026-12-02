@@ -60,3 +60,6 @@ next-env.d.ts
 
 # performance measurement builds (scripts/perf/serve-local.sh)
 /.next-perf*/
+
+# design review screenshots and the generated before/after page (docs/design-review/evidence/make-compare.py)
+/design-review-output/

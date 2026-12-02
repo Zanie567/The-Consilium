@@ -98,21 +98,20 @@ export function DebateCreator({ authors, categories }: Props) {
     router.push('/editorial/debates')
   }
 
-  const inputCls = 'w-full bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] text-sm p-3 focus:outline-none focus:border-gold transition-colors'
-  const labelCls = 'block text-[0.65rem] font-bold text-[var(--fg-faint)] uppercase tracking-widest mb-1.5'
+  const inputCls = 'w-full bg-[var(--bg-subtle)] border border-rule text-[var(--fg)] text-sm p-3 focus:outline-none focus:border-ink transition-colors'
+  const labelCls = 'block text-meta font-semibold text-[var(--fg-faint)] mb-1.5'
 
   return (
     <div className="p-8 max-w-6xl">
       <div className="mb-8">
         <button
           onClick={() => router.push('/editorial/debates')}
-          className="text-[var(--fg-faint)] text-xs hover:text-gold transition-colors"
+          className="text-[var(--fg-faint)] text-meta hover:text-ink transition-colors"
         >
-          ← All Debates
+          All debates
         </button>
         <h1
-          className="text-2xl font-bold text-[var(--fg)] mt-2"
-          style={{ fontFamily: 'var(--font-serif)' }}
+          className="portal-title mt-2"
         >
           New Debate
         </h1>
@@ -123,8 +122,8 @@ export function DebateCreator({ authors, categories }: Props) {
 
       <form onSubmit={handleSubmit}>
         {/* ── Debate metadata ───────────────────────────────────────────────── */}
-        <section className="bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)] p-6 mb-8">
-          <h2 className="text-sm font-bold text-[var(--fg)] uppercase tracking-widest mb-5">Debate Settings</h2>
+        <section className="border border-rule p-6 mb-8">
+          <h2 className="text-sm font-semibold text-[var(--fg)] mb-5">Debate Settings</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <label htmlFor={fid('title')} className={labelCls}>Debate Question / Title *</label>
@@ -175,19 +174,19 @@ export function DebateCreator({ authors, categories }: Props) {
                 className={inputCls}
               />
             </div>
-            <div className="sm:col-span-2 flex items-center gap-3 p-4 bg-[var(--bg-subtle)] border border-[var(--border)]">
+            <div className="sm:col-span-2 flex items-center gap-3 p-4 bg-[var(--bg-subtle)] border border-rule">
               <input
                 id="isActive"
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="w-4 h-4 accent-gold"
+                className="w-4 h-4 accent-navy"
               />
               <label htmlFor="isActive" className="text-sm text-[var(--fg)] font-semibold cursor-pointer">
                 Publish as active debate (shown on homepage)
               </label>
               {isActive && (
-                <span className="text-[0.65rem] text-gold font-bold ml-2">
+                <span className="text-meta text-accent-ink font-semibold ml-2">
                   Any currently active debate will be deactivated.
                 </span>
               )}
@@ -198,10 +197,10 @@ export function DebateCreator({ authors, categories }: Props) {
         {/* ── Two-panel article editors ──────────────────────────────────────── */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
           {/* FOR */}
-          <section className="bg-[var(--bg-elevated)] border-t-4 border-t-navy border border-[var(--border)] shadow-[var(--shadow-card)]">
-            <div className="px-6 pt-5 pb-4 border-b border-[var(--border)]">
-              <span className="text-navy text-[0.6rem] font-bold uppercase tracking-[0.25em]">The Case For</span>
-              <h2 className="text-sm font-bold text-[var(--fg)] mt-0.5">For Article</h2>
+          <section className="border-t-4 border-t-navy border border-rule">
+            <div className="px-6 pt-5 pb-4 border-b border-rule">
+              <span className="text-navy text-meta font-semibold">The Case For</span>
+              <h2 className="text-sm font-semibold text-[var(--fg)] mt-0.5">For Article</h2>
             </div>
             <div className="p-6 space-y-4">
               <div>
@@ -244,7 +243,7 @@ export function DebateCreator({ authors, categories }: Props) {
               </div>
               <div>
                 <label className={labelCls}>Article Body *</label>
-                <div className="border border-[var(--border)]">
+                <div className="border border-rule">
                   <TiptapEditor
                     ref={forEditorRef}
                     ariaLabel="For article body"
@@ -257,10 +256,10 @@ export function DebateCreator({ authors, categories }: Props) {
           </section>
 
           {/* AGAINST */}
-          <section className="bg-[var(--bg-elevated)] border-t-4 border-t-gold border border-[var(--border)] shadow-[var(--shadow-card)]">
-            <div className="px-6 pt-5 pb-4 border-b border-[var(--border)]">
-              <span className="text-gold text-[0.6rem] font-bold uppercase tracking-[0.25em]">The Case Against</span>
-              <h2 className="text-sm font-bold text-[var(--fg)] mt-0.5">Against Article</h2>
+          <section className="border-t-4 border-t-gold border border-rule">
+            <div className="px-6 pt-5 pb-4 border-b border-rule">
+              <span className="text-accent-ink text-meta font-semibold">The Case Against</span>
+              <h2 className="text-sm font-semibold text-[var(--fg)] mt-0.5">Against Article</h2>
             </div>
             <div className="p-6 space-y-4">
               <div>
@@ -303,7 +302,7 @@ export function DebateCreator({ authors, categories }: Props) {
               </div>
               <div>
                 <label className={labelCls}>Article Body *</label>
-                <div className="border border-[var(--border)]">
+                <div className="border border-rule">
                   <TiptapEditor
                     ref={againstEditorRef}
                     ariaLabel="Against article body"
@@ -318,7 +317,7 @@ export function DebateCreator({ authors, categories }: Props) {
 
         {/* Submit */}
         {error && (
-          <div role="alert" className="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 text-sm">
+          <div role="alert" className="mb-4 p-4 border border-rule text-error text-sm">
             {error}
           </div>
         )}
@@ -326,14 +325,14 @@ export function DebateCreator({ authors, categories }: Props) {
           <button
             type="submit"
             disabled={submitting}
-            className="bg-navy text-cream text-xs font-bold uppercase tracking-widest px-8 py-3 hover:bg-navy/90 disabled:opacity-50 transition-colors"
+            className="button--primary text-meta font-semibold px-8 py-3 disabled:opacity-50 transition-colors"
           >
             {submitting ? 'Creating…' : 'Create Debate'}
           </button>
           <button
             type="button"
             onClick={() => router.push('/editorial/debates')}
-            className="text-xs font-semibold text-[var(--fg-faint)] hover:text-[var(--fg)] px-5 py-3 transition-colors"
+            className="text-meta font-semibold text-[var(--fg-faint)] hover:text-[var(--fg)] px-5 py-3 transition-colors"
           >
             Cancel
           </button>

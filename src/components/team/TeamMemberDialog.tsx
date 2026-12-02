@@ -4,8 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import Link from 'next/link'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Mail, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { getInitials } from '@/lib/authorUtils'
 import { hasDisplayableRole } from '@/lib/teamHierarchy'
 import type { TeamCardMember } from '@/components/team/TeamMemberCard'
@@ -103,39 +102,31 @@ export function TeamMemberDialog({ member, open, onClose, returnFocusRef }: Team
   // An animated card ancestor can establish a containing block for fixed
   // positioning. The modal belongs to the viewport, independent of that card.
   return mounted ? createPortal(
-    <AnimatePresence>
+    <>
       {open && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="absolute inset-0 bg-navy/70 backdrop-blur-sm"
+          <div
+            className="absolute inset-0 bg-navy/70"
             aria-hidden="true"
             onClick={onClose}
           />
 
-          <motion.div
+          <div
             ref={panelRef}
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby={headingId}
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[var(--bg-elevated)] border border-[var(--border-strong)] shadow-[0_24px_70px_rgba(0,0,0,0.45)] outline-none"
+            className="relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[var(--bg-elevated)] border border-[var(--border-strong)] outline-none"
           >
             {/* Gold masthead rule, matching the site's other elevated surfaces */}
-            <div className="h-[2px] bg-gradient-to-r from-gold/30 via-gold to-gold/30" />
+            <div className="h-[2px]" />
 
             <button
               type="button"
               onClick={onClose}
               aria-label={`Close profile for ${member.name}`}
-              className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center text-[var(--fg-faint)] hover:text-gold transition-colors"
+              className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center text-[var(--fg-faint)] hover:text-accent-ink transition-colors"
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -152,8 +143,7 @@ export function TeamMemberDialog({ member, open, onClose, returnFocusRef }: Team
                   />
                 ) : (
                   <span
-                    className="absolute inset-0 flex items-center justify-center text-3xl font-bold text-gold"
-                    style={{ fontFamily: 'var(--font-serif)' }}
+                    className="absolute inset-0 flex items-center justify-center text-3xl font-bold text-accent-ink font-serif"
                     aria-hidden="true"
                   >
                     {getInitials(member.name)}
@@ -163,14 +153,13 @@ export function TeamMemberDialog({ member, open, onClose, returnFocusRef }: Team
 
               <h2
                 id={headingId}
-                className="text-2xl sm:text-[1.7rem] font-bold text-[var(--fg)] leading-snug"
-                style={{ fontFamily: 'var(--font-serif)' }}
+                className="text-2xl sm:text-[1.7rem] font-bold text-[var(--fg)] leading-snug font-serif"
               >
                 {member.name}
               </h2>
 
               {hasDisplayableRole(member.titleLabel ?? member.role) && (
-                <p className="mt-2 text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gold">
+                <p className="mt-2 text-meta font-bold text-accent-ink">
                   {member.titleLabel ?? member.role}
                 </p>
               )}
@@ -194,27 +183,27 @@ export function TeamMemberDialog({ member, open, onClose, returnFocusRef }: Team
                   {member.authorPage && (
                     <Link
                       href={member.authorPage}
-                      className="inline-flex items-center gap-2 border border-gold/50 px-6 py-3 text-xs font-bold uppercase tracking-[-0.01em] text-gold transition-all duration-150 hover:bg-gold hover:text-navy"
+                      className="button"
                     >
-                      Read their articles →
+                      Read their articles
                     </Link>
                   )}
                   {member.email && (
                     <a
                       href={`mailto:${member.email}`}
-                      className="inline-flex max-w-full items-center gap-2 break-all text-xs text-[var(--fg-faint)] transition-colors hover:text-gold"
+                      className="inline-flex max-w-full items-center gap-2 break-all text-xs text-[var(--fg-faint)] transition-colors hover:text-accent-ink"
                     >
-                      <Mail size={14} className="shrink-0" aria-hidden="true" />
+                      
                       {member.email}
                     </a>
                   )}
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
         </div>
       )}
-    </AnimatePresence>,
+    </>,
     document.body
   ) : null
 }

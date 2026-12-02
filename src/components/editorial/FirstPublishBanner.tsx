@@ -35,18 +35,18 @@ export function FirstPublishBanner({ achievementId }: { achievementId: string })
   return (
     <div
       role="status"
-      className="mb-6 flex items-center justify-between gap-3 border-l-4 border-gold bg-cream px-5 py-3 text-navy"
+      className="portal-note mb-6 flex items-center justify-between gap-3"
     >
-      <p className="text-sm font-medium" style={{ fontFamily: 'var(--font-serif)' }}>
+      <p className="text-ui font-semibold text-ink">
         Your first article has been published.
       </p>
-      {error && <p role="alert" className="text-red-500 text-sm">{error}</p>}
+      {error && <p role="alert" className="text-error text-sm">{error}</p>}
       <button
         type="button"
         onClick={() => void dismiss()}
         disabled={pending}
         aria-label="Dismiss"
-        className="flex h-11 w-11 shrink-0 items-center justify-center text-navy/60 hover:text-navy"
+        className="flex h-11 w-11 shrink-0 items-center justify-center text-muted hover:text-ink"
       >
         <X size={18} aria-hidden="true" />
       </button>

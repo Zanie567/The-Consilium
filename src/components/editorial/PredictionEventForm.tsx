@@ -62,8 +62,8 @@ const TYPE_PRESETS: Record<string, Partial<PredictionEventFormValues>> = {
 }
 
 const inputClass =
-  'w-full rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-gold focus:outline-none'
-const labelClass = 'block text-xs uppercase tracking-widest text-[var(--fg-muted)] mb-1.5'
+  'w-full border border-rule bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-ink focus:outline-none'
+const labelClass = 'block text-meta text-[var(--fg-muted)] mb-1.5'
 
 export function PredictionEventForm({ eventId, initialValues }: Props) {
   const router = useRouter()
@@ -173,7 +173,7 @@ export function PredictionEventForm({ eventId, initialValues }: Props) {
             <option value="CPI_YOY">CPI, year on year</option>
             <option value="OTHER">Other</option>
           </select>
-          <p className="text-[11px] text-[var(--fg-faint)] mt-1">
+          <p className="text-meta text-[var(--fg-faint)] mt-1">
             Changing the type refills the FRED series, unit, bounds, and max error with presets.
           </p>
         </div>
@@ -187,7 +187,7 @@ export function PredictionEventForm({ eventId, initialValues }: Props) {
             placeholder="BOEBR"
             className={inputClass}
           />
-          <p className="text-[11px] text-[var(--fg-faint)] mt-1">
+          <p className="text-meta text-[var(--fg-faint)] mt-1">
             Leave empty for events you will resolve by hand.
           </p>
         </div>
@@ -267,26 +267,26 @@ export function PredictionEventForm({ eventId, initialValues }: Props) {
             onChange={(e) => set('maxError', e.target.value)}
             className={inputClass}
           />
-          <p className="text-[11px] text-[var(--fg-faint)] mt-1">
+          <p className="text-meta text-[var(--fg-faint)] mt-1">
             Error at which points hit zero.
           </p>
         </div>
       </div>
 
-      {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className="text-sm text-error">{error}</p>}
 
       <div className="flex items-center gap-3 pt-2">
         <button
           type="submit"
           disabled={saving}
-          className="bg-navy text-cream text-xs font-bold uppercase tracking-widest px-5 py-2.5 hover:bg-navy/90 transition-colors disabled:opacity-50 min-h-[44px]"
+          className="button--primary text-meta font-semibold px-5 py-2.5 transition-colors disabled:opacity-50 min-h-[44px]"
         >
           {saving ? 'Saving...' : eventId ? 'Save changes' : 'Create event'}
         </button>
         <button
           type="button"
           onClick={() => router.push('/editorial/predictions')}
-          className="text-xs uppercase tracking-widest text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
+          className="text-meta text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
         >
           Back
         </button>

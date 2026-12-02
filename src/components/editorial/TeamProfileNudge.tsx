@@ -31,18 +31,14 @@ export async function TeamProfileNudge({ userId }: { userId: string }) {
   if (assessment.missingFromMember.length === 0) return null
 
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-gold/40 bg-[var(--bg-elevated)] p-4 sm:mb-8">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-gold">Profile incomplete</p>
-        <p className="mt-1 text-sm font-bold text-[var(--fg)]">Complete your team profile</p>
-        <p className="mt-0.5 text-sm text-[var(--fg-muted)]">
+    <div className="portal-note portal-section flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+      <p>
+        <span className="font-semibold">Complete your team profile.</span>{' '}
+        <span className="text-muted">
           Add your photo and a short description for the Our Team page. It&apos;s optional, and takes a minute.
-        </p>
-      </div>
-      <Link
-        href="/editorial/team-profile"
-        className="inline-flex min-h-[44px] items-center bg-navy px-5 text-xs font-bold uppercase tracking-widest text-cream hover:bg-navy/90"
-      >
+        </span>
+      </p>
+      <Link href="/editorial/team-profile" className="portal-link shrink-0">
         Complete profile
       </Link>
     </div>

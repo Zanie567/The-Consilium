@@ -145,22 +145,22 @@ export default async function ArchivePage({ searchParams }: Props) {
   const lastShown = firstShown + (articles?.length ?? 0) - 1
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <header className="border-b-2 border-gold bg-navy">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <div className="bg-[var(--bg)]">
+      <header className="page-wrap page-head">
+        <div>
           {/* No entrance animation: loading.tsx shows this same header first, and animating it
               again when the list arrives would make it blink. */}
-          <h1 className="text-5xl font-bold text-gold sm:text-6xl" style={{ fontFamily: 'var(--font-serif)' }}>
+          <h1 className="page-title">
             Archive
           </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-cream/75 sm:text-lg">
+          <p className="standfirst mt-3 max-w-[40rem]">
             Every article The Consilium has published, newest first. Search by headline, author or topic, or narrow
             the list by format.
           </p>
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+      <div className="page-wrap pb-16 pt-8 sm:pt-10">
         {/* Keyed on the filters in the URL: following "Clear all filters" or removing one filter
             is a client-side navigation, and the form's fields are uncontrolled, so without a
             fresh mount they would keep showing the search and ticks that were just cleared. */}
@@ -204,8 +204,7 @@ export default async function ArchivePage({ searchParams }: Props) {
                   >
                     <h2
                       id={`archive-${group.key}-${index}`}
-                      className="archive-month flex items-baseline gap-2 border-b border-[var(--border-strong)] pb-2 text-[var(--fg)] lg:sticky lg:top-24 lg:block lg:self-start lg:border-b-0 lg:border-t-2 lg:border-gold lg:pb-0 lg:pt-3"
-                      style={{ fontFamily: 'var(--font-serif)' }}
+                      className="archive-month flex items-baseline gap-2 border-b border-[var(--border-strong)] pb-2 text-[var(--fg)] lg:sticky lg:top-24 lg:block lg:self-start lg:border-b-0 lg:border-t-2 lg:border-[var(--rule-strong)] lg:pb-0 lg:pt-3 font-serif"
                     >
                       <span className="text-xl font-bold lg:block lg:text-2xl">{group.month}</span>
                       {group.year && <span className="text-base text-[var(--fg-muted)] lg:mt-0.5 lg:block">{group.year}</span>}
@@ -222,7 +221,7 @@ export default async function ArchivePage({ searchParams }: Props) {
             ) : (
               <ArticleEmptyState
                 state={emptyState}
-                action={isFiltered ? { href: '/archive', label: '← Clear Filters' } : undefined}
+                action={isFiltered ? { href: '/archive', label: 'Clear filters' } : undefined}
               />
             )}
 
@@ -239,14 +238,14 @@ export default async function ArchivePage({ searchParams }: Props) {
                     aria-label="Previous page"
                     className="archive-page-link"
                   >
-                    ← Previous
+                    Previous page
                   </Link>
                 ) : (
                   <span aria-disabled="true" className="archive-page-link">
-                    ← Previous
+                    Previous page
                   </span>
                 )}
-                <span className="text-xs uppercase tracking-widest text-[var(--fg-muted)]">
+                <span className="meta">
                   Page {page} of {totalPages}
                 </span>
                 {page < totalPages ? (
@@ -256,11 +255,11 @@ export default async function ArchivePage({ searchParams }: Props) {
                     aria-label="Next page"
                     className="archive-page-link"
                   >
-                    Next →
+                    Next page
                   </Link>
                 ) : (
                   <span aria-disabled="true" className="archive-page-link">
-                    Next →
+                    Next page
                   </span>
                 )}
               </nav>

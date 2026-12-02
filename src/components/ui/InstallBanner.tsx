@@ -48,36 +48,36 @@ export function InstallBanner() {
   return (
     <div
       role="banner"
-      className="fixed bottom-0 inset-x-0 z-[70] bg-navy border-t-2 border-gold shadow-[0_-8px_32px_rgba(0,0,0,0.4)] px-4 py-4 flex items-start gap-4"
+      className="fixed bottom-0 inset-x-0 z-[70] on-navy bg-navy border-t-2 border-gold px-4 py-4 flex items-start gap-4"
     >
       {/* Gold accent line */}
       <div className="flex-1 min-w-0">
-        <p className="text-gold text-[0.65rem] font-bold tracking-[0.25em] uppercase mb-1">
+        <p className="text-accent-ink text-meta font-semibold mb-1">
           Install The Consilium
         </p>
 
         {platform === 'ios' ? (
           <p className="text-cream/80 text-sm leading-relaxed">
             Add this app to your Home Screen for quick access.{' '}
-            <span className="text-cream/60">
+            <span className="text-cream/80">
               Tap the{' '}
-              <span className="text-gold font-semibold">Share</span>{' '}
+              <span className="text-accent-ink font-semibold">Share</span>{' '}
               button{' '}
               <span className="inline-block text-base leading-none align-middle">⎋</span>
               {' '}then select{' '}
-              <span className="text-gold font-semibold">&ldquo;Add to Home Screen&rdquo;</span>.
+              <span className="text-accent-ink font-semibold">&ldquo;Add to Home Screen&rdquo;</span>.
             </span>
           </p>
         ) : (
           <p className="text-cream/80 text-sm leading-relaxed">
             Add this app to your Home Screen for quick access.{' '}
-            <span className="text-cream/60">
+            <span className="text-cream/80">
               Tap the{' '}
-              <span className="text-gold font-semibold">browser menu</span>{' '}
+              <span className="text-accent-ink font-semibold">browser menu</span>{' '}
               (⋮) and select{' '}
-              <span className="text-gold font-semibold">&ldquo;Add to Home Screen&rdquo;</span>{' '}
+              <span className="text-accent-ink font-semibold">&ldquo;Add to Home Screen&rdquo;</span>{' '}
               or{' '}
-              <span className="text-gold font-semibold">&ldquo;Install app&rdquo;</span>.
+              <span className="text-accent-ink font-semibold">&ldquo;Install app&rdquo;</span>.
             </span>
           </p>
         )}
@@ -86,7 +86,7 @@ export function InstallBanner() {
       <button
         onClick={dismiss}
         aria-label="Dismiss install banner"
-        className="shrink-0 text-cream/40 hover:text-cream transition-colors p-1 mt-0.5"
+        className="shrink-0 text-cream/70 hover:text-cream transition-colors p-1 mt-0.5"
       >
         <X size={18} />
       </button>

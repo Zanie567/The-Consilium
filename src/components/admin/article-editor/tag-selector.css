@@ -35,7 +35,6 @@
     overflow-y: auto;
     border: 1px solid var(--border-strong);
     background: var(--bg-elevated);
-    box-shadow: var(--shadow-card-hover);
     padding: 0.25rem 0;
     font-size: 12px;
   }

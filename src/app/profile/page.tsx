@@ -50,7 +50,7 @@ export default async function ProfilePage({ searchParams }: Props) {
   const editor = profileEditorState(user, user.teamProfile, { testingMode: process.env.TESTING_MODE_ENABLED === '1' })
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
+    <div className="bg-[var(--bg)]">
       {!user.emailVerified && <VerifyEmailNotice email={user.email} />}
       <ProfileTabs
         initialName={editor.view.values.name}

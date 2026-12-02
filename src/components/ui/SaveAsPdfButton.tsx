@@ -1,6 +1,5 @@
 'use client'
 
-import { FileDown } from 'lucide-react'
 import { Tooltip } from '@/components/ui/Tooltip'
 
 interface SaveAsPdfButtonProps {
@@ -21,9 +20,8 @@ export function SaveAsPdfButton({ title }: SaveAsPdfButtonProps) {
       <button
         onClick={handleSave}
         aria-label="Save article as PDF"
-        className="no-print flex items-center gap-1.5 text-[var(--fg-muted)] hover:text-gold transition-colors duration-200 text-xs font-semibold uppercase tracking-widest"
+        className="no-print min-h-6 font-sans text-[length:var(--step--1)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:underline underline-offset-2"
       >
-        <FileDown size={15} />
         <span>Save PDF</span>
       </button>
     </Tooltip>

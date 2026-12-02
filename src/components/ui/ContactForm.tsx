@@ -38,17 +38,13 @@ export function ContactForm() {
 
   if (status === 'success') {
     return (
-      <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-8 text-center">
-        <div className="w-12 h-12 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-4">
-          <span className="text-gold text-xl">✓</span>
-        </div>
+      <div className="border-t border-rule-strong pt-6">
         <h3
-          className="text-[var(--fg)] font-bold text-xl mb-2"
-          style={{ fontFamily: 'var(--font-serif)' }}
+          className="text-ink font-semibold text-xl mb-2 font-serif"
         >
           Message sent
         </h3>
-        <p className="text-[var(--fg-muted)] text-sm">
+        <p className="text-muted text-ui">
           Thank you for reaching out. We&apos;ll get back to you as soon as possible.
         </p>
       </div>
@@ -58,17 +54,17 @@ export function ContactForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 sm:p-8 space-y-5"
+      className="space-y-5"
     >
       {status === 'error' && (
-        <p className="text-sm text-red-500 bg-red-500/10 border border-red-500/20 px-4 py-3">
+        <p className="form-error">
           {errorMessage ?? 'The message could not be sent. Please try again or email us directly.'}
         </p>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
-          <label className="block text-[var(--fg)] text-xs font-bold uppercase tracking-widest mb-2">
-            Name <span className="text-gold">*</span>
+          <label className="form-label mb-2">
+            Name <span aria-hidden="true" className="text-muted">*</span>
           </label>
           <input
             type="text"
@@ -76,13 +72,13 @@ export function ContactForm() {
             value={form.name}
             onChange={handleChange}
             required
-            className="w-full border border-[var(--border)] px-4 py-3 text-[var(--fg)] text-base sm:text-sm focus:outline-none focus:border-gold transition-colors bg-[var(--bg)]"
+            className="field w-full"
             placeholder="Your full name"
           />
         </div>
         <div>
-          <label className="block text-[var(--fg)] text-xs font-bold uppercase tracking-widest mb-2">
-            Email <span className="text-gold">*</span>
+          <label className="form-label mb-2">
+            Email <span aria-hidden="true" className="text-muted">*</span>
           </label>
           <input
             type="email"
@@ -90,22 +86,22 @@ export function ContactForm() {
             value={form.email}
             onChange={handleChange}
             required
-            className="w-full border border-[var(--border)] px-4 py-3 text-[var(--fg)] text-base sm:text-sm focus:outline-none focus:border-gold transition-colors bg-[var(--bg)]"
+            className="field w-full"
             placeholder="your@email.com"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-[var(--fg)] text-xs font-bold uppercase tracking-widest mb-2">
-          Subject <span className="text-gold">*</span>
+        <label className="form-label mb-2">
+          Subject <span aria-hidden="true" className="text-muted">*</span>
         </label>
         <select
           name="subject"
           value={form.subject}
           onChange={handleChange}
           required
-          className="w-full border border-[var(--border)] px-4 py-3 text-[var(--fg)] text-base sm:text-sm focus:outline-none focus:border-gold transition-colors bg-[var(--bg)]"
+          className="field w-full"
         >
           <option value="">Select a subject</option>
           <option value="writing">I&apos;d like to write for The Consilium</option>
@@ -117,8 +113,8 @@ export function ContactForm() {
       </div>
 
       <div>
-        <label className="block text-[var(--fg)] text-xs font-bold uppercase tracking-widest mb-2">
-          Message <span className="text-gold">*</span>
+        <label className="form-label mb-2">
+          Message <span aria-hidden="true" className="text-muted">*</span>
         </label>
         <textarea
           name="message"
@@ -126,7 +122,7 @@ export function ContactForm() {
           onChange={handleChange}
           required
           rows={6}
-          className="w-full border border-[var(--border)] px-4 py-3 text-[var(--fg)] text-base sm:text-sm focus:outline-none focus:border-gold transition-colors bg-[var(--bg)] resize-none"
+          className="field w-full resize-none"
           placeholder="Your message..."
         />
       </div>
@@ -134,7 +130,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === 'loading'}
-        className="w-full bg-navy text-gold py-3 text-sm font-bold uppercase tracking-widest hover:bg-navy-dark transition-colors disabled:opacity-60"
+        className="button button--primary w-full disabled:opacity-60"
       >
         {status === 'loading' ? 'Sending...' : 'Send Message'}
       </button>

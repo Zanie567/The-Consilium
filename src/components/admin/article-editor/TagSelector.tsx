@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Check, Plus, Settings2, Tag as TagIcon, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { apiRequest, asApiError } from '@/lib/apiClient'
 import { MAX_ARTICLE_TAGS, RECOMMENDED_ARTICLE_TAGS, canonicalTagSlug, topicDisplayName } from '@/lib/tagIdentity'
 import { findExactTag, matchTags, similarTags, type TagOption } from '@/lib/tags/taxonomy'
@@ -194,13 +194,13 @@ export function TagSelector({ tags, onAdd, onRemove, disabled = false, articleId
   return (
     <div className="tag-selector">
       <div className="mb-1 mt-3 flex items-center justify-between gap-2">
-        <label htmlFor={`${listId}-input`} className="flex items-center gap-1 text-[10px] uppercase tracking-[0.08em] text-[var(--fg-faint)]">
-          <TagIcon size={9} aria-hidden />
+        <label htmlFor={`${listId}-input`} className="flex items-center gap-1 text-meta text-[var(--fg-faint)]">
+          
           Tags
         </label>
         {data?.canManage && (
-          <Link href="/editorial/tags" prefetch={false} className="flex items-center gap-1 text-[10px] text-[var(--fg-muted)] hover:text-gold">
-            <Settings2 size={10} aria-hidden />
+          <Link href="/editorial/tags" prefetch={false} className="flex items-center gap-1 text-meta text-[var(--fg-muted)] hover:text-ink">
+            
             Manage tags
           </Link>
         )}
@@ -213,7 +213,7 @@ export function TagSelector({ tags, onAdd, onRemove, disabled = false, articleId
             return (
               <li key={name} className={`tag-chip ${known?.retired ? 'tag-chip-retired' : ''}`}>
                 <span>{known?.name ?? name}</span>
-                {known?.retired && <span className="text-[9px] uppercase tracking-wide opacity-70">retired</span>}
+                {known?.retired && <span className="text-meta opacity-70">retired</span>}
                 {!disabled && (
                   <button type="button" onClick={() => onRemove(name)} aria-label={`Remove ${name}`} className="tag-chip-remove">
                     <X size={9} aria-hidden />
@@ -246,12 +246,12 @@ export function TagSelector({ tags, onAdd, onRemove, disabled = false, articleId
             onKeyDown={onKeyDown}
             placeholder={atLimit ? `Max ${MAX_ARTICLE_TAGS} tags` : 'Add a tag, press Enter...'}
             disabled={atLimit || busy}
-            className="w-full h-8 text-[16px] sm:text-[12px] border border-[var(--border)] rounded px-2 bg-[var(--bg-elevated)] focus:outline-none focus:border-gold placeholder:text-[var(--fg-faint)] disabled:opacity-50"
+            className="w-full h-8 text-[16px] text-meta border border-rule px-2 focus:outline-none focus:border-ink placeholder:text-[var(--fg-faint)] disabled:opacity-50"
           />
           {showList && (
             <ul id={listId} role="listbox" aria-label="Matching tags" className="tag-selector-list">
               {loadError && (
-                <li className="px-2.5 py-2 text-[11px] text-[var(--fg-muted)]" role="presentation">
+                <li className="px-2.5 py-2 text-meta text-[var(--fg-muted)]" role="presentation">
                   Tags could not be loaded.{' '}
                   <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => load(true)} className="font-semibold underline">Try again</button>
                 </li>
@@ -272,40 +272,40 @@ export function TagSelector({ tags, onAdd, onRemove, disabled = false, articleId
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium text-[var(--fg)]">{row.tag.name}</span>
                         {(row.via || row.similar) && (
-                          <span className="block truncate text-[10px] text-[var(--fg-muted)]">
+                          <span className="block truncate text-meta text-[var(--fg-muted)]">
                             {row.similar ? 'Similar existing tag' : `Also called “${row.via}”`}
                           </span>
                         )}
                       </span>
-                      <span className="shrink-0 text-[10px] tabular-nums text-[var(--fg-faint)]">{row.tag.articleCount}</span>
+                      <span className="shrink-0 text-meta tabular-nums text-[var(--fg-faint)]">{row.tag.articleCount}</span>
                     </>
                   ) : (
                     <span className="flex items-center gap-1.5 font-medium text-[var(--fg)]">
-                      <Plus size={11} aria-hidden />
+                      
                       {row.kind === 'create' ? `Create “${row.name}” as a new tag` : `Suggest “${row.name}” for review`}
                     </span>
                   )}
                 </li>
               ))}
               {cleaned && exact && isSelected(exact.tag) && (
-                <li role="presentation" className="flex items-center gap-1.5 px-2.5 py-2 text-[11px] text-[var(--fg-muted)]">
-                  <Check size={11} aria-hidden /> “{exact.tag.name}” is already on this article.
+                <li role="presentation" className="flex items-center gap-1.5 px-2.5 py-2 text-meta text-[var(--fg-muted)]">
+                   “{exact.tag.name}” is already on this article.
                 </li>
               )}
               {cleaned && exact?.tag.retired && (
-                <li role="presentation" className="px-2.5 py-2 text-[11px] text-[var(--fg-muted)]">“{exact.tag.name}” has been retired.</li>
+                <li role="presentation" className="px-2.5 py-2 text-meta text-[var(--fg-muted)]">“{exact.tag.name}” has been retired.</li>
               )}
             </ul>
           )}
         </div>
       )}
 
-      <p id={hintId} className={`mt-1 text-[10px] ${tooMany ? 'text-amber-700 dark:text-amber-400' : 'text-[var(--fg-faint)]'}`}>
+      <p id={hintId} className={`mt-1 text-meta ${tooMany ? 'text-warn' : 'text-[var(--fg-faint)]'}`}>
         {tooMany
           ? `${tags.length} tags. ${RECOMMENDED_ARTICLE_TAGS.min}–${RECOMMENDED_ARTICLE_TAGS.max} precise tags keep topic pages useful.`
           : `Choose ${RECOMMENDED_ARTICLE_TAGS.min}–${RECOMMENDED_ARTICLE_TAGS.max} relevant tags (at most ${MAX_ARTICLE_TAGS}).`}
       </p>
-      <p role="status" aria-live="polite" className={`text-[10px] ${notice?.tone === 'error' ? 'text-red-600 dark:text-red-400' : notice?.tone === 'warn' ? 'text-amber-700 dark:text-amber-400' : 'text-[var(--fg-muted)]'}`}>
+      <p role="status" aria-live="polite" className={`text-meta ${notice?.tone === 'error' ? 'text-error' : notice?.tone === 'warn' ? 'text-warn' : 'text-[var(--fg-muted)]'}`}>
         {notice?.text ?? ''}
       </p>
     </div>

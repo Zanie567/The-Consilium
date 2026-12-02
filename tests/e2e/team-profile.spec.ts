@@ -628,7 +628,7 @@ test.describe('public Our Team page', () => {
     const original = await db().user.findUniqueOrThrow({ where: { id: ids.mismatch } })
     const card = await db().teamMember.findUniqueOrThrow({ where: { userId: ids.mismatch } })
     const unappointed = await db().user.create({ data: { email: email('unappointed-admin'), name: 'Unappointed Administrator', role: 'ADMIN', emailVerified: new Date() } })
-    const label = page.locator('main .bg-navy p').first()
+    const label = page.locator('main header.page-head p').first()
     try {
       for (const role of ['ADMIN', 'WRITER', 'EDITOR', 'GROWTH'] as const) {
         await db().user.update({ where: { id: original.id }, data: { role } })

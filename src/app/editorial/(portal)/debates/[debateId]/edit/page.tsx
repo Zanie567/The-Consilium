@@ -70,25 +70,25 @@ export default function EditDebatePage({ params }: { params: Promise<{ debateId:
   }
 
   if (loading) return <div className="p-8 text-[var(--fg-faint)] text-sm">Loading…</div>
-  if (!data) return <div className="p-8 text-red-600 text-sm">{error ?? 'Debate not found.'}</div>
+  if (!data) return <div className="p-8 text-error text-sm">{error ?? 'Debate not found.'}</div>
 
   return (
     <div className="p-8 max-w-2xl">
       <div className="mb-6">
         <button
           onClick={() => router.push('/editorial/debates')}
-          className="text-[var(--fg-faint)] text-xs hover:text-gold transition-colors"
+          className="text-[var(--fg-faint)] text-meta hover:text-ink transition-colors"
         >
-          ← All Debates
+          All debates
         </button>
-        <h1 className="text-2xl font-bold text-[var(--fg)] mt-2" style={{ fontFamily: 'var(--font-serif)' }}>
+        <h1 className="portal-title mt-2">
           Edit Debate
         </h1>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label htmlFor="debate-title" className="block text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-widest mb-1.5">
+          <label htmlFor="debate-title" className="block text-meta font-semibold text-[var(--fg-muted)] mb-1.5">
             Title
           </label>
           <input
@@ -97,12 +97,12 @@ export default function EditDebatePage({ params }: { params: Promise<{ debateId:
             value={data.title}
             onChange={(e) => setData({ ...data, title: e.target.value })}
             required
-            className="w-full bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] text-sm p-3 focus:outline-none focus:border-gold transition-colors"
+            className="w-full bg-[var(--bg-subtle)] border border-rule text-[var(--fg)] text-sm p-3 focus:outline-none focus:border-ink transition-colors"
           />
         </div>
 
         <div>
-          <label htmlFor="debate-description" className="block text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-widest mb-1.5">
+          <label htmlFor="debate-description" className="block text-meta font-semibold text-[var(--fg-muted)] mb-1.5">
             Description
           </label>
           <textarea
@@ -110,12 +110,12 @@ export default function EditDebatePage({ params }: { params: Promise<{ debateId:
             value={data.description ?? ''}
             onChange={(e) => setData({ ...data, description: e.target.value })}
             rows={3}
-            className="w-full bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] text-sm p-3 resize-none focus:outline-none focus:border-gold transition-colors"
+            className="w-full bg-[var(--bg-subtle)] border border-rule text-[var(--fg)] text-sm p-3 resize-none focus:outline-none focus:border-ink transition-colors"
           />
         </div>
 
         <div>
-          <label htmlFor="debate-closes" className="block text-xs font-semibold text-[var(--fg-muted)] uppercase tracking-widest mb-1.5">
+          <label htmlFor="debate-closes" className="block text-meta font-semibold text-[var(--fg-muted)] mb-1.5">
             Closes At (optional)
           </label>
           <input
@@ -123,43 +123,43 @@ export default function EditDebatePage({ params }: { params: Promise<{ debateId:
             type="datetime-local"
             value={formatEditorialScheduleInput(data.closesAt)}
             onChange={(e) => setData({ ...data, closesAt: e.target.value ? parseEditorialScheduleInput(e.target.value)?.toISOString() ?? null : null })}
-            className="w-full bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--fg)] text-sm p-3 focus:outline-none focus:border-gold transition-colors"
+            className="w-full bg-[var(--bg-subtle)] border border-rule text-[var(--fg)] text-sm p-3 focus:outline-none focus:border-ink transition-colors"
           />
         </div>
 
-        {data.deletedAt && <p role="alert" className="text-sm text-red-600">This debate is deleted. Restore it from the debates list before editing.</p>}
-        {data.unpublishedAt && !data.deletedAt && <p className="text-sm text-amber-700">This debate is unpublished. Publish it from the debates list before making it the featured debate.</p>}
+        {data.deletedAt && <p role="alert" className="text-sm text-error">This debate is deleted. Restore it from the debates list before editing.</p>}
+        {data.unpublishedAt && !data.deletedAt && <p className="text-sm text-warn">This debate is unpublished. Publish it from the debates list before making it the featured debate.</p>}
 
-        <div className="flex items-center gap-3 p-4 bg-[var(--bg-subtle)] border border-[var(--border)]">
+        <div className="flex items-center gap-3 p-4 bg-[var(--bg-subtle)] border border-rule">
           <input
             id="isActive"
             type="checkbox"
             checked={data.isActive}
             disabled={Boolean(data.unpublishedAt)}
             onChange={(e) => setData({ ...data, isActive: e.target.checked })}
-            className="w-4 h-4 accent-gold"
+            className="w-4 h-4 accent-navy"
           />
           <label htmlFor="isActive" className="text-sm text-[var(--fg)] font-semibold cursor-pointer">
             Active (shown on homepage)
           </label>
-          <p className="text-[var(--fg-faint)] text-xs ml-2">Activating will deactivate all other debates.</p>
+          <p className="text-[var(--fg-faint)] text-meta ml-2">Activating will deactivate all other debates.</p>
         </div>
 
-        {error && <p role="alert" className="text-red-600 text-sm">{error}</p>}
-        {success && <p className="text-green-600 text-sm">Saved! Redirecting…</p>}
+        {error && <p role="alert" className="text-error text-sm">{error}</p>}
+        {success && <p className="text-ok text-sm">Saved! Redirecting…</p>}
 
         <div className="flex gap-3">
           <button
             type="submit"
             disabled={saving || Boolean(data.deletedAt)}
-            className="bg-navy text-cream text-xs font-bold uppercase tracking-widest px-6 py-3 hover:bg-navy/90 disabled:opacity-50 transition-colors"
+            className="button--primary text-meta font-semibold px-6 py-3 disabled:opacity-50 transition-colors"
           >
             {saving ? 'Saving…' : 'Save Changes'}
           </button>
           <button
             type="button"
             onClick={() => router.push('/editorial/debates')}
-            className="text-xs font-semibold text-[var(--fg-faint)] hover:text-[var(--fg)] px-4 py-3 transition-colors"
+            className="text-meta font-semibold text-[var(--fg-faint)] hover:text-[var(--fg)] px-4 py-3 transition-colors"
           >
             Cancel
           </button>

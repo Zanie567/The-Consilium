@@ -1,13 +1,13 @@
 import { getPublicationLinkedIn } from '@/lib/growthSettings'
 import Link from 'next/link'
-import { Mail } from 'lucide-react'
 import { CONTACT_EMAIL, INSTAGRAM_URL, FEEDBACK_FORM_URL } from '@/lib/constants'
 
 function InstagramIcon() {
   return (
     <svg
-      width="18"
-      height="18"
+      aria-hidden
+      width="20"
+      height="20"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -25,8 +25,9 @@ function InstagramIcon() {
 function LinkedInIcon() {
   return (
     <svg
-      width="18"
-      height="18"
+      aria-hidden
+      width="20"
+      height="20"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -63,132 +64,75 @@ const orgLinks = [
 
 export async function Footer() {
   const linkedinUrl = await getPublicationLinkedIn()
+  const link = 'text-cream/85 hover:text-cream hover:underline underline-offset-4 decoration-gold/80'
   return (
-    <footer className="bg-navy text-cream">
-      <div className="h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent opacity-60" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {/* Branding */}
-          <div className="md:col-span-1">
-            <Link
-              href="/"
-              className="text-gold font-serif text-2xl font-bold tracking-widest uppercase block mb-3 hover:opacity-85 transition-opacity duration-200"
-              style={{ fontFamily: 'var(--font-serif)' }}
-            >
+    <footer className="on-navy bg-navy text-cream border-t border-gold/70">
+      <div className="page-wrap py-12 lg:py-16">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <Link href="/" className="font-serif text-gold text-[1.75rem] font-semibold leading-none">
               The Consilium
             </Link>
-            <p className="text-cream/60 text-sm leading-relaxed mb-4">
-              The official publication of the University of Edinburgh Economics Society. Rigorous
-              analysis. Independent voice.
+            <p className="mt-4 max-w-sm text-cream/80 leading-relaxed">
+              The student economics publication of the University of Edinburgh Economics Society:
+              independent, rigorous and open to all.
             </p>
-            <p className="text-cream/35 text-xs">University of Edinburgh Economics Society</p>
+            <p className="mt-3 font-serif italic text-cream/70">Ratione et Consilio</p>
           </div>
 
-          {/* Navigation */}
-          <div>
-            <h3 className="text-gold text-[0.65rem] font-bold uppercase tracking-widest mb-5">
-              Sections
-            </h3>
-            <ul className="space-y-2.5">
-              {sectionLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-cream/60 text-sm hover:text-gold transition-colors duration-200 hover:translate-x-0.5 inline-block"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
+          <nav aria-labelledby="footer-sections" className="md:col-span-3">
+            <h2 id="footer-sections" className="text-[length:var(--step--1)] font-semibold text-cream/70">Sections</h2>
+            <ul className="mt-3 space-y-2">
+              {sectionLinks.map((item) => (
+                <li key={item.href}><Link href={item.href} className={link}>{item.label}</Link></li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* Organisation */}
-          <div>
-            <h3 className="text-gold text-[0.65rem] font-bold uppercase tracking-widest mb-5">
-              Organisation
-            </h3>
-            <ul className="space-y-2.5 mb-7">
-              {orgLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-cream/60 text-sm hover:text-gold transition-colors duration-200 hover:translate-x-0.5 inline-block"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
+          <nav aria-labelledby="footer-organisation" className="md:col-span-4">
+            <h2 id="footer-organisation" className="text-[length:var(--step--1)] font-semibold text-cream/70">Organisation</h2>
+            <ul className="mt-3 space-y-2">
+              {orgLinks.map((item) => (
+                <li key={item.href}><Link href={item.href} className={link}>{item.label}</Link></li>
               ))}
             </ul>
-
-            <div className="flex items-center gap-3">
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-cream/45 hover:text-gold transition-colors duration-200 hover:scale-110 inline-block"
-                aria-label="Follow The Consilium on Instagram"
-              >
-                <InstagramIcon />
-              </a>
-              {linkedinUrl && (
-                <a
-                  href={linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cream/45 hover:text-gold transition-colors duration-200 hover:scale-110 inline-block"
-                  aria-label="Connect with The Consilium on LinkedIn"
-                >
-                  <LinkedInIcon />
-                </a>
-              )}
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="text-cream/45 hover:text-gold transition-colors duration-200 hover:scale-110 inline-block"
-                aria-label="Email The Consilium"
-              >
-                <Mail size={17} />
-              </a>
-            </div>
-            <p className="text-cream/35 text-xs mt-3">
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="hover:text-gold transition-colors duration-200"
-              >
-                {CONTACT_EMAIL}
-              </a>
-            </p>
-          </div>
+          </nav>
         </div>
 
-        <div className="mt-10 pt-8 border-t border-navy-light">
-          <div className="text-center mb-8">
-            <p className="text-cream/45 text-xs mb-2">
-              Have feedback or a suggestion? Fill out this form to let us know.
+        <div className="mt-12 grid gap-6 border-t border-cream/20 pt-6 md:grid-cols-12">
+          <div className="md:col-span-8 space-y-2 text-[length:var(--step--1)] text-cream/80">
+            <p>
+              <a href={`mailto:${CONTACT_EMAIL}`} className={link}>Email The Consilium</a>{' '}
+              at {CONTACT_EMAIL}, or tell us what to improve through the{' '}
+              <a href={FEEDBACK_FORM_URL} target="_blank" rel="noopener noreferrer" className={link}>
+                feedback form<span className="sr-only"> (opens in a new tab)</span>
+              </a>.
             </p>
+            <p className="text-cream/70">
+              &copy; {new Date().getFullYear()} The Consilium, University of Edinburgh Economics Society. Edinburgh, Scotland.
+            </p>
+          </div>
+          <div className="md:col-span-4 flex items-center gap-4 md:justify-end">
             <a
-              href={FEEDBACK_FORM_URL}
+              href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block text-gold text-xs font-bold uppercase tracking-widest border border-gold/40 px-5 py-2 hover:bg-gold hover:text-navy transition-all duration-200"
+              className="text-cream/80 hover:text-cream"
+              aria-label="Follow The Consilium on Instagram"
             >
-              Share Your Feedback
+              <InstagramIcon />
             </a>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="text-center sm:text-left">
-              <p className="text-cream/30 text-xs">
-                &copy; {new Date().getFullYear()} The Consilium, University of Edinburgh Economics
-                Society. All rights reserved.
-              </p>
-              <p className="text-cream/15 text-[10px] mt-1 leading-relaxed">
-                Student-led economics journalism at the University of Edinburgh: independent,
-                rigorous, and open to all.
-              </p>
-            </div>
-            <p className="text-cream/20 text-xs">Edinburgh, Scotland</p>
+            {linkedinUrl && (
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cream/80 hover:text-cream"
+                aria-label="Connect with The Consilium on LinkedIn"
+              >
+                <LinkedInIcon />
+              </a>
+            )}
           </div>
         </div>
       </div>

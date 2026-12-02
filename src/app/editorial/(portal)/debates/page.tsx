@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
-import { PlusCircle } from 'lucide-react'
 import type { Metadata } from 'next'
 import { authOptions } from '@/lib/auth'
 import type { DebateAdminRow } from '@/lib/debateAdmin'
@@ -34,7 +33,7 @@ export default async function DebatesPage() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
       <div className="flex items-center justify-between mb-6 sm:mb-8 pl-10 md:pl-0">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+          <h1 className="portal-title">
             Debates
           </h1>
           <p className="text-[var(--fg-faint)] text-sm mt-1">
@@ -43,16 +42,16 @@ export default async function DebatesPage() {
         </div>
         <Link
           href="/editorial/debates/new"
-          className="flex items-center gap-2 bg-navy text-cream text-xs font-bold uppercase tracking-widest px-3 sm:px-5 py-2.5 hover:bg-navy/90 transition-colors min-h-[44px]"
+          className="button--primary flex items-center gap-2 text-meta font-semibold px-3 sm:px-5 py-2.5 transition-colors min-h-[44px]"
         >
-          <PlusCircle size={14} />
+          
           <span className="hidden sm:inline">New Debate</span>
           <span className="sm:hidden">New</span>
         </Link>
       </div>
 
       {loadFailed ? (
-        <p role="alert" className="text-sm text-red-500">
+        <p role="alert" className="text-sm text-error">
           The debate list could not be loaded. Reload to try again. If it persists, the database schema may be missing the debate lifecycle migration.
         </p>
       ) : (

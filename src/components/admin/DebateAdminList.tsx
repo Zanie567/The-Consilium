@@ -61,13 +61,13 @@ const ACTION_COPY: Record<DebateAction, { title: string; confirm: string; tone: 
 }
 
 const chip = {
-  published: 'bg-green-500/15 text-green-700',
-  unpublished: 'bg-amber-500/15 text-amber-700',
-  deleted: 'bg-red-500/15 text-red-600',
+  published: 'text-ok',
+  unpublished: 'text-warn',
+  deleted: 'text-error',
 } as const
 
 const actionButton =
-  'min-h-[36px] border px-3 text-[11px] font-bold uppercase tracking-widest disabled:opacity-50 border-[var(--border-strong)] text-[var(--fg)] hover:border-gold'
+  'min-h-[36px] border px-3 text-meta font-semibold disabled:opacity-50 border-[var(--border-strong)] text-[var(--fg)] hover:border-ink'
 
 export function DebateAdminList({ initialRows, canManage }: { initialRows: DebateAdminRow[]; canManage: boolean }) {
   const [rows, setRows] = useState(initialRows)
@@ -128,14 +128,14 @@ export function DebateAdminList({ initialRows, canManage }: { initialRows: Debat
     <div>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1">
-          <label htmlFor="debate-search" className="mb-1 block text-xs uppercase tracking-widest text-[var(--fg-muted)]">Search</label>
+          <label htmlFor="debate-search" className="mb-1 block text-meta text-[var(--fg-muted)]">Search</label>
           <input
             id="debate-search"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Title, article or contributor"
-            className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-gold focus:outline-none"
+            className="w-full border border-rule bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] focus:border-ink focus:outline-none"
           />
         </div>
         <div role="group" aria-label="Filter by status" className="flex flex-wrap gap-2">
@@ -145,7 +145,7 @@ export function DebateAdminList({ initialRows, canManage }: { initialRows: Debat
               type="button"
               aria-pressed={status === f.value}
               onClick={() => setStatus(f.value)}
-              className={`min-h-[40px] border px-3 text-xs font-bold uppercase tracking-widest ${status === f.value ? 'border-gold bg-navy text-gold' : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-gold'}`}
+              className={`min-h-[40px] border px-3 text-meta font-semibold ${status === f.value ? 'bg-ink text-paper border-gold' : 'border-rule text-[var(--fg-muted)] hover:border-gold'}`}
             >
               {f.label}
             </button>
@@ -153,44 +153,44 @@ export function DebateAdminList({ initialRows, canManage }: { initialRows: Debat
         </div>
       </div>
 
-      <p role="status" aria-live="polite" className={`mb-3 min-h-[1.25rem] text-sm ${message ? (message.ok ? 'text-emerald-600' : 'text-red-500') : 'text-[var(--fg-faint)]'}`}>
+      <p role="status" aria-live="polite" className={`mb-3 min-h-[1.25rem] text-sm ${message ? (message.ok ? 'text-ok' : 'text-error') : 'text-[var(--fg-faint)]'}`}>
         {message?.text ?? `${visible.length} of ${rows.length} debate${rows.length === 1 ? '' : 's'}`}
       </p>
 
       {visible.length === 0 ? (
-        <div className="border border-dashed border-[var(--border)] py-16 text-center">
+        <div className="border border-dashed border-rule py-16 text-center">
           <p className="text-sm text-[var(--fg-faint)]">{rows.length === 0 ? 'No debates yet.' : 'No debates match this search.'}</p>
           {rows.length === 0 && (
-            <Link href="/editorial/debates/new" className="mt-4 inline-block text-xs font-bold text-gold hover:underline">Create your first debate →</Link>
+            <Link href="/editorial/debates/new" className="mt-4 inline-block text-meta font-semibold text-accent-ink hover:underline">Create your first debate</Link>
           )}
         </div>
       ) : (
         <ul className="space-y-4">
           {visible.map((row) => (
-            <li key={row.id} data-testid={`debate-${row.id}`} className="border border-[var(--border)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-card)]">
+            <li key={row.id} data-testid={`debate-${row.id}`} className="border border-rule p-5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.2em] ${chip[row.visibility]}`}>{DEBATE_VISIBILITY_LABEL[row.visibility]}</span>
-                {row.featured && <span className="bg-gold/20 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.2em] text-gold">Featured</span>}
-                {row.closed && <span className="bg-[var(--border)] px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.2em] text-[var(--fg-faint)]">Voting closed</span>}
+                <span className={`px-2 py-0.5 text-meta font-semibold ${chip[row.visibility]}`}>{DEBATE_VISIBILITY_LABEL[row.visibility]}</span>
+                {row.featured && <span className="bg-wash px-2 py-0.5 text-meta font-semibold text-accent-ink">Featured</span>}
+                {row.closed && <span className="bg-[var(--border)] px-2 py-0.5 text-meta font-semibold text-[var(--fg-faint)]">Voting closed</span>}
               </div>
-              <h2 className="mt-2 text-base font-bold leading-snug text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>{row.title}</h2>
+              <h2 className="mt-2 text-base font-semibold leading-snug text-[var(--fg)] font-serif">{row.title}</h2>
               {row.description && <p className="mt-1 text-sm text-[var(--fg-muted)]">{row.description}</p>}
 
-              {row.outOfSync && <p role="alert" className="mt-2 border-l-2 border-amber-500 pl-3 text-xs text-amber-700">{row.outOfSync}</p>}
+              {row.outOfSync && <p role="alert" className="mt-2 border-l-2 border-warn pl-3 text-meta text-warn">{row.outOfSync}</p>}
 
               <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {row.articles.map((a) => (
-                  <div key={a.side} className="border border-[var(--border)] p-3">
-                    <dt className="text-[0.6rem] font-bold uppercase tracking-widest text-[var(--fg-muted)]">{a.side === 'FOR' ? 'For' : 'Against'}{a.author ? ` · ${a.author}` : ''}</dt>
+                  <div key={a.side} className="border border-rule p-3">
+                    <dt className="text-meta font-semibold text-[var(--fg-muted)]">{a.side === 'FOR' ? 'For' : 'Against'}{a.author ? ` · ${a.author}` : ''}</dt>
                     <dd className="mt-1 text-sm font-semibold text-[var(--fg)]">
                       <Link href={`/editorial/articles/${a.id}/edit`} className="hover:underline">{a.title}</Link>
-                      <span className="ml-2 text-[10px] font-normal uppercase tracking-widest text-[var(--fg-faint)]">{a.trashed ? 'In trash' : a.status.toLowerCase()}</span>
+                      <span className="ml-2 text-meta font-normal text-[var(--fg-faint)]">{a.trashed ? 'In trash' : a.status.toLowerCase()}</span>
                     </dd>
                   </div>
                 ))}
               </dl>
 
-              <p className="mt-3 text-[11px] text-[var(--fg-faint)]">
+              <p className="mt-3 text-meta text-[var(--fg-faint)]">
                 {row.votes.total.toLocaleString()} vote{row.votes.total === 1 ? '' : 's'} ({row.votes.for} for, {row.votes.against} against)
                 {' · '}Created {format(new Date(row.createdAt), 'd MMM yyyy')}
                 {row.publishedAt && <> · Published {format(new Date(row.publishedAt), 'd MMM yyyy')}</>}
@@ -211,10 +211,10 @@ export function DebateAdminList({ initialRows, canManage }: { initialRows: Debat
                   <button type="button" disabled={busy} className={actionButton} onClick={() => setPending({ row, action: 'restore' })}>Restore</button>
                 )}
                 {canManage && row.visibility !== 'deleted' && (
-                  <button type="button" disabled={busy} className={`${actionButton} !border-red-500/50 text-red-600`} onClick={() => setPending({ row, action: 'delete' })}>Delete</button>
+                  <button type="button" disabled={busy} className={`${actionButton} !border-error text-error`} onClick={() => setPending({ row, action: 'delete' })}>Delete</button>
                 )}
                 {canManage && row.visibility === 'deleted' && (
-                  <button type="button" disabled={busy} className={`${actionButton} !border-red-500/50 text-red-600`} onClick={() => setPending({ row, action: 'purge' })}>Delete permanently</button>
+                  <button type="button" disabled={busy} className={`${actionButton} !border-error text-error`} onClick={() => setPending({ row, action: 'purge' })}>Delete permanently</button>
                 )}
               </div>
             </li>

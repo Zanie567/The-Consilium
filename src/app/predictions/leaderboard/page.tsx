@@ -81,22 +81,14 @@ export default async function PredictionsLeaderboardPage({ searchParams }: Props
   ).sort((a, b) => (a < b ? 1 : -1))
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <section className="bg-navy py-14 px-4 border-b-2 border-gold text-center">
-        <p className="text-gold/60 text-xs tracking-[0.3em] uppercase mb-3">Reader League</p>
-        <h1
-          className="text-4xl sm:text-5xl font-bold text-gold"
-          style={{ fontFamily: 'var(--font-serif)' }}
-        >
-          Leaderboard
-        </h1>
-        <Link
-          href="/predictions"
-          className="inline-block mt-6 text-gold/80 hover:text-gold text-xs tracking-widest uppercase transition-colors"
-        >
-          ← Back to events
-        </Link>
-      </section>
+    <div className="bg-[var(--bg)]">
+      <header className="page-wrap page-head">
+        <p className="kicker">Reader league</p>
+        <h1 className="page-title mt-2">Leaderboard</h1>
+        <p className="mt-4">
+          <Link href="/predictions" className="text-link">Back to events</Link>
+        </p>
+      </header>
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
         <div className="flex flex-wrap gap-2 mb-8">
@@ -104,10 +96,10 @@ export default async function PredictionsLeaderboardPage({ searchParams }: Props
             <Link
               key={key}
               href={`/predictions/leaderboard?tab=${key}`}
-              className={`rounded-full px-4 py-1.5 text-xs tracking-wide border transition-colors ${
+              className={`px-4 py-1.5 text-xs border transition-colors ${
                 !isAllTime && key === semesterKey
-                  ? 'border-gold bg-gold/10 text-gold'
-                  : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-gold/50'
+                  ? 'border-gold text-accent-ink'
+                  : 'border-rule text-[var(--fg-muted)] hover:border-ink'
               }`}
             >
               {semesterLabel(key)}
@@ -115,10 +107,10 @@ export default async function PredictionsLeaderboardPage({ searchParams }: Props
           ))}
           <Link
             href="/predictions/leaderboard?tab=all"
-            className={`rounded-full px-4 py-1.5 text-xs tracking-wide border transition-colors ${
+            className={`px-4 py-1.5 text-xs border transition-colors ${
               isAllTime
-                ? 'border-gold bg-gold/10 text-gold'
-                : 'border-[var(--border)] text-[var(--fg-muted)] hover:border-gold/50'
+                ? 'border-gold text-accent-ink'
+                : 'border-rule text-[var(--fg-muted)] hover:border-ink'
             }`}
           >
             All time
@@ -126,15 +118,15 @@ export default async function PredictionsLeaderboardPage({ searchParams }: Props
         </div>
 
         {rows.length === 0 ? (
-          <p className="text-sm text-[var(--fg-faint)] border border-dashed border-[var(--border)] rounded-lg p-8 text-center">
+          <p className="text-sm text-[var(--fg-faint)] border border-dashed border-rule p-8 text-center">
             No scored events {isAllTime ? 'yet' : 'this semester'}. Rankings appear once the first
             event resolves.
           </p>
         ) : (
-          <div className="rounded-lg border border-[var(--border)] overflow-hidden">
+          <div className="border border-rule overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-[var(--bg-subtle)] text-left text-[10px] uppercase tracking-widest text-[var(--fg-faint)]">
+                <tr className="bg-[var(--bg-subtle)] text-left text-meta text-[var(--fg-faint)]">
                   <th className="px-4 py-2.5 font-medium">Rank</th>
                   <th className="px-4 py-2.5 font-medium">Reader</th>
                   <th className="px-4 py-2.5 font-medium text-right">Events played</th>
@@ -145,17 +137,17 @@ export default async function PredictionsLeaderboardPage({ searchParams }: Props
                 {rows.map((row, i) => (
                   <tr
                     key={row.userId}
-                    className={`border-t border-[var(--border)] ${row.userId === user.id ? 'bg-gold/5' : 'bg-[var(--bg-elevated)]'}`}
+                    className={`border-t border-rule ${row.userId === user.id ? '' : 'bg-[var(--bg-elevated)]'}`}
                   >
                     <td className="px-4 py-2.5 tabular-nums text-[var(--fg-muted)]">#{i + 1}</td>
                     <td className="px-4 py-2.5 text-[var(--fg)]">
                       {row.name}
-                      {row.userId === user.id && <span className="text-gold text-xs ml-2">(you)</span>}
+                      {row.userId === user.id && <span className="text-accent-ink text-xs ml-2">(you)</span>}
                     </td>
                     <td className="px-4 py-2.5 text-right tabular-nums text-[var(--fg-muted)]">
                       {row.eventsPlayed}
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-gold">
+                    <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-accent-ink">
                       {row.totalPoints}
                     </td>
                   </tr>

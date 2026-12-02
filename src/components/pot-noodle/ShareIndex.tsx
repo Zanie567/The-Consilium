@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Check, Link2, Share2 } from 'lucide-react'
 
 const noSubscribe = () => () => {}
 
@@ -39,13 +38,12 @@ export function ShareIndex({ url, title, text }: { url: string; title: string; t
   return (
     <div className="flex flex-wrap items-center gap-3">
       {canShare && (
-        <button type="button" onClick={share} className="btn-press inline-flex min-h-11 items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-semibold text-[var(--fg)] hover:border-gold">
-          <Share2 size={15} aria-hidden /> Share the Index
+        <button type="button" onClick={share} className="inline-flex min-h-11 items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-semibold text-[var(--fg)] hover:border-gold">
+          Share the Index
         </button>
       )}
       {canCopy && (
-        <button type="button" onClick={copy} className="btn-press inline-flex min-h-11 items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-semibold text-[var(--fg)] hover:border-gold">
-          {status === 'Link copied' ? <Check size={15} aria-hidden className="text-gold-dark dark:text-gold" /> : <Link2 size={15} aria-hidden />}
+        <button type="button" onClick={copy} className="inline-flex min-h-11 items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-semibold text-[var(--fg)] hover:border-gold">
           Copy link
         </button>
       )}

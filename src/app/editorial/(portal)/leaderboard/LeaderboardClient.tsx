@@ -3,8 +3,7 @@
 import { apiRequest, asApiError } from '@/lib/apiClient'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { motion } from 'framer-motion'
-import { Crown, TrendingUp, TrendingDown, Minus, ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 
 type LeaderboardPeriod = 'week' | 'month' | 'alltime'
 
@@ -74,7 +73,7 @@ export function LeaderboardClient({ currentUserId }: { currentUserId: string }) 
   const SortBtn = ({ col, label, align = 'right' }: { col: SortCol; label: string; align?: string }) => (
     <button
       onClick={() => handleSort(col)}
-      className={`flex items-center gap-0.5 text-xs font-semibold uppercase tracking-wider transition-colors hover:text-[var(--fg)] ${
+      className={`flex items-center gap-0.5 text-meta font-semibold transition-colors hover:text-[var(--fg)] ${
         sortCol === col ? 'text-gold' : 'text-[var(--fg-faint)]'
       } ${align === 'right' ? 'ml-auto' : ''}`}
     >
@@ -90,8 +89,7 @@ export function LeaderboardClient({ currentUserId }: { currentUserId: string }) 
       {/* Header */}
       <div className="pl-10 md:pl-0 mb-6">
         <h1
-          className="text-2xl font-bold text-[var(--fg)] mb-1"
-          style={{ fontFamily: 'var(--font-serif)' }}
+          className="portal-title mb-1"
         >
           Writer Leaderboard
         </h1>
@@ -109,10 +107,10 @@ export function LeaderboardClient({ currentUserId }: { currentUserId: string }) 
             key={opt.id}
             onClick={() => setPeriod(opt.id)}
             className={[
-              'px-4 py-2 text-xs font-bold uppercase tracking-widest transition-colors border',
+              'px-4 py-2 text-meta font-semibold transition-colors border',
               period === opt.id
-                ? 'bg-navy text-gold border-gold/30'
-                : 'bg-[var(--bg-elevated)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]',
+                ? 'bg-ink text-paper border-rule'
+                : 'bg-[var(--bg-elevated)] text-[var(--fg-muted)] border-rule hover:text-[var(--fg)]',
             ].join(' ')}
           >
             {opt.label}
@@ -122,82 +120,78 @@ export function LeaderboardClient({ currentUserId }: { currentUserId: string }) 
 
       {/* Current user personal stats */}
       {!loading && currentWriter && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 bg-gold/5 border border-gold/20 p-5"
+        <div
+          className="mb-6 bg-wash border border-rule p-5"
         >
-          <p className="text-[10px] text-gold uppercase tracking-widest font-bold mb-3">Your Stats</p>
+          <p className="text-meta text-accent-ink font-semibold mb-3">Your Stats</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
-              <p className="text-[10px] text-[var(--fg-faint)] uppercase tracking-widest mb-1">Your Rank</p>
+              <p className="text-meta text-[var(--fg-faint)] mb-1">Your Rank</p>
               <div className="flex items-end gap-1.5">
-                <span className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+                <span className="text-2xl font-semibold text-[var(--fg)] font-serif">
                   #{currentWriter.rank}
                 </span>
                 {currentWriter.rankChange !== null && currentWriter.rankChange !== 0 && (
-                  <span className={`flex items-center gap-0.5 text-xs font-semibold mb-0.5 ${
-                    currentWriter.rankChange > 0 ? 'text-emerald-600' : 'text-red-500'
+                  <span className={`flex items-center gap-0.5 text-meta font-semibold mb-0.5 ${
+                    currentWriter.rankChange > 0 ? 'text-ok' : 'text-error'
                   }`}>
                     {currentWriter.rankChange > 0
-                      ? <><TrendingUp size={10} /> +{currentWriter.rankChange} from last period</>
-                      : <><TrendingDown size={10} /> {currentWriter.rankChange} from last period</>}
+                      ? <> +{currentWriter.rankChange} from last period</>
+                      : <> {currentWriter.rankChange} from last period</>}
                   </span>
                 )}
                 {currentWriter.rankChange === 0 && (
-                  <span className="flex items-center gap-0.5 text-xs text-[var(--fg-faint)] mb-0.5">
-                    <Minus size={10} /> Same as last period
+                  <span className="flex items-center gap-0.5 text-meta text-[var(--fg-faint)] mb-0.5">
+                     Same as last period
                   </span>
                 )}
               </div>
             </div>
             <div>
-              <p className="text-[10px] text-[var(--fg-faint)] uppercase tracking-widest mb-1">Reading Mins</p>
-              <span className="text-2xl font-bold text-gold" style={{ fontFamily: 'var(--font-serif)' }}>
+              <p className="text-meta text-[var(--fg-faint)] mb-1">Reading Mins</p>
+              <span className="text-2xl font-semibold text-accent-ink font-serif">
                 {currentWriter.totalReadingMinutes.toFixed(1)}
               </span>
             </div>
             <div>
-              <p className="text-[10px] text-[var(--fg-faint)] uppercase tracking-widest mb-1">Avg Read %</p>
-              <span className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+              <p className="text-meta text-[var(--fg-faint)] mb-1">Avg Read %</p>
+              <span className="text-2xl font-semibold text-[var(--fg)] font-serif">
                 {currentWriter.avgCompletionRate}%
               </span>
             </div>
             <div>
-              <p className="text-[10px] text-[var(--fg-faint)] uppercase tracking-widest mb-1">Articles</p>
-              <span className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+              <p className="text-meta text-[var(--fg-faint)] mb-1">Articles</p>
+              <span className="text-2xl font-semibold text-[var(--fg)] font-serif">
                 {currentWriter.articlesCount}
               </span>
             </div>
           </div>
-        </motion.div>
+        </div>
       )}
 
       {/* Leaderboard table */}
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="bg-[var(--bg-elevated)] border border-[var(--border)] p-4 animate-pulse h-14" />
+            <div key={i} className="border border-rule p-4 animate-pulse h-14" />
           ))}
         </div>
       ) : sorted.length === 0 ? (
-        <div className="bg-[var(--bg-elevated)] border border-[var(--border)] px-6 py-12 text-center text-[var(--fg-faint)] text-sm">
+        <div className="border border-rule px-6 py-12 text-center text-[var(--fg-faint)] text-sm">
           No writers have published articles in this period.
         </div>
       ) : (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)] overflow-hidden"
+        <div
+          className="border border-rule overflow-hidden"
         >
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[var(--border)]">
+                <tr className="border-b border-rule">
                   <th className="px-4 py-3 text-left w-10">
                     <SortBtn col="rank" label="#" align="left" />
                   </th>
-                  <th className="px-4 py-3 text-left text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-[var(--fg-faint)] text-meta font-semibold">
                     Writer
                   </th>
                   <th className="px-4 py-3 text-right"><SortBtn col="articlesCount" label="Articles" /></th>
@@ -221,26 +215,22 @@ export function LeaderboardClient({ currentUserId }: { currentUserId: string }) 
                       style={isCurrentUser ? { backgroundColor: 'rgba(201,168,76,0.07)' } : undefined}
                     >
                       <td className="px-4 py-3 text-center">
-                        {writer.rank === 1 ? (
-                          <Crown size={14} className="text-gold mx-auto" />
-                        ) : (
-                          <span className="text-xs font-bold text-[var(--fg-faint)] tabular-nums">{writer.rank}</span>
-                        )}
+                        <span className="text-meta font-semibold text-[var(--fg-faint)] tabular-nums">{writer.rank}</span>
                       </td>
                       <td className="px-4 py-3">
                         <span className={`font-medium ${isCurrentUser ? 'text-gold' : 'text-[var(--fg)]'}`}>
                           {writer.name}
-                          {isCurrentUser && <span className="ml-1.5 text-[10px] text-gold/70">(you)</span>}
+                          {isCurrentUser && <span className="ml-1.5 text-meta text-accent-ink">(you)</span>}
                         </span>
                         {/* Rank change badge */}
                         {writer.rankChange !== null && writer.rankChange !== 0 && (
-                          <span className={`ml-2 text-[10px] ${writer.rankChange > 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+                          <span className={`ml-2 text-meta ${writer.rankChange > 0 ? 'text-ok' : 'text-error'}`}>
                             {writer.rankChange > 0 ? `↑${writer.rankChange}` : `↓${Math.abs(writer.rankChange)}`}
                           </span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums text-[var(--fg)]">{writer.articlesCount}</td>
-                      <td className="px-4 py-3 text-right tabular-nums font-bold text-gold">
+                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-accent-ink">
                         {writer.totalReadingMinutes.toFixed(1)}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums text-[var(--fg)]">{writer.avgCompletionRate}%</td>
@@ -256,7 +246,7 @@ export function LeaderboardClient({ currentUserId }: { currentUserId: string }) 
               </tbody>
             </table>
           </div>
-        </motion.div>
+        </div>
       )}
     </div>
   )

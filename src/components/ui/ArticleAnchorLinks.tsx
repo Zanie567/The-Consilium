@@ -25,7 +25,7 @@ export function ArticleAnchorLinks({ containerSelector }: { containerSelector: s
     const owned: { heading: HTMLElement; anchor: HTMLAnchorElement; originalId: string; id: string }[] = []
     const controller = new AbortController()
     const feedback = document.createElement('div')
-    feedback.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] bg-navy text-cream border border-gold/30 px-4 py-3 shadow-xl text-sm'
+    feedback.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] bg-navy text-cream border border-gold/30 px-4 py-3 text-sm'
     feedback.hidden = true
     document.body.appendChild(feedback)
     let timer: ReturnType<typeof setTimeout> | undefined

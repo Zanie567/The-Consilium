@@ -7,8 +7,12 @@ describe('article status presentation', () => {
   })
 
   it('does not change the meaning of existing states', () => {
-    expect(articleStatusLabel('DRAFT')).toBe('DRAFT')
-    expect(articleStatusLabel('PENDING_REVIEW')).toBe('PENDING REVIEW')
-    expect(articleStatusLabel('PUBLISHED')).toBe('PUBLISHED')
+    expect(articleStatusLabel('DRAFT')).toBe('Draft')
+    expect(articleStatusLabel('PENDING_REVIEW')).toBe('Pending review')
+    expect(articleStatusLabel('PUBLISHED')).toBe('Published')
+  })
+
+  it('sets an unknown status in sentence case rather than capitals', () => {
+    expect(articleStatusLabel('SOME_NEW_STATE')).toBe('Some new state')
   })
 })

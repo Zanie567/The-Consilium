@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { MessageSquare } from 'lucide-react'
 import type { Editor } from '@tiptap/react'
 import { extractQuote } from '@/lib/editor/commentAnchors'
 import type { ArticleComment } from '@/components/editorial/CommentsPanel'
@@ -130,7 +129,7 @@ export function CommentSelectionPopover({ editor, articleId, onCommentCreated }:
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => { setCommentFormOpen(true); setCommentText(''); setSubmitError(null) }}
-          className="fixed z-[200] flex items-center gap-1.5 bg-gold text-navy text-xs font-bold px-2.5 py-1.5 rounded-full shadow-lg hover:bg-gold/90 transition-colors"
+          className="fixed z-[200] flex items-center gap-1.5 bg-navy text-cream text-meta font-semibold px-2.5 py-1.5 hover:bg-navy-light transition-colors"
           style={{
             left: floatingBtn.vx,
             top: floatingBtn.vy,
@@ -138,7 +137,7 @@ export function CommentSelectionPopover({ editor, articleId, onCommentCreated }:
           }}
           aria-label="Add comment"
         >
-          <MessageSquare size={13} />
+          
           Comment
         </button>
       )}
@@ -147,7 +146,7 @@ export function CommentSelectionPopover({ editor, articleId, onCommentCreated }:
       {commentFormOpen && (
         <div
           ref={portalFormRef}
-          className="fixed z-[200] bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl shadow-2xl p-3 w-72"
+          className="fixed z-[200] bg-[var(--bg-elevated)] border border-rule p-3 w-72"
           style={{
             left: Math.min(floatingBtn.vx, window.innerWidth - 296),
             top: floatingBtn.vy,
@@ -161,24 +160,24 @@ export function CommentSelectionPopover({ editor, articleId, onCommentCreated }:
             placeholder="Add a comment..."
             rows={3}
             autoFocus
-            className="w-full bg-[var(--bg)] border border-[var(--border)] text-[var(--fg)] text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-gold resize-none placeholder:text-[var(--fg-faint)]"
+            className="w-full bg-[var(--bg)] border border-rule text-[var(--fg)] text-sm px-3 py-2 focus:outline-none focus:border-ink resize-none placeholder:text-[var(--fg-faint)]"
           />
           {submitError && (
-            <p className="text-[11px] text-red-500 mt-2">{submitError}</p>
+            <p className="text-meta text-error mt-2">{submitError}</p>
           )}
           <div className="flex items-center justify-between mt-2">
-            <span className="text-[10px] text-[var(--fg-faint)]">Cmd/Ctrl+Enter to submit</span>
+            <span className="text-meta text-[var(--fg-faint)]">Cmd/Ctrl+Enter to submit</span>
             <div className="flex gap-2">
               <button
                 onClick={() => { setCommentFormOpen(false); setFloatingBtn((s) => ({ ...s, visible: false })) }}
-                className="text-xs text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors px-2 py-1"
+                className="text-meta text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors px-2 py-1"
               >
                 Cancel
               </button>
               <button
                 onClick={() => void submitComment()}
                 disabled={!commentText.trim() || submitting}
-                className="text-xs font-bold bg-navy text-gold px-3 py-1 rounded hover:bg-navy-dark transition-colors disabled:opacity-50"
+                className="button--primary text-meta font-semibold px-3 py-1 transition-colors disabled:opacity-50"
               >
                 {submitting ? 'Adding...' : 'Add comment'}
               </button>

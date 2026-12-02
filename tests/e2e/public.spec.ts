@@ -110,7 +110,7 @@ test('category pages have NO duplicate article titles and count matches unique a
     expect(new Set(titles).size, `duplicate titles on /category/${cat.slug}: ${titles.join(' | ')}`).toBe(titles.length)
 
     // The "N articles" header must equal the unique count.
-    const header = await page.locator('section p').filter({ hasText: /\barticles?\b/ }).first().textContent()
+    const header = await page.locator('main header.page-head p').filter({ hasText: /\barticles?\b/ }).first().textContent()
     expect(header?.replace(/\D/g, '')).toBe(String(cat.publishedCount))
   }
 })
@@ -278,11 +278,19 @@ test.describe('hero headings have visible contrast (Priority 3 regression guard)
     test(`hero h1 on ${path} is not the background colour`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'networkidle' })
       const info = await page.evaluate(() => {
-        const h1 = document.querySelector('section h1') as HTMLElement | null
+        const h1 = document.querySelector('main h1') as HTMLElement | null
         if (!h1) return null
-        const section = h1.closest('section') as HTMLElement
-        const parse = (c: string) => (c.match(/\d+/g) ?? []).map(Number)
-        return { color: parse(getComputedStyle(h1).color), bg: parse(getComputedStyle(section).backgroundColor) }
+        const parse = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number)
+        // The colour actually behind the heading: the nearest ancestor that paints a background
+        // (page heads are transparent on the paper page; a navy band would paint its own).
+        let el: HTMLElement | null = h1
+        let bg = [255, 255, 255]
+        while (el) {
+          const c = parse(getComputedStyle(el).backgroundColor)
+          if (c.length >= 3 && (c.length < 4 || c[3] > 0)) { bg = c.slice(0, 3); break }
+          el = el.parentElement
+        }
+        return { color: parse(getComputedStyle(h1).color).slice(0, 3), bg }
       })
       expect(info, `no hero <h1> found on ${path}`).not.toBeNull()
       const { color, bg } = info!

@@ -3,7 +3,7 @@
 import type React from 'react'
 import { useId } from 'react'
 import Image from 'next/image'
-import { ChevronDown, Clock, ImagePlus, X } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { EDITORIAL_TIME_ZONE_LABEL, getEditorialScheduleMinInput } from '@/lib/editorialSchedule'
 import { readTimeLabel, wordCountFromContent } from '@/lib/readTime'
 import { STATUS_COLOURS, STATUS_LABELS } from './constants'
@@ -24,15 +24,15 @@ export function ArticleEditorMetadataPanel({ editor, coverFileRef }: ArticleEdit
 
   return (
     <fieldset disabled={!editor.canEdit || Boolean(editor.recovery)} className="space-y-0">
-      <div className="flex items-center gap-2 pb-3 mb-1 border-b border-[var(--border)]">
-        <Clock size={11} className="text-[var(--fg-faint)] shrink-0" />
-        <span className="text-[12px] text-[var(--fg-faint)] uppercase tracking-wider font-medium">
+      <div className="flex items-center gap-2 pb-3 mb-1 border-b border-rule">
+        
+        <span className="text-meta text-[var(--fg-faint)] font-medium">
           {editor.content.length > 2 ? readTimeLabel(editor.content) : '- min read'}
         </span>
         {editor.content.length > 2 && (
           <>
             <span className="text-[var(--fg-faint)]">·</span>
-            <span className="text-[12px] text-[var(--fg-faint)] uppercase tracking-wider font-medium">
+            <span className="text-meta text-[var(--fg-faint)] font-medium">
               {wordCountFromContent(editor.content).toLocaleString()} words
             </span>
           </>
@@ -50,7 +50,7 @@ export function ArticleEditorMetadataPanel({ editor, coverFileRef }: ArticleEdit
       ) : (
         <div>
           <FieldLabel>Status</FieldLabel>
-          <span className={`inline-flex items-center text-[10px] font-bold uppercase tracking-widest px-2 py-1 border rounded ${STATUS_COLOURS[editor.currentStatus] ?? STATUS_COLOURS.DRAFT}`}>
+          <span className={`inline-flex items-center text-meta font-semibold ${STATUS_COLOURS[editor.currentStatus] ?? STATUS_COLOURS.DRAFT}`}>
             {STATUS_LABELS[editor.currentStatus] ?? editor.currentStatus}
           </span>
         </div>
@@ -82,10 +82,10 @@ export function ArticleEditorMetadataPanel({ editor, coverFileRef }: ArticleEdit
             value={editor.scheduledAt}
             min={getEditorialScheduleMinInput()}
             onChange={(event) => actions.setScheduledAt(event.target.value)}
-            className="w-full h-8 text-[16px] sm:text-[12px] border border-[var(--border)] rounded px-2 bg-[var(--bg-elevated)] focus:outline-none focus:border-gold cursor-pointer"
+            className="w-full h-8 text-[16px] text-meta border border-rule px-2 focus:outline-none focus:border-ink cursor-pointer"
           />
-          <p className="text-[10px] text-[var(--fg-faint)] mt-1">Stored and displayed as UK editorial time.</p>
-          {!editor.scheduledAt && <p className="text-amber-500 text-[10px] mt-1">Pick a future date and time.</p>}
+          <p className="text-meta text-[var(--fg-faint)] mt-1">Stored and displayed as UK editorial time.</p>
+          {!editor.scheduledAt && <p className="text-warn text-meta mt-1">Pick a future date and time.</p>}
         </div>
       )}
 
@@ -97,7 +97,7 @@ export function ArticleEditorMetadataPanel({ editor, coverFileRef }: ArticleEdit
             value={editor.categoryId}
             onChange={(event) => actions.setCategoryId(event.target.value)}
             disabled={!editor.canEdit}
-            className="w-full h-8 text-[16px] sm:text-[12px] border border-[var(--border)] rounded px-2 pr-6 bg-[var(--bg-elevated)] focus:outline-none focus:border-gold appearance-none cursor-pointer disabled:opacity-60"
+            className="w-full h-8 text-[16px] text-meta border border-rule px-2 pr-6 focus:outline-none focus:border-ink appearance-none cursor-pointer disabled:opacity-60"
           >
             <option value="">No category</option>
             {editor.categories.map((category) => (
@@ -117,17 +117,17 @@ export function ArticleEditorMetadataPanel({ editor, coverFileRef }: ArticleEdit
           value={editor.coverImage}
           onChange={(event) => actions.setCoverImage(event.target.value)}
           placeholder="https://..."
-          className="w-full h-8 text-[16px] sm:text-[12px] border border-[var(--border)] rounded px-2 bg-[var(--bg-elevated)] focus:outline-none focus:border-gold placeholder:text-[var(--fg-faint)]"
+          className="w-full h-8 text-[16px] text-meta border border-rule px-2 focus:outline-none focus:border-ink placeholder:text-[var(--fg-faint)]"
         />
-        {editor.uploading && <p className="text-[10px] text-[var(--fg-faint)] mt-1">Uploading...</p>}
-        {editor.coverError && <p className="text-[10px] text-red-500 mt-1">{editor.coverError}</p>}
+        {editor.uploading && <p className="text-meta text-[var(--fg-faint)] mt-1">Uploading...</p>}
+        {editor.coverError && <p className="text-meta text-error mt-1">{editor.coverError}</p>}
         {editor.coverImage && (
           <div className="mt-2 relative h-20">
             <Image
               src={editor.coverImage}
               alt="Cover preview"
               fill
-              className="object-contain rounded border border-[var(--border)] bg-[var(--bg-subtle)]"
+              className="object-contain border border-rule bg-[var(--bg-subtle)]"
               unoptimized
               sizes="280px"
             />
@@ -148,13 +148,13 @@ export function ArticleEditorMetadataPanel({ editor, coverFileRef }: ArticleEdit
             type="button"
             onClick={actions.openCoverPicker}
             disabled={editor.uploading}
-            className="mt-2 w-full h-7 text-[11px] border border-dashed border-[var(--border)] rounded text-[var(--fg-faint)] hover:border-gold hover:text-[var(--fg-muted)] transition-colors flex items-center justify-center gap-1 disabled:opacity-50"
+            className="mt-2 w-full h-7 text-meta border border-dashed border-rule text-[var(--fg-faint)] hover:border-ink hover:text-[var(--fg-muted)] transition-colors flex items-center justify-center gap-1 disabled:opacity-50"
           >
-            <ImagePlus size={11} />
+            
             {editor.uploading ? 'Uploading...' : 'Upload file'}
           </button>
         )}
-        <p className="text-xs text-[var(--fg-faint)] mt-1.5 leading-snug">
+        <p className="text-meta text-[var(--fg-faint)] mt-1.5 leading-snug">
           For best results: landscape orientation, minimum 1200 px wide, subject centred in frame.
         </p>
       </div>
@@ -186,9 +186,9 @@ export function ArticleEditorMetadataPanel({ editor, coverFileRef }: ArticleEdit
             disabled={editor.slugLocked}
             aria-label="Web address (slug)"
             aria-describedby="slug-hint"
-            className="w-full h-8 text-[16px] sm:text-[11px] font-mono border border-[var(--border)] rounded px-2 bg-[var(--bg-elevated)] focus:outline-none focus:border-gold disabled:opacity-60"
+            className="w-full h-8 text-[16px] text-meta font-mono border border-rule px-2 focus:outline-none focus:border-ink disabled:opacity-60"
           />
-          <p id="slug-hint" className="text-[10px] text-[var(--fg-faint)] mt-1">
+          <p id="slug-hint" className="text-meta text-[var(--fg-faint)] mt-1">
             {editor.slugLocked
               ? 'The address of a published article is fixed so that existing links keep working.'
               : editor.slug
@@ -226,20 +226,20 @@ function SelectField({ children, disabled, hidden, hint, label, onChange, value 
           onChange={(event) => onChange(event.target.value)}
           disabled={disabled}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className="w-full h-8 text-[16px] sm:text-[12px] border border-[var(--border)] rounded px-2 pr-6 bg-[var(--bg-elevated)] focus:outline-none focus:border-gold appearance-none cursor-pointer disabled:opacity-60"
+          className="w-full h-8 text-[16px] text-meta border border-rule px-2 pr-6 focus:outline-none focus:border-ink appearance-none cursor-pointer disabled:opacity-60"
         >
           {children}
         </select>
         <ChevronDown size={11} className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--fg-faint)] pointer-events-none" />
       </div>
-      {hint && <p id={`${id}-hint`} className="text-[10px] text-[var(--fg-faint)] mt-1">{hint}</p>}
+      {hint && <p id={`${id}-hint`} className="text-meta text-[var(--fg-faint)] mt-1">{hint}</p>}
     </div>
   )
 }
 
 function FieldLabel({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="text-[10px] uppercase tracking-[0.08em] text-[var(--fg-faint)] mb-1 mt-3 flex items-center gap-1">
+    <label htmlFor={htmlFor} className="text-meta text-[var(--fg-faint)] mb-1 mt-3 flex items-center gap-1">
       {children}
     </label>
   )

@@ -15,7 +15,7 @@ export function AwaitingResults() {
   return (
     <div className="pni-receipt" role="group" aria-label="Index results: not yet published">
       <p className="pni-receipt-head">The Pot Noodle Index</p>
-      <p className="pni-receipt-sub">No figures yet</p>
+      <p className="pni-receipt-sub">Nothing rung up yet</p>
       <dl className="pni-receipt-rows">
         {rows.map(([term, value]) => (
           <div key={term}>
@@ -24,7 +24,7 @@ export function AwaitingResults() {
           </div>
         ))}
       </dl>
-      <p className="pni-receipt-foot">First results will be printed here</p>
+      <p className="pni-receipt-foot">The first results will print here</p>
     </div>
   )
 }
@@ -53,7 +53,7 @@ export function PublishedIndex({ results }: { results: PublishedResults }) {
     <div className="grid gap-10 lg:grid-cols-12">
       <div className="lg:col-span-5">
         <p className="text-sm text-[var(--fg-muted)]">Latest index value</p>
-        <p className="mt-1 text-6xl font-bold tabular-nums text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>{formatValue(latest.value, results)}</p>
+        <p className="mt-1 text-6xl font-bold tabular-nums text-[var(--fg)] font-serif">{formatValue(latest.value, results)}</p>
         <p className="mt-1 text-sm text-[var(--fg-muted)]">{results.unit}</p>
         {change !== null && (
           <p className="mt-2 text-sm text-[var(--fg-muted)]">
@@ -70,7 +70,7 @@ export function PublishedIndex({ results }: { results: PublishedResults }) {
           <table className="w-full text-sm">
             <caption className="mb-2 text-left text-sm text-[var(--fg-muted)]">By place (at least {results.minimumPlaceResponses} responses each)</caption>
             <thead>
-              <tr className="border-b border-[var(--border-strong)] text-left text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+              <tr className="border-b border-[var(--border-strong)] text-left text-xs text-[var(--fg-muted)]">
                 <th scope="col" className="py-2">Place</th>
                 <th scope="col" className="py-2 text-right">Index ({results.unit})</th>
                 <th scope="col" className="py-2 text-right">Responses</th>

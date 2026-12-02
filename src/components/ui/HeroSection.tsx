@@ -1,7 +1,4 @@
-import { format } from 'date-fns'
-import { AnimateIn } from '@/components/ui/AnimateIn'
-import { FeaturedArticleHero, type HeroSlide } from '@/components/ui/FeaturedArticleHero'
-import { displayAuthorName } from '@/lib/authorUtils'
+import { ArticleCard } from '@/components/ui/ArticleCard'
 
 interface ArticleBase {
   id: string
@@ -17,34 +14,35 @@ interface ArticleBase {
 
 interface HeroSectionProps {
   /**
-   * The hero rotation, already ordered and capped by `selectHeroArticles`. One
-   * article renders the ordinary static hero; more than one rotates.
+   * The front page's lead stories, already ordered and capped by orderHomeCarousel (newest first,
+   * or the order an editor saved in the portal's "Homepage carousel" panel).
    */
   articles: ArticleBase[]
 }
 
 /**
- * Server half of the homepage hero. It resolves each article into a flat,
- * serializable slide — the read time arrives precomputed (toArticleCard), so the body
- * is neither cached nor shipped to the browser, and the date formatted here so hydration cannot
- * disagree — and hands the small array to the client component that rotates it.
+ * The top of the front page: the first story leads, the next two sit beside it. Every story an
+ * editor chose is visible at once, in the editor's order, instead of rotating through one slot.
+ * Server-rendered, no client JavaScript.
  */
 export function HeroSection({ articles }: HeroSectionProps) {
-  const slides: HeroSlide[] = articles.map((article) => ({
-    id: article.id,
-    slug: article.slug,
-    title: article.title,
-    excerpt: article.excerpt,
-    coverImage: article.coverImage,
-    categoryName: article.category?.name ?? null,
-    readTime: article.readTime,
-    authorName: displayAuthorName(article.author.name),
-    dateLabel: article.publishedAt ? format(new Date(article.publishedAt), 'd MMMM yyyy') : '',
-  }))
-
+  const [lead, ...rest] = articles
+  if (!lead) return null
+  // A lead without a picture runs across the full width as a text lead, with the other two
+  // stories side by side beneath it, instead of leaving an empty column under the headline.
+  const textLead = !lead.coverImage
   return (
-    <AnimateIn variant="fade-up" duration={0.6} className="mb-14">
-      <FeaturedArticleHero slides={slides} />
-    </AnimateIn>
+    <section aria-label="Lead stories" className={`lead-stories${textLead ? ' lead-stories--text' : ''}`}>
+      <div className="lead-stories__main">
+        <ArticleCard article={lead} variant="lead" headingLevel={2} priority />
+      </div>
+      {rest.length > 0 && (
+        <div className="lead-stories__side">
+          {rest.map((article) => (
+            <ArticleCard key={article.id} article={article} variant="secondary" headingLevel={2} />
+          ))}
+        </div>
+      )}
+    </section>
   )
 }

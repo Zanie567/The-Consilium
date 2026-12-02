@@ -41,6 +41,8 @@ const reportDir = `playwright-report/${process.env.E2E_RUN_ID ?? 'manual'}`
 const traceMode = process.env.PW_TRACE === 'on' ? ('on' as const) : ('retain-on-failure' as const)
 const isWorkflow = (name: string) => name.startsWith('wf-') || name.startsWith('simulator-') || name === 'testing-mode'
 const inPhase = (name: string) => {
+  // Screenshots for docs/design-review: only when explicitly asked for, never in a suite run.
+  if (name === 'design-review') return !!process.env.DESIGN_REVIEW_OUT
   if (phase === 'team-profile') return name === 'team-profile'
   if (phase === 'upgrade') return name === 'setup' || name === 'upgrade'
   if (phase === 'workflow') return name === 'setup' || isWorkflow(name)
@@ -112,6 +114,7 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
+    { name: 'design-review', testMatch: /design-review\.spec\.ts/, timeout: 1_800_000, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'public',
       testIgnore: /launch-public\.spec\.ts/,

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 import { OverviewTab } from './OverviewTab'
 import { ContentTab } from './ContentTab'
@@ -110,8 +109,7 @@ export function AnalyticsDashboard({ userRole: _userRole }: { userRole: string }
       <div className="flex items-start justify-between mb-5 pl-10 md:pl-0">
         <div>
           <h1
-            className="text-2xl font-bold text-[var(--fg)] mb-1"
-            style={{ fontFamily: 'var(--font-serif)' }}
+            className="portal-title mb-1"
           >
             Analytics
           </h1>
@@ -125,7 +123,7 @@ export function AnalyticsDashboard({ userRole: _userRole }: { userRole: string }
             aria-haspopup="menu"
             aria-expanded={dropdownOpen}
             onClick={() => setDropdownOpen(o => !o)}
-            className="flex items-center gap-2 bg-[var(--bg-elevated)] border border-[var(--border)] px-4 py-2 text-xs font-bold uppercase tracking-widest text-[var(--fg)] hover:border-gold transition-colors"
+            className="flex items-center gap-2 border border-rule px-4 py-2 text-meta font-semibold text-[var(--fg)] hover:border-ink transition-colors"
           >
             {PERIOD_LABELS[period]}
             <ChevronDown
@@ -133,42 +131,36 @@ export function AnalyticsDashboard({ userRole: _userRole }: { userRole: string }
               className={`transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`}
             />
           </button>
-          <AnimatePresence>
             {dropdownOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-1 w-44 bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)] z-20 overflow-hidden"
+              <div
+                className="absolute right-0 mt-1 w-44 bg-[var(--bg-elevated)] border border-rule z-20 overflow-hidden"
               >
                 {(Object.keys(PERIOD_LABELS) as Period[]).map(p => (
                   <button
                     key={p}
                     onClick={() => { setPeriod(p); setDropdownOpen(false) }}
-                    className={`w-full text-left px-4 py-2.5 text-xs font-medium tracking-wide transition-colors ${
+                    className={`w-full text-left px-4 py-2.5 text-meta font-medium transition-colors ${
                       period === p
-                        ? 'bg-gold/10 text-gold font-bold'
+                        ? 'bg-gold/10 text-gold font-semibold'
                         : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]'
                     }`}
                   >
                     {PERIOD_LABELS[p]}
                   </button>
                 ))}
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
         </div>
       </div>
 
       {/* Tab bar */}
-      <div className="flex border-b border-[var(--border)] mb-6 overflow-x-auto">
+      <div className="flex border-b border-rule mb-6 overflow-x-auto">
         {TABS.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={[
-              'shrink-0 pb-2.5 mr-5 text-xs font-bold uppercase tracking-widest transition-colors border-b-2 -mb-px',
+              'shrink-0 pb-2.5 mr-5 text-meta font-semibold transition-colors border-b-2 -mb-px',
               activeTab === tab.id
                 ? 'border-gold text-[var(--fg)]'
                 : 'border-transparent text-[var(--fg-faint)] hover:text-[var(--fg-muted)]',
@@ -180,7 +172,7 @@ export function AnalyticsDashboard({ userRole: _userRole }: { userRole: string }
       </div>
 
       {selectedError && (
-        <div role="alert" className="mb-4 border border-red-500/30 p-4 text-sm text-red-500">
+        <div role="alert" className="mb-4 border border-rule p-4 text-sm text-error">
           <p>{selectedError}</p>
           <button type="button" onClick={() => setRetry(value => value + 1)} className="mt-2 underline">Retry analytics</button>
         </div>

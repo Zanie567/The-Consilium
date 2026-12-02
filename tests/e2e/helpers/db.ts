@@ -76,7 +76,12 @@ export async function findPublishedByTitleContains(term: string) {
 export async function upsertFootnoteTestArticle(): Promise<string> {
   const writer = await db().user.findUnique({ where: { email: 'writer@theconsilium.com' } })
   if (!writer) throw new Error('seeded writer missing; run npm run test:setup-db')
-  const category = await db().category.findFirst()
+  // Opinion, by name. An unordered findFirst() returned whichever category row Postgres
+  // stored first, and prisma/seed.ts creates the four rows concurrently, so it was a race.
+  // When it picked News, launch-public.spec.ts had already cached /category/news without
+  // this article (written straight to the database, so nothing revalidates), and
+  // public.spec.ts's category counts failed.
+  const category = await db().category.findFirst({ where: { slug: 'opinion' } })
 
   const content = JSON.stringify({
     type: 'doc',

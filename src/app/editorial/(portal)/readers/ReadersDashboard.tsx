@@ -3,7 +3,6 @@
 import { apiRequest, asApiError } from '@/lib/apiClient'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
 import { format } from 'date-fns'
 import { Bar } from 'react-chartjs-2'
 import {
@@ -14,7 +13,7 @@ import {
   Tooltip,
   type ChartOptions,
 } from 'chart.js'
-import { BookOpenCheck, ChevronDown, ChevronUp, Users } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import { COLORS } from '@/lib/constants'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip)
@@ -57,15 +56,12 @@ interface ArticleDetail {
 
 type SortKey = 'publishedAt' | 'readerCount' | 'completionRate' | 'medianProgress'
 
-const fadeUp = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.38 } } }
-const container = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } }
 
-function TabCard({ title, icon, children }: { title: string; icon?: React.ReactNode; children: React.ReactNode }) {
+function TabCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)] overflow-hidden">
-      <div className="px-6 py-4 border-b border-[var(--border)] flex items-center gap-2">
-        {icon && <span className="text-[var(--fg-faint)]">{icon}</span>}
-        <h2 className="text-xs font-bold text-[var(--fg)] uppercase tracking-widest">{title}</h2>
+    <div className="border border-rule overflow-hidden">
+      <div className="px-6 py-4 border-b border-rule flex items-center gap-2">
+        <h2 className="text-meta font-semibold text-[var(--fg)]">{title}</h2>
       </div>
       {children}
     </div>
@@ -165,11 +161,11 @@ export function ReadersDashboard({
   }, [articles, sortKey, sortDir])
 
   const SortHeader = ({ label, k, hint }: { label: string; k: SortKey; hint?: string }) => (
-    <th className="px-4 py-3 text-right text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-wider whitespace-nowrap">
+    <th className="px-4 py-3 text-right text-[var(--fg-faint)] text-meta font-semibold whitespace-nowrap">
       <button
         onClick={() => toggleSort(k)}
         title={hint}
-        className={`inline-flex items-center gap-1 uppercase tracking-wider hover:text-[var(--fg)] transition-colors ${
+        className={`inline-flex items-center gap-1 hover:text-[var(--fg)] transition-colors ${
           sortKey === k ? 'text-[var(--fg)]' : ''
         }`}
       >
@@ -185,8 +181,7 @@ export function ReadersDashboard({
       <div className="flex items-start justify-between gap-4 mb-5 pl-10 md:pl-0">
         <div>
           <h1
-            className="text-2xl font-bold text-[var(--fg)] mb-1"
-            style={{ fontFamily: 'var(--font-serif)' }}
+            className="portal-title mb-1"
           >
             Your Readers
           </h1>
@@ -196,13 +191,13 @@ export function ReadersDashboard({
         </div>
 
         {isAdmin && authors.length > 0 && (
-          <label className="shrink-0 flex items-center gap-2 text-xs text-[var(--fg-faint)]">
-            <span className="hidden sm:inline uppercase tracking-widest font-bold">Author</span>
+          <label className="shrink-0 flex items-center gap-2 text-meta text-[var(--fg-faint)]">
+            <span className="hidden sm:inline font-semibold">Author</span>
             <select
               aria-label="Author"
               value={authorId}
               onChange={(e) => setAuthorId(e.target.value)}
-              className="bg-[var(--bg-elevated)] border border-[var(--border)] px-3 py-2 text-xs font-bold uppercase tracking-widest text-[var(--fg)] hover:border-gold transition-colors"
+              className="border border-rule px-3 py-2 text-meta font-semibold text-[var(--fg)] hover:border-ink transition-colors"
             >
               {!authors.some((a) => a.id === currentUserId) && (
                 <option value={currentUserId}>My articles</option>
@@ -218,7 +213,7 @@ export function ReadersDashboard({
       </div>
 
       {/* What these numbers mean, once, in plain English */}
-      <div className="bg-gold/5 border border-gold/30 px-5 py-4 mb-6 text-sm text-[var(--fg-muted)] leading-relaxed">
+      <div className="bg-wash border border-rule px-5 py-4 mb-6 text-sm text-[var(--fg-muted)] leading-relaxed">
         <p className="mb-1">
           <span className="font-semibold text-[var(--fg)]">Signed-in readers</span> is how many
           logged-in readers opened a piece. Guests read too, but we can only measure readers with
@@ -234,10 +229,10 @@ export function ReadersDashboard({
         </p>
       </div>
 
-      <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
+      <div className="space-y-6">
         {/* Article list */}
-        <motion.div variants={fadeUp}>
-          <TabCard title="Your published articles" icon={<BookOpenCheck size={13} />}>
+        <div>
+          <TabCard title="Your published articles">
             {articles === null ? (
               <div className="p-6 animate-pulse space-y-3">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -257,8 +252,8 @@ export function ReadersDashboard({
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[var(--border)]">
-                      <th className="px-6 py-3 text-left text-[var(--fg-faint)] text-xs font-semibold uppercase tracking-wider">
+                    <tr className="border-b border-rule">
+                      <th className="px-6 py-3 text-left text-[var(--fg-faint)] text-meta font-semibold">
                         Article
                       </th>
                       <SortHeader label="Published" k="publishedAt" />
@@ -278,11 +273,11 @@ export function ReadersDashboard({
                       >
                         <td className="px-6 py-3">
                           <p className="font-medium text-[var(--fg)] line-clamp-1">{a.title}</p>
-                          <p className="text-[10px] text-[var(--fg-faint)] mt-0.5">
+                          <p className="text-meta text-[var(--fg-faint)] mt-0.5">
                             {a.viewCount.toLocaleString()} total views, signed-in and guests
                           </p>
                         </td>
-                        <td className="px-4 py-3 text-right text-[var(--fg-faint)] text-xs whitespace-nowrap">
+                        <td className="px-4 py-3 text-right text-[var(--fg-faint)] text-meta whitespace-nowrap">
                           {a.publishedAt ? format(new Date(a.publishedAt), 'd MMM yyyy') : ''}
                         </td>
                         <td className="px-4 py-3 text-right font-medium text-[var(--fg)] tabular-nums">
@@ -291,14 +286,14 @@ export function ReadersDashboard({
                         {a.hasEnoughData ? (
                           <>
                             <td className="px-4 py-3 text-right tabular-nums">
-                              <span className="text-gold font-bold">{a.completionRate}%</span>
+                              <span className="text-accent-ink font-semibold">{a.completionRate}%</span>
                             </td>
                             <td className="px-4 py-3 text-right tabular-nums text-[var(--fg)]">
                               {a.medianProgress}%
                             </td>
                           </>
                         ) : (
-                          <td colSpan={2} className="px-4 py-3 text-right text-xs text-[var(--fg-faint)]">
+                          <td colSpan={2} className="px-4 py-3 text-right text-meta text-[var(--fg-faint)]">
                             Not enough data yet
                           </td>
                         )}
@@ -306,21 +301,21 @@ export function ReadersDashboard({
                     ))}
                   </tbody>
                 </table>
-                <p className="px-6 py-3 border-t border-[var(--border)] text-[11px] text-[var(--fg-faint)]">
+                <p className="px-6 py-3 border-t border-rule text-meta text-[var(--fg-faint)]">
                   Click an article to see where readers stop. Detailed charts appear once at least
                   5 signed-in readers have opened a piece.
                 </p>
               </div>
             )}
           </TabCard>
-        </motion.div>
+        </div>
 
         {/* Per-article drop-off detail */}
         {selectedId && (
-          <motion.div variants={fadeUp} initial="hidden" animate="show">
+          <div>
             <TabCard
               title={detail ? `Where readers get to: ${detail.article.title}` : 'Where readers get to'}
-              icon={<Users size={13} />}
+
             >
               {detailLoading || (!detail && selectedId) ? (
                 detailLoading ? (
@@ -346,9 +341,9 @@ export function ReadersDashboard({
                 <DetailBody detail={detail} />
               ) : null}
             </TabCard>
-          </motion.div>
+          </div>
         )}
-      </motion.div>
+      </div>
     </div>
   )
 }
@@ -421,26 +416,26 @@ function DetailBody({ detail }: { detail: ArticleDetail }) {
       {/* Stat row */}
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <p className="text-[10px] text-[var(--fg-faint)] uppercase tracking-widest mb-1">
+          <p className="text-meta text-[var(--fg-faint)] mb-1">
             Signed-in readers
           </p>
-          <p className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+          <p className="text-2xl font-semibold text-[var(--fg)] font-serif">
             {stats.readerCount.toLocaleString()}
           </p>
         </div>
         <div>
-          <p className="text-[10px] text-[var(--fg-faint)] uppercase tracking-widest mb-1">
+          <p className="text-meta text-[var(--fg-faint)] mb-1">
             Finished (past 90%)
           </p>
-          <p className="text-2xl font-bold text-gold" style={{ fontFamily: 'var(--font-serif)' }}>
+          <p className="text-2xl font-semibold text-accent-ink font-serif">
             {stats.completionRate}%
           </p>
         </div>
         <div>
-          <p className="text-[10px] text-[var(--fg-faint)] uppercase tracking-widest mb-1">
+          <p className="text-meta text-[var(--fg-faint)] mb-1">
             Median furthest point
           </p>
-          <p className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+          <p className="text-2xl font-semibold text-[var(--fg)] font-serif">
             {stats.medianProgress}%
           </p>
         </div>
@@ -449,7 +444,7 @@ function DetailBody({ detail }: { detail: ArticleDetail }) {
       {/* Retention chart */}
       <div>
         <Bar data={barData} options={barOptions} />
-        <p className="text-[11px] text-[var(--fg-faint)] mt-2">
+        <p className="text-meta text-[var(--fg-faint)] mt-2">
           Each bar is the share of this article&apos;s {stats.readerCount} signed-in readers who got
           past that point. Bars always step down from left to right; the steepest step is where the
           most readers stopped.
@@ -457,7 +452,7 @@ function DetailBody({ detail }: { detail: ArticleDetail }) {
       </div>
 
       {/* Plain-English takeaways */}
-      <div className="border-t border-[var(--border)] pt-4 space-y-1.5 text-sm text-[var(--fg-muted)] leading-relaxed">
+      <div className="border-t border-rule pt-4 space-y-1.5 text-sm text-[var(--fg-muted)] leading-relaxed">
         {halfway && (
           <p>
             <span className="font-semibold text-[var(--fg)]">{halfway.share}%</span> of your
@@ -480,7 +475,7 @@ function DetailBody({ detail }: { detail: ArticleDetail }) {
             nicely done.
           </p>
         )}
-        <p className="text-[11px] text-[var(--fg-faint)] pt-1">
+        <p className="text-meta text-[var(--fg-faint)] pt-1">
           Based on {stats.readerCount} signed-in readers. Progress is measured by how far each
           reader scrolled, so skimmers and careful readers count the same.
         </p>

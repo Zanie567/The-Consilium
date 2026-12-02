@@ -1,6 +1,5 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { Line } from 'react-chartjs-2'
 import { COLORS } from '@/lib/constants'
 import {
@@ -8,7 +7,6 @@ import {
   CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip,
   type ChartOptions,
 } from 'chart.js'
-import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
 import type { Period } from './AnalyticsDashboard'
 import { WeeklyGrowthReview } from './WeeklyGrowthReview'
 
@@ -31,14 +29,6 @@ export interface OverviewData {
   trafficData: { label: string; views: number; published: number }[]
 }
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' as const } },
-}
-const container = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07 } },
-}
 
 function StatCard({
   label, value, trend,
@@ -48,18 +38,15 @@ function StatCard({
   trend?: number | null
 }) {
   return (
-    <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5 shadow-[var(--shadow-card)] h-full">
-      <p className="text-[var(--fg-faint)] text-xs uppercase tracking-widest mb-2">{label}</p>
-      <p className="text-3xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+    <div className="h-full border-t border-rule-strong pt-2">
+      <p className="text-meta text-muted">{label}</p>
+      <p className="mt-0.5 text-[1.5rem] font-semibold leading-tight text-ink tabular-nums">
         {typeof value === 'number' ? value.toLocaleString() : value}
       </p>
       {trend != null && (
-        <div className={`flex items-center gap-1 mt-2 text-xs font-medium ${
-          trend > 0 ? 'text-emerald-600' : trend < 0 ? 'text-red-500' : 'text-[var(--fg-faint)]'
-        }`}>
-          {trend > 0 ? <TrendingUp size={11} /> : trend < 0 ? <TrendingDown size={11} /> : <Minus size={11} />}
-          <span>{trend > 0 ? `+${trend}%` : trend < 0 ? `${trend}%` : 'No change'} vs previous period</span>
-        </div>
+        <p className={`mt-1 text-meta ${trend > 0 ? 'text-ok' : trend < 0 ? 'text-error' : 'text-faint'}`}>
+          {trend > 0 ? `+${trend}%` : trend < 0 ? `${trend}%` : 'No change'} vs previous period
+        </p>
       )}
     </div>
   )
@@ -125,13 +112,13 @@ export function OverviewTab({ data, loading, period }: { data: OverviewData | nu
       <div className="space-y-6">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-[var(--bg-elevated)] border border-[var(--border)] p-5 animate-pulse">
+            <div key={i} className="border border-rule p-5 animate-pulse">
               <div className="h-2.5 bg-[var(--bg-subtle)] w-20 mb-3" />
               <div className="h-8 bg-[var(--bg-subtle)] w-24" />
             </div>
           ))}
         </div>
-        <div className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 animate-pulse h-64" />
+        <div className="border border-rule p-6 animate-pulse h-64" />
       </div>
     )
   }
@@ -141,12 +128,12 @@ export function OverviewTab({ data, loading, period }: { data: OverviewData | nu
   const hasAnyData = summary.siteViewsAllTime > 0 || summary.subscriberCount > 0
 
   return (
-    <motion.div key="overview" variants={container} initial="hidden" animate="show" className="space-y-6">
+    <div key="overview" className="space-y-6">
       {/* Getting-started hint for a brand-new site with no tracked activity yet,
           so the all-zero overview reads as "nothing has happened yet" rather
           than looking broken. */}
       {!hasAnyData && (
-        <div className="bg-gold/5 border border-gold/30 px-5 py-4 text-sm text-[var(--fg-muted)]">
+        <div className="bg-wash border border-rule px-5 py-4 text-sm text-[var(--fg-muted)]">
           <span className="font-semibold text-[var(--fg)]">No analytics data yet.</span>{' '}
           Views and subscriber numbers will appear here as readers visit the site and sign up.
         </div>
@@ -154,82 +141,79 @@ export function OverviewTab({ data, loading, period }: { data: OverviewData | nu
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <motion.div variants={fadeUp}>
+        <div>
           <StatCard label={`Article views: ${PERIOD_LABELS[period]}`} value={summary.viewsInPeriod} trend={summary.viewsChange} />
-        </motion.div>
-        <motion.div variants={fadeUp}>
+        </div>
+        <div>
           <StatCard label="Total article views all time" value={summary.totalViews} />
-        </motion.div>
-        <motion.div variants={fadeUp}>
+        </div>
+        <div>
           <StatCard label="Published articles" value={summary.totalPublished} />
-        </motion.div>
-        <motion.div variants={fadeUp}>
+        </div>
+        <div>
           <StatCard label="Subscribers" value={summary.subscriberCount} trend={summary.subscriberChange} />
-        </motion.div>
+        </div>
       </div>
 
       {/* Site-wide visits are page views, not unique people. Keep the existing
           editorial cards and chart intact, and add this separate subsection. */}
-      <motion.div variants={fadeUp} className="space-y-3">
-        <h2 className="text-xs font-bold text-[var(--fg)] uppercase tracking-widest">Site traffic</h2>
+      <div className="space-y-3">
+        <h2 className="text-meta font-semibold text-[var(--fg)]">Site traffic</h2>
         <div className="grid grid-cols-2 gap-4">
           <StatCard label={`Site page views: ${PERIOD_LABELS[period]}`} value={summary.siteViewsInPeriod} />
           <StatCard label="Recorded site page views to date" value={summary.siteViewsAllTime} />
         </div>
-        <p className="text-xs text-[var(--fg-faint)]">
+        <p className="text-meta text-[var(--fg-faint)]">
           Includes article views and other public page views. These are page loads, not unique visitors.
           Non-article page tracking began on 27 October 2026. Earlier public-page visits cannot be reconstructed.
         </p>
-        <div className="border-t border-[var(--border)] pt-4 grid grid-cols-2 gap-4">
+        <div className="border-t border-rule pt-4 grid grid-cols-2 gap-4">
           <div>
-            <p className="text-xs uppercase tracking-widest text-[var(--fg-faint)] mb-1">Article views since public launch · 23 October</p>
+            <p className="text-meta text-[var(--fg-faint)] mb-1">Article views since public launch · 23 October</p>
             <p className="text-xl font-semibold text-[var(--fg)] tabular-nums">{summary.viewsSinceLaunch.toLocaleString()}</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-widest text-[var(--fg-faint)] mb-1">Earlier recorded article views</p>
+            <p className="text-meta text-[var(--fg-faint)] mb-1">Earlier recorded article views</p>
             <p className="text-xl font-semibold text-[var(--fg)] tabular-nums">{summary.viewsBeforeLaunch.toLocaleString()}</p>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       <WeeklyGrowthReview />
 
       {/* Comparison row */}
-      <motion.div
-        variants={fadeUp}
+      <div
         className="grid grid-cols-2 gap-4"
       >
         {[
           { label: 'Article views this period', curr: summary.viewsInPeriod, change: summary.viewsChange },
           { label: 'New subscribers', curr: summary.subscribersInPeriod, change: summary.subscriberChange },
         ].map(({ label, curr, change }) => (
-          <div key={label} className="bg-[var(--bg-elevated)] border border-[var(--border)] px-5 py-3 flex items-center justify-between">
-            <span className="text-xs text-[var(--fg-faint)] uppercase tracking-widest">{label}</span>
+          <div key={label} className="border border-rule px-5 py-3 flex items-center justify-between">
+            <span className="text-meta text-[var(--fg-faint)]">{label}</span>
             <div className="flex items-center gap-3">
-              <span className="text-sm font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+              <span className="text-sm font-semibold text-[var(--fg)] font-serif">
                 {curr.toLocaleString()}
               </span>
               {change != null && (
-                <span className={`flex items-center gap-0.5 text-xs font-semibold ${
-                  change > 0 ? 'text-emerald-600' : change < 0 ? 'text-red-500' : 'text-[var(--fg-faint)]'
+                <span className={`flex items-center gap-0.5 text-meta font-semibold ${
+                  change > 0 ? 'text-ok' : change < 0 ? 'text-error' : 'text-[var(--fg-faint)]'
                 }`}>
-                  {change > 0 ? <TrendingUp size={10} /> : change < 0 ? <TrendingDown size={10} /> : <Minus size={10} />}
                   {change > 0 ? `+${change}%` : change < 0 ? `${change}%` : '0%'}
                 </span>
               )}
             </div>
           </div>
         ))}
-      </motion.div>
+      </div>
 
       {/* Views chart */}
-      <motion.div
-        variants={fadeUp}
-        className="bg-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--shadow-card)]"
+      <div
+        className="border border-rule"
       >
-        <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
-          <h2 className="text-xs font-bold text-[var(--fg)] uppercase tracking-widest">Article views over time</h2>
-          <span className="text-xs text-[var(--fg-faint)]">{PERIOD_LABELS[period]}</span>
+        <div className="px-6 py-4 border-b border-rule flex items-center justify-between">
+          <h2 className="text-meta font-semibold text-[var(--fg)]">Article views over time</h2>
+          <span className="text-meta text-[var(--fg-faint)]">{PERIOD_LABELS[period]}</span>
         </div>
         <div className="p-6">
           {hasViewData ? (
@@ -243,7 +227,7 @@ export function OverviewTab({ data, loading, period }: { data: OverviewData | nu
             </div>
           )}
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   )
 }

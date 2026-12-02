@@ -4,9 +4,7 @@ import { useState, useEffect, useRef, useCallback, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Search, Loader2 } from 'lucide-react'
 import { format } from 'date-fns'
-import { motion, AnimatePresence } from 'framer-motion'
 import { displayAuthorName } from '@/lib/authorUtils'
 import { escapeHtml } from '@/lib/escapeHtml'
 
@@ -33,10 +31,6 @@ function highlight(text: string, query: string): string {
   return safe.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>')
 }
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' as const } },
-}
 
 function SearchContent() {
   const searchParams = useSearchParams()
@@ -108,217 +102,101 @@ function SearchContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      {/* Search header */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4 }}
-        className="bg-navy border-b-2 border-gold py-14 px-4"
-      >
-        <div className="max-w-2xl mx-auto text-center">
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-            className="text-gold/60 text-[0.65rem] tracking-[0.3em] uppercase font-semibold mb-3"
-          >
-            The Consilium
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-3xl sm:text-4xl font-bold text-cream mb-8"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            Search
-          </motion.h1>
-          <motion.form
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.18 }}
-            onSubmit={handleSubmit}
-            className="relative"
-          >
-            <Search
-              size={18}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-gold/60 pointer-events-none"
-            />
-            <input
-              ref={inputRef}
-              type="search"
-              aria-label="Search articles, authors and topics"
-              value={query}
-              onChange={handleChange}
-              placeholder="Search articles, authors, topics..."
-              autoComplete="off"
-              spellCheck="false"
-              className="w-full bg-white/[0.08] border border-gold/60 focus:border-gold text-cream placeholder-cream/60 text-base pl-12 pr-5 py-4 outline-none transition-colors duration-200"
-              style={{ fontFamily: 'var(--font-sans)' }}
-            />
-            {loading && (
-              <Loader2
-                size={16}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gold/60 animate-spin"
-              />
-            )}
-          </motion.form>
-        </div>
-      </motion.div>
+    <div className="bg-[var(--bg)]">
+      <header className="page-wrap page-head">
+        <h1 className="page-title">Search</h1>
+        <form onSubmit={handleSubmit} className="mt-5 flex max-w-[40rem] items-end gap-3" role="search">
+          <input
+            ref={inputRef}
+            type="search"
+            aria-label="Search articles, authors and topics"
+            value={query}
+            onChange={handleChange}
+            placeholder="Search articles, authors, topics…"
+            autoComplete="off"
+            spellCheck="false"
+            className="w-full bg-transparent border-0 border-b-2 border-[var(--fg)] px-0 py-2 font-serif text-[length:var(--step-2)] text-[var(--fg)] placeholder:text-[var(--fg-faint)] outline-none focus:border-[var(--accent)]"
+          />
+          <button type="submit" className="button shrink-0">Search</button>
+        </form>
+      </header>
 
       {/* Results */}
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div role="status" aria-live="polite" className="text-sm mb-4">{loading ? 'Searching…' : ''}</div>
-        {error && <div role="alert" className="text-sm mb-6">{error} <button type="button" onClick={() => void doSearch(query)} className="underline">Retry search</button></div>}
-        {authors.length > 0 && <section className="mb-6"><h2 className="font-bold mb-2">Authors</h2><div className="flex flex-wrap gap-3">{authors.map(author => <Link key={author.id} className="underline" href={`/author/${author.slug ?? author.id}`}>{author.name}</Link>)}</div></section>}
-        {topics.length > 0 && <section className="mb-6"><h2 className="font-bold mb-2">Topics</h2><div className="flex flex-wrap gap-3">{topics.map(topic => <Link key={topic.id} className="underline" href={`/tag/${topic.slug}`}>{topic.name}</Link>)}</div></section>}
-        <AnimatePresence mode="wait">
-          {!searched && query.length < 2 && (
-            <motion.p
-              key="hint"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="text-center text-[var(--fg-faint)] text-sm py-10"
-            >
-              Enter at least two characters to search articles, authors and topics.
-            </motion.p>
-          )}
+      <div className="page-wrap pt-6 pb-16">
+        <div className="max-w-[48rem]">
+        <div role="status" aria-live="polite" className="meta mb-4 min-h-[1.4em]">{loading ? 'Searching…' : ''}</div>
+        {error && <div role="alert" className="mb-6">{error} <button type="button" onClick={() => void doSearch(query)} className="text-link">Retry search</button></div>}
+        {authors.length > 0 && <section className="mb-6"><h2 className="meta mb-1 font-semibold text-[var(--fg-muted)]">Authors</h2><div className="flex flex-wrap gap-x-5 gap-y-1">{authors.map(author => <Link key={author.id} className="font-serif text-[length:var(--step-1)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:decoration-[var(--accent)]" href={`/author/${author.slug ?? author.id}`}>{author.name}</Link>)}</div></section>}
+        {topics.length > 0 && <section className="mb-6"><h2 className="meta mb-1 font-semibold text-[var(--fg-muted)]">Topics</h2><div className="flex flex-wrap gap-x-5 gap-y-1">{topics.map(topic => <Link key={topic.id} className="font-serif text-[length:var(--step-1)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:decoration-[var(--accent)]" href={`/tag/${topic.slug}`}>{topic.name}</Link>)}</div></section>}
 
-          {searched && !loading && !error && results.length === 0 && authors.length === 0 && topics.length === 0 && (
-            <motion.div
-              key="empty"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.35 }}
-              className="text-center py-16 flex flex-col items-center"
-            >
-              <div className="w-14 h-14 rounded-full bg-[var(--bg-subtle)] flex items-center justify-center mb-5 border border-[var(--border)]">
-                <Search size={20} className="text-gold/60" />
-              </div>
-              <p
-                className="text-2xl font-bold text-[var(--fg)] mb-2"
-                style={{ fontFamily: 'var(--font-serif)' }}
-              >
-                No results for &ldquo;{query}&rdquo;
-              </p>
-              <p className="text-[var(--fg-muted)] text-sm mb-6">
-                Try different keywords or check your spelling.
-              </p>
-              <Link
-                href="/archive"
-                className="text-gold text-xs font-bold uppercase tracking-[-0.01em] border border-gold/50 px-6 py-3 hover:bg-gold hover:text-navy transition-all duration-150"
-              >
-                Browse the Archive
-              </Link>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {!searched && query.length < 2 && (
+          <p className="text-[var(--fg-muted)] py-6">
+            Enter at least two characters to search articles, authors and topics.
+          </p>
+        )}
+
+        {searched && !loading && !error && results.length === 0 && authors.length === 0 && topics.length === 0 && (
+          <div className="py-8">
+            <p className="section-heading">
+              No results for &ldquo;{query}&rdquo;
+            </p>
+            <p className="mt-2 text-[var(--fg-muted)]">
+              Try different keywords or check your spelling, or{' '}
+              <Link href="/archive" className="text-link">browse the archive</Link>.
+            </p>
+          </div>
+        )}
 
         {results.length > 0 && !loading && (
-          <motion.div
-            key={resultsKey}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2 }}
-          >
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="text-[var(--fg-faint)] text-xs uppercase tracking-widest font-semibold mb-6"
-            >
+          <div key={resultsKey}>
+            <p className="meta mb-2">
               {results.length} result{results.length !== 1 ? 's' : ''} for &ldquo;{query}&rdquo;
-            </motion.p>
-            <motion.div
-              variants={{
-                hidden: {},
-                visible: { transition: { staggerChildren: 0.06 } },
-              }}
-              initial="hidden"
-              animate="visible"
-              className="space-y-0 divide-y divide-[var(--border)]"
-            >
+            </p>
+            <ol className="story-list">
               {results.map((result) => (
-                <motion.article
-                  key={result.id}
-                  variants={itemVariants}
-                  className="py-7 flex gap-5 group"
-                >
-                  {/* Thumbnail */}
-                  <Link
-                    href={`/articles/${result.slug}`}
-                    className="shrink-0 w-24 h-16 sm:w-32 sm:h-22 relative overflow-hidden bg-navy/10"
-                  >
-                    {result.coverImage ? (
-                      <Image
-                        src={result.coverImage}
-                        alt={result.title}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-navy to-navy-light flex items-center justify-center">
-                        <span
-                          className="text-gold/20 text-2xl font-bold select-none"
-                          style={{ fontFamily: 'var(--font-serif)' }}
-                        >
-                          TC
-                        </span>
-                      </div>
-                    )}
-                  </Link>
-
-                  {/* Content */}
-                  <div className="flex-1 min-w-0">
-                    {result.category && (
-                      <Link
-                        href={`/category/${result.category.slug}`}
-                        className="inline-block category-badge mb-2 hover:opacity-80 transition-opacity"
-                      >
-                        {result.category.name}
-                      </Link>
-                    )}
-                    <Link href={`/articles/${result.slug}`}>
-                      <h2
-                        className="font-bold text-[var(--fg)] text-base sm:text-lg leading-snug mb-2 group-hover:text-gold transition-colors duration-200 line-clamp-2"
-                        style={{ fontFamily: 'var(--font-serif)' }}
-                        dangerouslySetInnerHTML={{ __html: highlight(result.title, query) }}
-                      />
-                    </Link>
-                    <p
-                      className="text-[var(--fg-muted)] text-sm leading-relaxed line-clamp-2 mb-3"
-                      dangerouslySetInnerHTML={{ __html: highlight(result.snippet, query) }}
-                    />
-                    <div className="flex items-center gap-2 text-[0.7rem] text-[var(--fg-faint)]">
-                      {result.author.name && (
-                        <Link
-                          href={`/author/${result.author.slug ?? result.author.id}`}
-                          className="font-semibold text-[var(--fg-muted)] hover:text-gold transition-colors"
-                        >
-                          {displayAuthorName(result.author.name)}
+                <li key={result.id}>
+                  <article className="flex gap-4 sm:gap-6">
+                    <div className="min-w-0 flex-1">
+                      {result.category && (
+                        <Link href={`/category/${result.category.slug}`} className="kicker inline-block mb-1.5">
+                          {result.category.name}
                         </Link>
                       )}
-                      {result.author.name && result.publishedAt && (
-                        <span className="text-gold/30">·</span>
-                      )}
-                      {result.publishedAt && (
-                        <span>{format(new Date(result.publishedAt), 'd MMM yyyy')}</span>
-                      )}
+                      <h2 className="story-headline">
+                        <Link href={`/articles/${result.slug}`}>
+                          <span dangerouslySetInnerHTML={{ __html: highlight(result.title, query) }} />
+                        </Link>
+                      </h2>
+                      <p
+                        className="story-standfirst"
+                        dangerouslySetInnerHTML={{ __html: highlight(result.snippet, query) }}
+                      />
+                      <p className="meta mt-2">
+                        {result.author.name && (
+                          <Link href={`/author/${result.author.slug ?? result.author.id}`} className="text-[var(--fg-muted)] hover:underline">
+                            {displayAuthorName(result.author.name)}
+                          </Link>
+                        )}
+                        {result.author.name && result.publishedAt && <span aria-hidden> · </span>}
+                        {result.publishedAt && <span>{format(new Date(result.publishedAt), 'd MMMM yyyy')}</span>}
+                      </p>
                     </div>
-                  </div>
-                </motion.article>
+                    {result.coverImage && (
+                      <Link href={`/articles/${result.slug}`} tabIndex={-1} aria-hidden className="story-picture relative block aspect-[4/3] w-24 shrink-0 self-start sm:w-36">
+                        <Image src={result.coverImage} alt="" fill className="object-cover" sizes="144px" />
+                      </Link>
+                    )}
+                  </article>
+                </li>
               ))}
-            </motion.div>
-          </motion.div>
+            </ol>
+          </div>
         )}
-        {!loading && (page > 1 || hasMore) && <nav aria-label="Search pagination" className="flex gap-6 mt-6">
-          {page > 1 && <button onClick={() => void doSearch(query, page - 1)}>Previous results</button>}
-          {hasMore && <button onClick={() => void doSearch(query, page + 1)}>Next results</button>}
+        {!loading && (page > 1 || hasMore) && <nav aria-label="Search pagination" className="flex gap-6 mt-6 border-t border-[var(--rule)] pt-4">
+          {page > 1 && <button onClick={() => void doSearch(query, page - 1)} className="text-link">Previous results</button>}
+          {hasMore && <button onClick={() => void doSearch(query, page + 1)} className="text-link">Next results</button>}
         </nav>}
+        </div>
       </div>
     </div>
   )

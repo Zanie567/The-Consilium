@@ -6,6 +6,8 @@ import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import { readDisplayTitles, validateDisplayTitles } from '@/lib/displayTitles'
 import { ADMIN_ONLY, isRole } from '@/lib/rbac'
+import { removeDebatesForAuthor } from '@/lib/userDebateRemoval'
+import { revalidateDebateSurfaces } from '@/lib/debateLifecycle'
 import { MembershipError, setMemberRole } from '@/lib/membership'
 import { ProfileSaveError, applySharedProfileChanges, parseExpectedValues, profileSaveErrorBody, type SharedChanges } from '@/lib/contributorProfile'
 interface Props {
@@ -241,18 +243,22 @@ async function DELETEHandler(_req: Request, { params }: Props) {
     return NextResponse.json({ error: 'Cannot delete Admin accounts.' }, { status: 403 })
   }
 
-  await prisma.$transaction(async (tx) => {
+  const debatesRemoved = await prisma.$transaction(async (tx) => {
     // Keep the membership as REVOKED so a deleted account cannot leave an ACTIVE one behind.
     await tx.teamMembership.updateMany({
       where: { userId: id },
       data: { status: 'REVOKED', revokedAt: new Date(), revokedById: caller.id },
     })
+    // Debates using this user's articles first, or their foreign keys refuse the article delete.
+    const { debates } = await removeDebatesForAuthor(tx, id, caller.id)
     await tx.articleNote.deleteMany({ where: { authorId: id } })
     await tx.article.deleteMany({ where: { authorId: id } })
     await tx.user.delete({ where: { id } })
+    return debates.length
   })
   // Their articles are gone: expire the public lists, feed and sitemap (after the commit above).
   await revalidateArticleLists()
+  if (debatesRemoved > 0) await revalidateDebateSurfaces()
 
   return NextResponse.json({ ok: true })
 }

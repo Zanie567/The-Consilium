@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, render, screen } from '@testing-library/react'
-import type { ReactNode } from 'react'
 import { CalendarView } from '@/components/editorial/CalendarView'
 import { buildMonthGrid } from '@/lib/editorialCalendar'
 import { apiRequest } from '@/lib/apiClient'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@/lib/apiClient', () => ({ apiRequest: vi.fn(async () => ({})), asApiError: (reason: Error) => reason }))
-vi.mock('@/components/editorial/PortalAnimated', () => ({ PortalPage: ({ children }: { children: ReactNode }) => <div>{children}</div>, PortalSection: ({ children }: { children: ReactNode }) => <div>{children}</div> }))
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 
 function fixture() {

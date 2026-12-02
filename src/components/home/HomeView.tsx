@@ -8,7 +8,6 @@ import { publishedArticleWhere, ARTICLES_CACHE_TAG, PUBLIC_PAGE_REVALIDATE_SECON
 import { ClientDate } from '@/components/ui/ClientDate'
 import { NewsletterSignup } from '@/components/ui/NewsletterSignup'
 import { CategoryTabs } from '@/components/ui/CategoryTabs'
-import { AnimateIn, StaggerContainer, StaggerItem } from '@/components/ui/AnimateIn'
 import { ContinueReading } from '@/components/ui/ContinueReading'
 import { ArticleCard } from '@/components/ui/ArticleCard'
 import { DebatePanel, type DebateData } from '@/components/ui/DebatePanel'
@@ -254,8 +253,12 @@ export async function HomeView({ categorySlug }: { categorySlug?: string }) {
     description: 'The official publication of the University of Edinburgh Economics Society',
   }
 
+  type MostReadRow = { id: string; title: string; slug: string; viewCount: number; author: { name: string | null }; category: { name: string } | null }
+  const mostReadRows = mostRead.filter(Boolean) as MostReadRow[]
+  const listHeading = categorySlug ? (activeCategory?.name ?? 'Latest') : 'Latest'
+
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
+    <div className="bg-[var(--bg)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(websiteStructuredData) }}
@@ -264,78 +267,48 @@ export async function HomeView({ categorySlug }: { categorySlug?: string }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(organizationStructuredData) }}
       />
-      {/* ── Masthead Hero ──────────────────────────────────────────────────── */}
-      <section className="bg-navy text-cream py-7 px-4 text-center border-b border-gold/25 relative overflow-hidden">
-        {/* Subtle dot grid */}
-        <div
-          className="absolute inset-0 opacity-[0.04] pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, #c9a227 1px, transparent 0)',
-            backgroundSize: '28px 28px',
-          }}
-        />
-        <div className="relative">
-          <AnimateIn variant="fade-in" duration={0.5}>
-            <p className="text-gold/60 text-[0.65rem] tracking-[0.2em] sm:tracking-[0.4em] uppercase mb-3 font-semibold leading-relaxed">
-              University of Edinburgh Economics Society
-            </p>
-          </AnimateIn>
-          <AnimateIn variant="fade-up" delay={0.08} duration={0.7}>
-            <h1
-              className="text-4xl sm:text-5xl md:text-6xl font-bold text-gold tracking-wider mb-3 leading-none"
-              style={{ fontFamily: 'var(--font-serif)' }}
-            >
-              The Consilium
-            </h1>
-          </AnimateIn>
-          <AnimateIn variant="fade-in" delay={0.2} duration={0.6}>
-            <div className="w-16 h-px bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mb-3 opacity-60" />
-            <p className="text-cream/70 text-sm italic tracking-[0.08em] max-w-xs sm:max-w-none mx-auto leading-relaxed">
-              Ratione et Consilio
-            </p>
-          </AnimateIn>
+      {/* ── Folio line ───────────────────────────────────────────────────────
+          The header already carries the name, so the front page opens the way a
+          paper's does: the date, the publisher and the motto, then the news. */}
+      <div className="page-wrap">
+        <h1 className="sr-only">The Consilium</h1>
+        <div className="folio">
+          <p><ClientDate /></p>
+          <p className="hidden sm:block">University of Edinburgh Economics Society</p>
+          <p className="folio-motto">Ratione et Consilio</p>
         </div>
-      </section>
-
-      {/* ── Date banner ────────────────────────────────────────────────────── */}
-      <div className="bg-[var(--bg-subtle)] border-b border-[var(--border)] px-4 py-2 text-center">
-        <span className="text-[var(--fg-faint)] text-[0.65rem] tracking-widest uppercase font-bold">
-          <ClientDate />
-        </span>
       </div>
 
-      {/* ── Economic data ticker ───────────────────────────────────────────── */}
+      {/* ── Economic data ──────────────────────────────────────────────────── */}
       <EconomicTicker />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="page-wrap pt-8 pb-16 sm:pt-10">
 
-        {/* ── Featured Article ─────────────────────────────────────────────── */}
-        {/* Only rendered on the unfiltered "All" view. The empty-state placeholder
-            is likewise only for that view; category views show their own empty
-            state inside the grid section. */}
+        {/* ── Lead stories ─────────────────────────────────────────────────── */}
+        {/* Only on the unfiltered "All" view; category views list their own stories below. */}
         {showHero ? (
           <HeroSection articles={heroArticles} />
         ) : showSiteEmptyState ? (
-          <ArticleEmptyState
-            state={siteEmptyState}
-            className="mb-14 border border-dashed border-[var(--border)]"
-          />
+          <ArticleEmptyState state={siteEmptyState} className="mb-12" />
         ) : null}
 
-        {/* ── Category Tabs ────────────────────────────────────────────────── */}
-        <AnimateIn variant="fade-in" delay={0.1}>
+        {/* ── Sections ─────────────────────────────────────────────────────── */}
+        <div className={showHero ? 'mt-12' : ''}>
           <CategoryTabs categories={categories} currentSlug={categorySlug} />
-        </AnimateIn>
+        </div>
 
-        {/* ── Article Grid ─────────────────────────────────────────────────── */}
+        {/* ── Latest ───────────────────────────────────────────────────────── */}
         {articleGrid.length > 0 ? (
-          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-2">
-            {articleGrid.map((article) => (
-              <StaggerItem key={article.id}>
-                <ArticleCard article={article} />
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
+          <section aria-labelledby="latest-heading" className="mt-8">
+            <h2 id="latest-heading" className="sr-only">{listHeading}</h2>
+            <ol className="story-list story-list--columns">
+              {articleGrid.map((article) => (
+                <li key={article.id}>
+                  <ArticleCard article={article} />
+                </li>
+              ))}
+            </ol>
+          </section>
         ) : !showHero && !showSiteEmptyState ? (
           // Only an empty-state message when nothing is actually on screen. On the
           // "All" view the hero may already be showing the sole published article —
@@ -343,94 +316,59 @@ export async function HomeView({ categorySlug }: { categorySlug?: string }) {
           // already said it once.
           <ArticleEmptyState
             state={gridEmptyState}
-            action={categorySlug ? { href: '/', label: '← All Sections' } : undefined}
+            action={categorySlug ? { href: '/', label: 'All sections' } : undefined}
           />
         ) : null}
 
-        {/* View all */}
         {articles.length >= 16 && (
-          <AnimateIn variant="fade-up" delay={0.1} className="mt-12 text-center">
-            <Link
-              href="/archive"
-              className="inline-block border border-[var(--fg)] text-[var(--fg)] text-xs font-bold uppercase tracking-widest px-10 py-3.5 hover:bg-navy hover:text-gold hover:border-navy dark:hover:bg-gold dark:hover:text-navy dark:hover:border-gold transition-all duration-200 btn-lift"
-            >
-              View All Articles
-            </Link>
-          </AnimateIn>
+          <p className="mt-8">
+            <Link href="/archive" className="text-link">Every article, in the archive</Link>
+          </p>
         )}
 
-        {/* ── Debate Panel ─────────────────────────────────────────────────── */}
+        {/* ── Debate ───────────────────────────────────────────────────────── */}
         {activeDebate && !categorySlug && (
-          <AnimateIn variant="fade-up" delay={0.1} className="mt-14">
-            <hr className="section-divider mb-14" />
-            <DebatePanel initialData={activeDebate} personalise />
-          </AnimateIn>
+          <DebatePanel initialData={activeDebate} personalise />
         )}
 
-        {/* ── Most Read This Week ─────────────────────────────────────────────── */}
-        {mostRead.length > 1 && !categorySlug && (
-          <AnimateIn variant="fade-up" delay={0.1} className="mt-14">
-            <hr className="section-divider mb-14" />
-            <div className="pt-0">
-            <div className="flex items-center gap-3 mb-8">
-              <span className="text-gold/50 text-[0.65rem] font-bold tracking-[-0.01em] uppercase">Most Read</span>
-              <div className="flex-1 h-px bg-[var(--border)]" />
-              <span className="text-[var(--fg-faint)] text-[0.65rem] uppercase tracking-[-0.01em]">This Week</span>
-            </div>
-            <div className="space-y-0 divide-y divide-[var(--border)]">
-              {(mostRead.filter(Boolean) as { id: string; title: string; slug: string; viewCount: number; author: { name: string | null }; category: { name: string } | null }[]).map((article, i) => (
-                article && (
-                  <Link
-                    key={article.id}
-                    href={`/articles/${article.slug}`}
-                    className="flex items-center gap-6 py-4 group hover:bg-[var(--bg-subtle)] -mx-2 px-2 transition-colors duration-150"
-                  >
-                    <span className="most-read-number shrink-0">
-                      {i + 1}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p
-                        className="font-bold text-[var(--fg)] group-hover:text-gold transition-colors duration-150 line-clamp-2 text-base leading-snug"
-                        style={{ fontFamily: 'var(--font-serif)' }}
-                      >
-                        {article.title}
-                      </p>
-                      <p className="text-[var(--fg-faint)] text-xs mt-1">
-                        {displayAuthorName(article.author.name)}
-                        {article.category && ` · ${article.category.name}`}
-                      </p>
-                    </div>
-                  </Link>
-                )
-              ))}
-            </div>
+        {/* ── Most read and topics ─────────────────────────────────────────── */}
+        {!categorySlug && (mostReadRows.length > 1 || trendingTags.length > 0) && (
+          <div className="mt-16 grid gap-12 lg:grid-cols-12">
+            {mostReadRows.length > 1 && (
+              <section aria-labelledby="most-read-heading" className="section-open lg:col-span-7">
+                <h2 id="most-read-heading" className="section-heading">Most read this week</h2>
+                <ol className="most-read">
+                  {mostReadRows.map((article, i) => (
+                    <li key={article.id}>
+                      <span className="most-read-number" aria-hidden>{i + 1}</span>
+                      <div className="min-w-0">
+                        <h3 className="story-headline">
+                          <Link href={`/articles/${article.slug}`}>{article.title}</Link>
+                        </h3>
+                        <p className="meta mt-1">
+                          {displayAuthorName(article.author.name)}
+                          {article.category && ` · ${article.category.name}`}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {trendingTags.length > 0 && (
+              <section aria-labelledby="topics-heading" className="section-open lg:col-span-5">
+                <h2 id="topics-heading" className="section-heading">Topics this month</h2>
+                <ul className="topic-list">
+                  {trendingTags.map(({ tag }) => (
+                    <li key={tag.id}>
+                      <Link href={`/tag/${tag.slug}`}>{tag.name}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
-          </AnimateIn>
-        )}
-
-        {/* ── Trending Topics ──────────────────────────────────────────────── */}
-        {trendingTags.length > 0 && !categorySlug && (
-          <AnimateIn variant="fade-up" delay={0.1} className="mt-14">
-            <hr className="section-divider mb-14" />
-            <div className="pt-0">
-              <div className="flex items-center gap-3 mb-6">
-                <span className="text-gold/50 text-[0.65rem] font-bold tracking-[-0.01em] uppercase">Trending Topics</span>
-                <div className="flex-1 h-px bg-[var(--border)]" />
-                <span className="text-[var(--fg-faint)] text-[0.65rem] uppercase tracking-[-0.01em]">Past 30 Days</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {trendingTags.map(({ tag }) => (
-                  <Link
-                    key={tag.id}
-                    href={`/tag/${tag.slug}`}
-                    className="px-4 py-2 border border-[var(--border)] text-[var(--fg-muted)] text-xs font-semibold hover:border-gold hover:text-gold transition-colors duration-200"
-                  >
-                    {tag.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </AnimateIn>
         )}
 
         {/* ── Continue Reading ──────────────────────────────────────────────── */}
@@ -440,9 +378,6 @@ export async function HomeView({ categorySlug }: { categorySlug?: string }) {
       </div>
 
       {/* ── Newsletter ───────────────────────────────────────────────────────── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <hr className="section-divider" />
-      </div>
       <NewsletterSignup />
     </div>
   )

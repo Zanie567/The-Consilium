@@ -14,7 +14,7 @@ export function ReadQualityBadge({ score }: { score: number | null }) {
   if (score === null) {
     return (
       <span
-        className="inline-block text-xs font-medium text-[var(--fg-faint)]"
+        className="inline-block text-meta font-medium text-[var(--fg-faint)]"
         title="Read quality score: not yet available"
       >
         Not yet scored
@@ -27,7 +27,7 @@ export function ReadQualityBadge({ score }: { score: number | null }) {
 
   return (
     <span
-      className={`inline-block text-xs font-bold tabular-nums ${
+      className={`inline-block text-meta font-semibold tabular-nums ${
         isHigh ? 'text-[#c9a84c]' : 'text-[var(--fg-muted)]'
       }`}
       title={`Read quality score: ${value.toFixed(1)} out of 100`}

@@ -20,7 +20,7 @@ export default async function NewPredictionEventPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
       <div className="mb-6 sm:mb-8 pl-10 md:pl-0">
-        <h1 className="text-2xl font-bold text-[var(--fg)]" style={{ fontFamily: 'var(--font-serif)' }}>
+        <h1 className="portal-title">
           New Prediction Event
         </h1>
         <p className="text-[var(--fg-faint)] text-sm mt-1">

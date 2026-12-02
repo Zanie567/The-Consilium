@@ -25,12 +25,12 @@ export default async function TestingPage() {
     return (
       <div className="max-w-3xl p-4 sm:p-6 lg:p-8">
         <header className="mb-6 pl-10 md:pl-0">
-          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--fg-muted)]">Editorial workspace</p>
-          <h1 className="text-2xl font-bold sm:text-3xl" style={{ fontFamily: 'var(--font-serif)' }}>Testing Mode</h1>
+          <p className="mb-2 text-meta font-semibold text-[var(--fg-muted)]">Editorial workspace</p>
+          <h1 className="portal-title">Testing Mode</h1>
         </header>
-        <section aria-labelledby="isolated-heading" className="border border-[var(--border)] bg-[var(--bg-subtle)] p-5 sm:p-8">
-          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-[var(--fg-muted)]" data-testid="testing-environment">Live website · protected</p>
-          <h2 id="isolated-heading" className="mb-4 text-xl font-bold sm:text-2xl" style={{ fontFamily: 'var(--font-serif)' }}>
+        <section aria-labelledby="isolated-heading" className="border border-rule bg-[var(--bg-subtle)] p-5 sm:p-8">
+          <p className="mb-4 text-meta font-semibold text-[var(--fg-muted)]" data-testid="testing-environment">Live website · protected</p>
+          <h2 id="isolated-heading" className="mb-4 text-xl font-semibold sm:text-2xl font-serif">
             Testing Mode is available in an isolated workspace
           </h2>
           <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
@@ -38,11 +38,11 @@ export default async function TestingPage() {
             You can test the Writer, Editor and Growth experiences without affecting real articles or accounts.
           </p>
           {workspaceLink ? (
-            <a href={workspaceLink} className="mt-6 inline-flex min-h-11 items-center justify-center border border-gold/40 bg-navy px-5 py-3 text-center text-sm font-semibold text-cream hover:bg-navy/90">
+            <a href={workspaceLink} className="mt-6 inline-flex min-h-11 items-center justify-center border border-rule bg-navy px-5 py-3 text-center text-sm font-semibold text-cream hover:bg-navy/90">
               Open the testing environment
             </a>
           ) : (
-            <p className="mt-6 border-t border-[var(--border)] pt-4 text-sm text-[var(--fg-muted)]">
+            <p className="mt-6 border-t border-rule pt-4 text-sm text-[var(--fg-muted)]">
               An isolated testing workspace has not been configured. A developer can arrange one separately.
             </p>
           )}
@@ -55,12 +55,12 @@ export default async function TestingPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl">
       <header className="mb-6 pl-10 md:pl-0">
-        <h1 className="text-2xl font-bold mb-1" style={{ fontFamily: 'var(--font-serif)' }}>Testing</h1>
+        <h1 className="portal-title mb-1">Testing</h1>
         <p className="text-sm opacity-80">
           Run the real workflows as a writer, editor or growth member, using dedicated accounts on an isolated workspace, to see exactly what each
           of them sees. Sessions expire after 15 minutes and are shared across tabs. Switching or exiting invalidates old forms.
         </p>
-        <p className="mt-2 inline-block border border-[var(--border)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest" data-testid="testing-environment">
+        <p className="mt-2 inline-block border border-rule px-2 py-0.5 text-meta font-semibold" data-testid="testing-environment">
           {unavailable ? 'Live site · testing unavailable' : 'Isolated test workspace'}
         </p>
       </header>
@@ -70,33 +70,33 @@ export default async function TestingPage() {
           <p role="alert">Unavailable: {unavailable}</p>
 
           <section aria-labelledby="why-heading" className="space-y-2">
-            <h2 id="why-heading" className="text-lg font-bold">Why is it unavailable?</h2>
+            <h2 id="why-heading" className="text-lg font-semibold">Why is it unavailable?</h2>
             <p className="text-sm opacity-90">{WHY_UNAVAILABLE}</p>
           </section>
 
           <section aria-labelledby="checklist-heading" className="space-y-2">
-            <h2 id="checklist-heading" className="text-lg font-bold">What this deployment is missing</h2>
-            <ul className="divide-y divide-[var(--border)] border border-[var(--border)]" data-testid="testing-checklist">
+            <h2 id="checklist-heading" className="text-lg font-semibold">What this deployment is missing</h2>
+            <ul className="divide-y divide-[var(--border)] border border-rule" data-testid="testing-checklist">
               {setup?.checks.map((check) => (
                 <li key={check.id} className="p-3 text-sm">
                   <p className="font-semibold">
-                    <span aria-hidden className={check.ok ? 'text-emerald-600' : 'text-red-500'}>{check.ok ? '✓' : '✗'}</span>{' '}
+                    <span aria-hidden className={check.ok ? 'text-ok' : 'text-error'}>{check.ok ? '✓' : '✗'}</span>{' '}
                     <span className="sr-only">{check.ok ? 'Met: ' : 'Not met: '}</span>{check.label}
                   </p>
-                  {!check.ok && <p className="mt-0.5 text-xs opacity-80">{check.hint}</p>}
+                  {!check.ok && <p className="mt-0.5 text-meta opacity-80">{check.hint}</p>}
                 </li>
               ))}
               {setup?.ready && (
                 <li className="p-3 text-sm">
-                  <p className="font-semibold"><span aria-hidden className="text-red-500">✗</span> <span className="sr-only">Not met: </span>The database is attested as this workspace</p>
-                  <p className="mt-0.5 text-xs opacity-80">Run <code>npm run testing:seed</code> against this database so it carries this workspace’s marker and the five test personas.</p>
+                  <p className="font-semibold"><span aria-hidden className="text-error">✗</span> <span className="sr-only">Not met: </span>The database is attested as this workspace</p>
+                  <p className="mt-0.5 text-meta opacity-80">Run <code>npm run testing:seed</code> against this database so it carries this workspace’s marker and the five test personas.</p>
                 </li>
               )}
             </ul>
           </section>
 
           <section aria-labelledby="setup-heading" className="space-y-2">
-            <h2 id="setup-heading" className="text-lg font-bold">How to set it up safely</h2>
+            <h2 id="setup-heading" className="text-lg font-semibold">How to set it up safely</h2>
             <ol className="list-decimal space-y-1 pl-5 text-sm">
               {SETUP_STEPS_LOCAL.map((step) => <li key={step}>{step}</li>)}
             </ol>

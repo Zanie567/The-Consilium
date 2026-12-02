@@ -36,15 +36,15 @@ export function ArticleEditorTutorial({ editor }: ArticleEditorTutorialProps) {
       <div className="fixed inset-0 z-[210] bg-black/40" onClick={() => editor.actions.setTutorialOpen(false)} />
       <div className="fixed inset-0 z-[211] flex items-center justify-center p-4 pointer-events-none">
         <div
-          className="pointer-events-auto w-full max-w-[680px] max-h-[80vh] bg-[var(--bg-elevated)] rounded-2xl shadow-2xl flex flex-col border border-[var(--border)]"
+          className="pointer-events-auto w-full max-w-[680px] max-h-[80vh] flex flex-col border border-rule-strong bg-[var(--bg-elevated)]"
           onClick={(event) => event.stopPropagation()}
         >
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-rule shrink-0">
             <h2 className="text-[15px] font-serif font-semibold text-[var(--fg)]">How to use the article editor</h2>
             <button
               onClick={() => editor.actions.setTutorialOpen(false)}
               aria-label="Close tutorial"
-              className="w-7 h-7 flex items-center justify-center rounded text-[var(--fg-faint)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)] transition-colors text-[18px] leading-none"
+              className="w-7 h-7 flex items-center justify-center text-[var(--fg-faint)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)] transition-colors text-[18px] leading-none"
             >
               ×
             </button>
@@ -126,8 +126,8 @@ export function ArticleEditorTutorial({ editor }: ArticleEditorTutorialProps) {
 
 function TutorialSection({ title, children, last }: { title: string; children?: React.ReactNode; last?: boolean }) {
   return (
-    <div className={`py-4 ${last ? '' : 'border-b border-[var(--border)]'}`}>
-      <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[var(--fg-faint)] mb-2">{title}</p>
+    <div className={`py-4 ${last ? '' : 'border-b border-rule'}`}>
+      <p className="text-meta font-semibold text-[var(--fg-faint)] mb-2">{title}</p>
       {children}
     </div>
   )
@@ -140,8 +140,8 @@ function TutorialList({ children }: { children: React.ReactNode }) {
 function TutorialItem({ label, icon, children }: { label: string; icon?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <li className="flex items-start gap-2.5">
-      <span className="shrink-0 w-[26px] h-[26px] flex items-center justify-center rounded border border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--fg-muted)]">
-        {icon ?? <span className="text-[10px] font-bold leading-none">{label.slice(0, 2)}</span>}
+      <span className="shrink-0 w-[26px] h-[26px] flex items-center justify-center border border-rule bg-[var(--bg-subtle)] text-[var(--fg-muted)]">
+        {icon ?? <span className="text-meta font-semibold leading-none">{label.slice(0, 2)}</span>}
       </span>
       <span className="flex-1 pt-[3px]">
         <span className="font-medium text-[var(--fg)]">{label}</span>

@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Bell } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import Link from 'next/link'
+import { Bell } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { apiRequest,asApiError } from '@/lib/apiClient'
 import { queueRouteFeedback } from '@/lib/routeFeedback'
@@ -80,24 +80,24 @@ export function NotificationBell({ userId }: { userId: string }) {
         // Opening the list only shows it. Notifications are marked read by the explicit
         // "Mark all read" button or by opening one of them, never by looking at the list.
         onClick={() => setOpen((o) => !o)}
-        className="relative p-2 text-[var(--fg-muted)] hover:text-gold transition-colors"
+        className="relative p-2 text-[var(--fg-muted)] hover:text-ink transition-colors"
         aria-label={unread > 0 ? `${unread} unread notifications` : 'Notifications'}
       >
-        <Bell size={18} />
+        <Bell size={18} aria-hidden />
         {unread > 0 && (
-          <span className="absolute top-1 right-1 w-4 h-4 bg-gold text-navy text-[9px] font-bold rounded-full flex items-center justify-center leading-none">
+          <span className="absolute top-1 right-1 w-4 h-4 bg-navy text-cream text-meta font-semibold rounded-full flex items-center justify-center leading-none">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
       </button>
       </Tooltip>
 
-      {error && !open && <p role="alert" className="absolute right-0 top-full mt-2 w-80 bg-[var(--bg-elevated)] border border-[var(--border)] p-3 text-red-500 text-sm z-50">{error}</p>}
+      {error && !open && <p role="alert" className="absolute right-0 top-full mt-2 w-80 bg-[var(--bg-elevated)] border border-rule p-3 text-error text-sm z-50">{error}</p>}
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-80 bg-[var(--bg-elevated)] border border-[var(--border)] shadow-lg z-50 overflow-hidden">
-          <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
-            <span className="text-xs font-bold text-[var(--fg)] uppercase tracking-widest">
+        <div className="absolute right-0 top-full mt-2 w-80 bg-[var(--bg-elevated)] border border-rule z-50 overflow-hidden">
+          <div className="px-4 py-3 border-b border-rule flex items-center justify-between">
+            <span className="text-meta font-semibold text-[var(--fg)]">
               Notifications
             </span>
             {/* Bug 8: only offer "Mark all read" when there are actually unread
@@ -106,15 +106,15 @@ export function NotificationBell({ userId }: { userId: string }) {
               <button
                 onClick={()=>void markAllRead()}
                 disabled={marking}
-                className="text-xs text-gold hover:underline"
+                className="text-meta text-accent-ink hover:underline"
               >
                 Mark all read
               </button>
             )}
           </div>
-          {error&&<p role="alert" className="px-4 py-3 text-red-500 text-sm">{error}</p>}
+          {error&&<p role="alert" className="px-4 py-3 text-error text-sm">{error}</p>}
           {notifs.length === 0 ? (
-            <p className="px-4 py-8 text-center text-[var(--fg-faint)] text-xs">
+            <p className="px-4 py-8 text-center text-[var(--fg-faint)] text-meta">
               No notifications
             </p>
           ) : (
@@ -122,7 +122,7 @@ export function NotificationBell({ userId }: { userId: string }) {
               {notifs.map((n) => (
                 <div
                   key={n.id}
-                  className={`px-4 py-3 border-b border-[var(--border)] last:border-0 flex gap-2.5 ${
+                  className={`px-4 py-3 border-b border-rule last:border-0 flex gap-2.5 ${
                     !n.read ? 'bg-gold/5' : ''
                   }`}
                 >
@@ -158,17 +158,17 @@ export function NotificationBell({ userId }: { userId: string }) {
                         }}
                         className="block"
                       >
-                        <p className="text-xs font-semibold text-[var(--fg)] mb-0.5">{n.title}</p>
-                        <p className="text-xs text-[var(--fg-muted)] line-clamp-2">{n.message}</p>
-                        <p className="text-[var(--fg-faint)] text-[10px] mt-1">
+                        <p className="text-meta font-semibold text-[var(--fg)] mb-0.5">{n.title}</p>
+                        <p className="text-meta text-[var(--fg-muted)] line-clamp-2">{n.message}</p>
+                        <p className="text-[var(--fg-faint)] text-meta mt-1">
                           {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
                         </p>
                       </Link>
                     ) : (
                       <>
-                        <p className="text-xs font-semibold text-[var(--fg)] mb-0.5">{n.title}</p>
-                        <p className="text-xs text-[var(--fg-muted)] line-clamp-2">{n.message}</p>
-                        <p className="text-[var(--fg-faint)] text-[10px] mt-1">
+                        <p className="text-meta font-semibold text-[var(--fg)] mb-0.5">{n.title}</p>
+                        <p className="text-meta text-[var(--fg-muted)] line-clamp-2">{n.message}</p>
+                        <p className="text-[var(--fg-faint)] text-meta mt-1">
                           {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
                         </p>
                       </>
