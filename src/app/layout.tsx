@@ -2,33 +2,36 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
-import { Playfair_Display, Inter } from 'next/font/google'
+import { Source_Serif_4, Source_Sans_3 } from 'next/font/google'
 import './globals.css'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { AuthProvider } from '@/components/layout/AuthProvider'
 import { ThemeProvider } from '@/providers/ThemeProvider'
-import { ScrollIndicator } from '@/components/ui/ScrollIndicator'
 import { SitePageViewCounter } from '@/components/ui/SitePageViewCounter'
 import { SiteChrome } from '@/components/layout/SiteChrome'
 import { SignupPrompt } from '@/components/ui/SignupPrompt'
 import { CookieConsentBanner } from '@/components/ui/CookieConsent'
 import { InstallBanner } from '@/components/ui/InstallBanner'
-import { RevealOnScroll } from '@/components/ui/RevealOnScroll'
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '@/lib/constants'
 import { DEFAULT_SHARE_IMAGE, pageTwitter } from '@/lib/seo'
 import { BRAND_NAVY } from '@/lib/brand'
 
-const playfair = Playfair_Display({
+// Type: Source Serif 4 for headlines and reading, Source Sans 3 for labels and controls
+// (docs/design-review/DIRECTION.md §3). Both OFL-1.1, from Adobe's Source family, self-hosted by
+// next/font. Variable fonts: one file per style covers every weight, and the serif's optical-size
+// axis gives headlines a finer cut than body text from the same family.
+const serif = Source_Serif_4({
   subsets: ['latin'],
-  variable: '--font-playfair',
+  variable: '--font-source-serif',
   display: 'swap',
-  weight: ['400', '500', '600', '700', '800', '900'],
+  style: ['normal', 'italic'],
+  axes: ['opsz'],
 })
 
-const inter = Inter({
+const sans = Source_Sans_3({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-source-sans',
   display: 'swap',
 })
 
@@ -101,7 +104,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${inter.variable} h-full`}
+      className={`${serif.variable} ${sans.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--fg)]" style={testWorkspace ? { paddingTop: 'var(--testing-banner-height, 40px)' } : undefined}>
@@ -114,15 +117,12 @@ export default async function RootLayout({
         `}</Script>}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:bg-navy focus:text-gold focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:uppercase focus:tracking-widest focus:border focus:border-gold/60"
+          className="on-navy sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:bg-navy focus:text-cream focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:underline focus:decoration-gold"
         >
           Skip to content
         </a>
         <ThemeProvider>
           <AuthProvider session={session} testWorkspace={testWorkspace}>
-            <SiteChrome>
-              <ScrollIndicator />
-            </SiteChrome>
             <SitePageViewCounter />
             <Navbar />
             <main id="main-content" className="flex-1">{children}</main>
@@ -132,7 +132,6 @@ export default async function RootLayout({
             <SignupPrompt />
             <CookieConsentBanner />
             <InstallBanner />
-            <RevealOnScroll />
           </AuthProvider>
         </ThemeProvider>
       </body>

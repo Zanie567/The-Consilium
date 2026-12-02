@@ -15,14 +15,35 @@
   --color-cream-dark: #f0ece0;
   --color-parchment:  #f5f0e8;
 
-  --font-serif:        var(--font-playfair), "Playfair Display", Georgia, serif;
-  --font-sans:         var(--font-inter), "Inter", system-ui, sans-serif;
-  /* Layered shadows */
-  --shadow-card:    0 1px 3px rgba(26,39,68,0.06), 0 4px 16px rgba(26,39,68,0.08);
-  --shadow-card-hover: 0 4px 12px rgba(26,39,68,0.10), 0 16px 40px rgba(26,39,68,0.14);
-  --shadow-nav:     0 4px 24px rgba(0,0,0,0.22);
-  --shadow-button:  0 2px 8px rgba(201,162,39,0.30);
-  --shadow-button-hover: 0 6px 20px rgba(201,162,39,0.40);
+  --font-serif:        var(--font-source-serif), "Source Serif 4", Georgia, serif;
+  --font-sans:         var(--font-source-sans), "Source Sans 3", system-ui, sans-serif;
+  --color-gold-ink:   #7d6110;
+
+  /* Two named UI sizes for dense screens (the portal, forms, tables): 13px for
+     metadata, 15px for controls. Nothing smaller is used for text. */
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.35;
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.45;
+}
+
+/* Colour roles as utilities (text-ink, text-muted, border-rule, …). They point at
+   the light/dark variables below, so one class works in both themes. */
+@theme inline {
+  --color-ink:         var(--fg);
+  --color-muted:       var(--fg-muted);
+  --color-faint:       var(--fg-faint);
+  --color-rule:        var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent-ink:  var(--accent-ink);
+  --color-paper:       var(--bg);
+  --color-surface:     var(--bg-elevated);
+  --color-wash:        var(--bg-subtle);
+  /* Status inks: a word in a colour, AA on paper and on the dark page. */
+  --color-ok:          var(--ok);
+  --color-warn:        var(--warn);
+  --color-info:        var(--info);
+  --color-error:       var(--error);
 }
 
 /* ─── Light mode CSS vars ──────────────────────────────────────────────────── */
@@ -32,9 +53,18 @@
   --bg-subtle:     #f5f0e8;
   --fg:            #1a2744;
   --fg-muted:      rgba(26,39,68,0.75);
-  --fg-faint:      rgba(26,39,68,0.50);
-  --border:        rgba(201,162,39,0.18);
-  --border-strong: rgba(201,162,39,0.35);
+  --fg-faint:      rgba(26,39,68,0.65);   /* 4.7:1 on --bg (was 0.50 = 3.0:1, below AA) */
+  --border:        rgba(26,39,68,0.14);
+  --border-strong: rgba(26,39,68,0.28);
+  --rule:          rgba(26,39,68,0.14);
+  --rule-strong:   rgba(26,39,68,0.85);
+  --accent:        #c9a227;               /* gold: lines, rings, markers; never text on paper */
+  --accent-ink:    #7d6110;               /* the only gold used as text on paper: 5.5:1 */
+  --focus:         #1a2744;
+  --error:         #9b1c1c;
+  --ok:            #1d6b3a;               /* 6.2:1 on --bg (measured) */
+  --warn:          #8a5300;               /* 6.0:1 on --bg (measured) */
+  --info:          #1f4f8a;               /* 7.8:1 on --bg (measured) */
   --ticker-pos:    #145a32;
   --ticker-neg:    #7b1515;
 }
@@ -45,12 +75,21 @@
   --bg-elevated:   #1e2f52;
   --bg-subtle:     #162040;
   --fg:            rgba(255, 255, 255, 0.87);
-  --fg-muted:      rgba(255, 255, 255, 0.60);
-  --fg-faint:      rgba(255, 255, 255, 0.35);
-  --border:        rgba(255, 255, 255, 0.10);
-  --border-strong: rgba(255, 255, 255, 0.20);
+  --fg-muted:      rgba(255, 255, 255, 0.68);
+  --fg-faint:      rgba(255, 255, 255, 0.55);   /* 6.1:1 (was 0.35 = 3.2:1) */
+  --border:        rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --rule:          rgba(255, 255, 255, 0.14);
+  --rule-strong:   rgba(255, 255, 255, 0.70);
+  --accent:        #c9a227;
+  --accent-ink:    #d4b04a;
+  --focus:         #d4b04a;
+  --error:         #f19999;
+  --ok:            #7fd29c;
+  --warn:          #f0b45a;
+  --info:          #9cc2f5;
   --ticker-pos:    #4a9e68;
-  --ticker-neg:    #b84444;
+  --ticker-neg:    #e06c6c;   /* 5.7:1 on the dark page (was #b84444 = 3.4:1) */
 }
 
 /* ─── Base ─────────────────────────────────────────────────────────────────── */
@@ -60,28 +99,11 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
-html,
-html * {
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-}
-
-/* Exclude elements where transitions should be instant */
+/* Interactive elements: pointer cursor and no 300ms tap delay. Colour changes on
+   hover are set per component (≤150ms); nothing shrinks when pressed. */
 html *:where(button, a, [role="button"]) {
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.15s ease,
-    transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
   cursor: pointer;
-  /* Eliminates 300ms tap delay on mobile without disabling pinch-zoom */
   touch-action: manipulation;
-}
-
-html *:where(button, [role="button"]):active, input[type="submit"]:active {
-  transform: scale(0.97);
-}
-
-/* Links that act as block/inline-block buttons get a subtle press effect */
-html *:where(a):active {
-  transform: scale(0.985);
-  transition-duration: 0.06s;
 }
 
 /* ─── Global form field focus ──────────────────────────────────────────────── */
@@ -89,7 +111,7 @@ input, textarea, select {
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 input:focus, textarea:focus, select:focus {
-  border-color: #c9a227 !important;
+  border-color: var(--focus) !important;
   outline: none;
 }
 
@@ -100,10 +122,7 @@ body {
 }
 
 /* ─── Scrollbar ────────────────────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(201,162,39,0.35); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(201,162,39,0.6); }
+/* Browser default: a custom gold thumb was decoration and thinner than the OS hit area. */
 
 /* ─── Selection ────────────────────────────────────────────────────────────── */
 ::selection {
@@ -117,30 +136,30 @@ body {
 
 /* ─── Focus ring ───────────────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid #c9a227;
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 2px;
-  transition: outline-offset 0.15s ease;
+  border-radius: 1px;
 }
+/* On the navy header, footer and menus the gold ring has 6:1 contrast. */
+/* Navy surfaces (masthead, footer, floating notices): gold ink becomes the light gold, 7.1:1 on navy. */
+.on-navy { --focus: #c9a227; --accent-ink: #d4b04a; }
 :focus-visible:not(:focus-visible) {
   outline: none;
 }
 
 /* ─── Prose styles for article content ────────────────────────────────────── */
+/* The article body used to ask for EB Garamond, which is only loaded inside the
+   editor (src/lib/editorFont.ts), so readers got their fallback (usually Georgia).
+   It now uses the site serif, which every public page loads. 17px → 19px, leading
+   1.5 (Butterick's 120–145% plus a little for a long screen measure). */
 .prose-consilium {
-  font-family: var(--font-eb-garamond), "EB Garamond", Georgia, serif;
-  color: #1a1a1a;
-  line-height: 1.7;
-  font-size: 1.125rem; /* 18px desktop */
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  color: #1c2230;
+  line-height: 1.5;
+  font-size: var(--step-0);
   font-weight: 400;
-}
-
-/* Mobile: slightly smaller for readability on narrow screens */
-@media (max-width: 639px) {
-  .prose-consilium {
-    font-size: 1rem; /* 16px mobile */
-    line-height: 1.65;
-  }
+  font-variant-numeric: oldstyle-nums proportional-nums;
 }
 
 .dark .prose-consilium {
@@ -153,12 +172,12 @@ body {
 .prose-consilium h4 {
   font-family: var(--font-serif);
   color: #1a2744;
-  font-weight: 700;
-  line-height: 1.3;
-  margin-top: 2.2em;
-  margin-bottom: 0.8em;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-top: 1.8em;
+  margin-bottom: 0.5em;
   position: relative;
+  font-variant-numeric: lining-nums;
 }
 
 .dark .prose-consilium h1,
@@ -168,10 +187,10 @@ body {
   color: rgba(255, 255, 255, 0.87);
 }
 
-.prose-consilium h1 { font-size: 2.25rem; }
-.prose-consilium h2 { font-size: 1.75rem; }
-.prose-consilium h3 { font-size: 1.375rem; }
-.prose-consilium h4 { font-size: 1.125rem; }
+.prose-consilium h1 { font-size: var(--step-3); }
+.prose-consilium h2 { font-size: var(--step-2); }
+.prose-consilium h3 { font-size: var(--step-1); }
+.prose-consilium h4 { font-size: var(--step-0); }
 
 /* ─── Section heading anchor links ─────────────────────────────── */
 .prose-consilium h2 .anchor-link,
@@ -181,7 +200,7 @@ body {
   top: 50%;
   transform: translateY(-50%);
   opacity: 0;
-  color: #c9a227;
+  color: var(--accent-ink);
   transition: opacity 0.15s ease;
   text-decoration: none;
   font-size: 0.85em;
@@ -198,7 +217,7 @@ body {
 .prose-consilium > p:first-of-type:not([style]):not(:has(span[style], mark[style]))::first-letter {
   font-family: var(--font-serif);
   font-size: 3.4em;
-  font-weight: 800;
+  font-weight: 600;
   color: #1a2744;
   float: left;
   line-height: 0.78;
@@ -212,25 +231,25 @@ body {
 }
 
 .prose-consilium p {
-  margin-bottom: 1.6em;
+  margin-bottom: 1em;
 }
 
 /* Links are part of the paragraph, not inline-block buttons.
    In particular a multi-word citation must be free to wrap at spaces. */
+/* Links keep the text colour and are marked by a gold underline: gold text on
+   paper is 2.3:1, far below AA, and the underline is what identifies a link. */
 .prose-consilium a {
-  color: #c9a227;
+  color: inherit;
   display: inline;
   text-decoration: underline;
-  text-decoration-color: rgba(201, 162, 39, 0.65);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-underline-offset: 0.18em;
   overflow-wrap: break-word;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 .prose-consilium a:hover {
-  color: #a8841e;
-  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
 }
 
 /* ── Glossary tooltips ──────────────────────────────────────────────────────
@@ -268,7 +287,7 @@ body {
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   border-radius: 6px;
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: 0 2px 8px rgba(13,21,38,0.12);
   padding: 0.7rem 0.85rem;
   font-size: 0.8rem;
   line-height: 1.55;
@@ -276,11 +295,9 @@ body {
 }
 
 .glossary-tooltip-term {
-  font-weight: 700;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #c9a227;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--fg);
   margin-bottom: 0.3rem;
 }
 
@@ -291,11 +308,12 @@ body {
 .glossary-tooltip-link {
   display: inline-block;
   margin-top: 0.45rem;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #c9a227;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
 }
 
 .glossary-tooltip-link:hover {
@@ -353,7 +371,6 @@ body {
   display: block;
   margin: 0 auto;
   border-radius: 2px;
-  box-shadow: 0 4px 24px rgba(26,39,68,0.10);
 }
 
 .prose-consilium .article-figure .caption {
@@ -388,7 +405,6 @@ body {
   margin: 2.5rem auto 0;
   display: block;
   border-radius: 2px;
-  box-shadow: 0 4px 24px rgba(26,39,68,0.10);
 }
 
 .prose-consilium hr {
@@ -553,7 +569,6 @@ body {
   display: block;
   margin: 0 auto;
   border-radius: 2px;
-  box-shadow: 0 4px 20px rgba(26,39,68,0.08);
 }
 
 .tiptap-editor .ProseMirror .figure-caption-input,
@@ -584,7 +599,6 @@ body {
   margin: 2rem auto;
   display: block;
   border-radius: 2px;
-  box-shadow: 0 4px 20px rgba(26,39,68,0.08);
 }
 
 .tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
@@ -595,160 +609,29 @@ body {
   pointer-events: none;
 }
 
-/* ─── Decorative elements ──────────────────────────────────────────────────── */
-.gold-divider {
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #c9a227 30%, #c9a227 70%, transparent);
-  border: none;
-  margin: 2.5rem 0;
-  opacity: 0.55;
-}
-
+/* Legacy section label, still used by pages outside the redesign: now the same as
+   .kicker (no chip, no background). */
 .category-badge {
   display: inline-block;
-  background-color: #1a2744;
-  color: #c9a227;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  padding: 0.22rem 0.65rem;
-  border-radius: 1px;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-/* ─── Keyframe animations ──────────────────────────────────────────────────── */
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position:  200% 0; }
-}
-
-@keyframes pulse-gold {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.45; }
-}
-
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Economic ticker scroll - defined here rather than inline so it is available
-   before the component hydrates (avoids React 19 style-tag timing issues). */
-@keyframes consilium-ticker {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-
-/* ─── Utility: card hover ──────────────────────────────────────────────────── */
-.card-hover {
-  transition: transform 150ms ease,
-              box-shadow 150ms ease,
-              border-color 150ms ease;
-  will-change: transform;
-}
-.card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 24px rgba(26, 39, 68, 0.12);
-}
-.card-hover:active {
-  transform: translateY(-1px);
-  transition-duration: 0.08s;
-}
-
-/* ─── Utility: btn-lift ────────────────────────────────────────────────────── */
-.btn-lift {
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-.btn-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-button-hover);
-}
-.btn-lift:active {
-  transform: translateY(0) scale(0.97);
-  box-shadow: none;
-  transition-duration: 0.08s;
-}
-
-/* ─── Section gold divider ─────────────────────────────────────────────────── */
-.section-divider {
-  height: 1px;
-  background: #c9a227;
-  opacity: 0.20;
-  border: none;
-  margin: 0;
-}
-
-/* ─── Most Read editorial number ──────────────────────────────────────────── */
-.most-read-number {
-  font-size: 3rem; /* 48px */
-  font-weight: 200;
-  font-family: var(--font-serif);
-  color: #c9a227;
-  line-height: 1;
-  min-width: 2.5rem;
-  text-align: center;
-}
-
-/* ─── Smooth image zoom container ─────────────────────────────────────────── */
-.img-zoom {
-  overflow: hidden;
-  /* isolation: isolate prevents GPU compositing artefacts (white seam) in dark mode */
-  isolation: isolate;
-}
-.img-zoom img,
-.img-zoom > div > img {
-  transition: transform 200ms ease;
-  /* will-change removed: was causing white GPU compositing seam in dark mode */
-}
-.img-zoom:hover img,
-.img-zoom:hover > div > img,
-.group:hover .img-zoom img,
-.group:hover .img-zoom > div > img {
-  transform: scale(1.03);
-}
-
-/* ─── Link underline reveal ────────────────────────────────────────────────── */
-.link-underline {
-  position: relative;
-  text-decoration: none;
-}
-.link-underline::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 100%;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.link-underline:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--accent-ink);
 }
 
 /* ─── Pull Quote ───────────────────────────────────────────────────────────── */
 .prose-consilium aside[data-type="pull-quote"],
 .prose-consilium .pull-quote {
   font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-size: var(--step-2);
   font-style: italic;
-  font-weight: 600;
-  line-height: 1.5;
+  font-weight: 400;
+  line-height: 1.25;
   color: #1a2744;
-  text-align: center;
-  border-top: 2px solid #c9a227;
-  border-bottom: 2px solid #c9a227;
-  padding: 1.5rem 2rem;
-  margin: 3rem auto;
-  max-width: 32rem;
-  letter-spacing: -0.01em;
+  border-top: 2px solid var(--accent);
+  padding: 0.75rem 0 0;
+  margin: 2.5rem 0;
+  max-width: 34rem;
 }
 
 .dark .prose-consilium aside[data-type="pull-quote"],
@@ -774,7 +657,7 @@ body {
 /* ─── Footnotes ────────────────────────────────────────────────────────────── */
 .prose-consilium sup.footnote-ref {
   font-size: 0.7em;
-  color: #c9a227;
+  color: var(--accent-ink);
   cursor: pointer;
   text-decoration: none;
   font-weight: 700;
@@ -805,7 +688,7 @@ body {
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   border-radius: 6px;
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: 0 2px 8px rgba(13,21,38,0.12);
   padding: 0.7rem 0.85rem;
   font-size: 0.8rem;
   line-height: 1.55;
@@ -813,11 +696,9 @@ body {
 }
 
 .footnote-popover-label {
-  font-weight: 700;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #c9a227;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--fg);
   margin-bottom: 0.3rem;
 }
 
@@ -829,32 +710,27 @@ body {
 .prose-consilium .footnotes-section {
   margin-top: 3.5rem;
   padding-top: 1.5rem;
-  border-top: 1px solid rgba(201,162,39,0.25);
+  border-top: 1px solid var(--rule);
 }
 
 .prose-consilium .footnotes-section h4 {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: rgba(26,39,68,0.45);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
   margin-bottom: 1rem;
   font-weight: 700;
   margin-top: 0;
 }
 
-.dark .prose-consilium .footnotes-section h4 {
-  color: rgba(232,226,212,0.40);
-}
+
 
 .prose-consilium .footnotes-section ol {
-  font-size: 0.875rem;
-  color: rgba(26,39,68,0.60);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
   line-height: 1.6;
 }
 
-.dark .prose-consilium .footnotes-section ol {
-  color: rgba(232,226,212,0.55);
-}
+
 
 .prose-consilium .footnotes-section li {
   scroll-margin-top: 6rem;
@@ -973,19 +849,15 @@ mark {
   }
 
   .print-masthead-title {
-    font-family: "Playfair Display", Georgia, serif;
+    font-family: "Source Serif 4", Georgia, serif;
     font-size: 22pt;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-weight: 600;
     color: #1a2744;
   }
 
   .print-masthead-sub {
-    font-size: 8pt;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #666;
+    font-size: 9pt;
+    color: #555;
     margin-top: 2pt;
   }
 
@@ -1062,28 +934,10 @@ mark {
   }
 }
 
-/* ─── Skeleton shimmer ─────────────────────────────────────────────────────── */
-/* @keyframes shimmer is defined once above, near the other keyframe animations */
-.skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    #ede8e0 25%,
-    #f5f1ea 50%,
-    #ede8e0 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.6s ease-in-out infinite;
-}
-
-.dark .skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    #1e2d50 25%,
-    #263566 50%,
-    #1e2d50 75%
-  );
-  background-size: 200% 100%;
-}
+/* ─── Loading placeholders ──────────────────────────────────────────────────
+   Flat blocks in the wash colour, no shimmer: a placeholder should not move
+   (DIRECTION §3, "No motion"). The class name is kept for its call sites. */
+.skeleton-shimmer { background: var(--bg-subtle); }
 
 /* Nav underline: ensure 2 px height */
 .nav-underline { height: 2px; }
@@ -1265,53 +1119,6 @@ mark {
   html { scroll-behavior: auto; }
   html, html * { transition: none !important; animation: none !important; }
 
-  /* Skeleton: freeze without shimmer */
-  .skeleton-shimmer { animation: none; background: #ede8e0; }
-  .dark .skeleton-shimmer { background: #1e2d50; }
-}
-
-/* ─── Mobile & tablet animation primitives ────────────────────────────────── */
-
-/*
- * Portal page-enter animation.
- * Applied via PortalTransition component which re-keys on pathname change,
- * causing React to remount the div and re-run the animation on every navigation.
- *
- * Outgoing: the old element is removed instantly (React unmounts it).
- * Incoming: this animation plays - opacity 0→1, translateY 8px→0 over 200ms.
- */
-@keyframes portal-enter {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.portal-page-enter {
-  animation: portal-enter 200ms ease-out both;
-}
-
-/*
- * Universal tap feedback - scale-compress on press.
- * Apply the .tap class to any interactive element that needs tactile feedback.
- * This supplements Tailwind's active: variants for cases where a global rule
- * is cleaner than per-element classes.
- */
-.tap {
-  transition: transform 100ms ease, opacity 100ms ease;
-}
-.tap:active {
-  transform: scale(0.97);
-  opacity: 0.85;
-}
-
-/* Icon buttons compress a little more */
-.tap-icon:active {
-  transform: scale(0.92);
-  opacity: 0.75;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .portal-page-enter { animation: none; }
-  .tap:active, .tap-icon:active { transform: none; }
 }
 
 /* ── Inline comment highlights (CommentHighlight TipTap decorations) ── */
@@ -1364,68 +1171,13 @@ mark {
 .prose-consilium .table-source, .prose-consilium .table-note { font-size: 0.85rem; margin: 0.4rem 0; color: var(--fg-muted); }
 .figure-centered img { width: auto; max-height: 40rem; margin-inline: auto; }
 .tiptap-editor .tableWrapper table { table-layout: auto; }
-/* ─── Entrance reveals (AnimateIn / StaggerContainer) ───────────────────────
-   CSS-only, so server-rendered content is visible at first paint without
-   waiting for JavaScript (see src/components/ui/AnimateIn.tsx). The animation
-   starts when the element renders; RevealOnScroll parks below-the-fold reveals
-   with data-reveal-state="pending" and releases them on scroll, which restarts
-   the animation. Reduced-motion readers see the content immediately. */
-@keyframes consilium-reveal-fade-up    { from { opacity: 0; transform: translateY(20px); } }
-@keyframes consilium-reveal-fade-in    { from { opacity: 0; } }
-@keyframes consilium-reveal-fade-left  { from { opacity: 0; transform: translateX(-20px); } }
-@keyframes consilium-reveal-fade-right { from { opacity: 0; transform: translateX(20px); } }
-@keyframes consilium-reveal-scale-in   { from { opacity: 0; transform: scale(0.96); } }
-
-.consilium-reveal {
-  animation-name: consilium-reveal-fade-up;
-  animation-duration: var(--reveal-duration, 0.5s);
-  animation-delay: var(--reveal-delay, 0s);
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  /* backwards, not both: once finished the animation stops applying, so the
-     wrapper never keeps a transform (which would trap position:fixed children). */
-  animation-fill-mode: backwards;
-}
-.consilium-reveal[data-reveal="fade-in"]    { animation-name: consilium-reveal-fade-in; }
-.consilium-reveal[data-reveal="fade-left"]  { animation-name: consilium-reveal-fade-left; }
-.consilium-reveal[data-reveal="fade-right"] { animation-name: consilium-reveal-fade-right; }
-.consilium-reveal[data-reveal="scale-in"]   { animation-name: consilium-reveal-scale-in; }
-.consilium-reveal[data-reveal-state="pending"] { animation: none; opacity: 0; }
-
-/* Stagger: item n starts at base + (n - 1) × step. */
-.consilium-stagger > [data-reveal-item] { --reveal-delay: calc(var(--stagger-base, 0s) + var(--stagger-i, 0) * var(--stagger-step, 0.07s)); }
-.consilium-stagger > [data-reveal-item]:nth-child(2)  { --stagger-i: 1; }
-.consilium-stagger > [data-reveal-item]:nth-child(3)  { --stagger-i: 2; }
-.consilium-stagger > [data-reveal-item]:nth-child(4)  { --stagger-i: 3; }
-.consilium-stagger > [data-reveal-item]:nth-child(5)  { --stagger-i: 4; }
-.consilium-stagger > [data-reveal-item]:nth-child(6)  { --stagger-i: 5; }
-.consilium-stagger > [data-reveal-item]:nth-child(7)  { --stagger-i: 6; }
-.consilium-stagger > [data-reveal-item]:nth-child(8)  { --stagger-i: 7; }
-.consilium-stagger > [data-reveal-item]:nth-child(9)  { --stagger-i: 8; }
-.consilium-stagger > [data-reveal-item]:nth-child(10) { --stagger-i: 9; }
-.consilium-stagger > [data-reveal-item]:nth-child(11) { --stagger-i: 10; }
-.consilium-stagger > [data-reveal-item]:nth-child(n+12) { --stagger-i: 11; }
-
-@media (prefers-reduced-motion: reduce) {
-  .consilium-reveal,
-  .consilium-reveal[data-reveal-state="pending"] {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-@media print {
-  .consilium-reveal { animation: none !important; opacity: 1 !important; transform: none !important; }
-}
-
 /* ─── Chrome micro-interactions (formerly framer-motion) ─────────────────────
    The site chrome on every page (navbar, theme toggle, tooltips, cookie banner,
    sign-up prompt) animates with CSS so framer-motion is no longer part of the
    JavaScript every page downloads. Same durations and easing as before. */
 
 /* Theme toggle: hover/tap scale and a quarter-turn icon crossfade. */
-.theme-toggle { transition: color 0.2s ease, transform 0.18s ease; }
-.theme-toggle:hover { transform: scale(1.1); }
-.theme-toggle:active { transform: scale(0.88); }
+.theme-toggle { transition: color 0.12s ease; }
 .theme-toggle-icon {
   position: absolute;
   display: flex;
@@ -1476,7 +1228,6 @@ mark {
 /* Menu button: crossfade/rotate between the open and close icons. */
 .menu-icon { position: absolute; display: flex; transition: opacity 0.15s ease, transform 0.15s ease; }
 .menu-icon[data-active="false"] { opacity: 0; transform: rotate(90deg); }
-.menu-toggle:active { transform: scale(0.9); }
 
 @media (prefers-reduced-motion: reduce) {
   .presence-fade, .presence-rise, .presence-drawer, .presence-drawer .presence-stagger,
@@ -1484,7 +1235,6 @@ mark {
     transition: none !important;
     animation: none !important;
   }
-  .theme-toggle:hover, .theme-toggle:active, .menu-toggle:active { transform: none; }
 }
 
 /* Category tab indicator: grows in under the selected tab. */
@@ -1495,30 +1245,15 @@ mark {
 .reading-progress-bar { transition: transform 0.15s ease-out; }
 
 /* Share: hover/press scale and the copied checkmark's pop-in. */
-.share-btn { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.18s ease; }
-.share-btn:hover { transform: scale(1.08); }
-.share-btn:active { transform: scale(0.9); }
-@keyframes share-icon-pop { from { opacity: 0; transform: scale(0); } 70% { transform: scale(1.12); } }
-.share-icon-pop { display: flex; animation: share-icon-pop 0.18s ease-out; }
+/* Share buttons change colour on hover; they no longer grow or shrink. */
+.share-btn { transition: color 0.12s ease, border-color 0.12s ease; }
+.share-icon-pop { display: flex; }
 
-/* Newsletter: success card and error line entrances. */
-@keyframes newsletter-success-in { from { opacity: 0; transform: translateY(10px) scale(0.94); } }
-.newsletter-success-in { animation: newsletter-success-in 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes newsletter-error-in { from { opacity: 0; transform: translateY(6px); } }
-.newsletter-error-in { animation: newsletter-error-in 0.2s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   .tab-indicator, .reading-progress-bar, .share-btn { transition: none !important; }
-  .share-btn:hover, .share-btn:active { transform: none; }
 }
 
-/* Press feedback for secondary buttons (btn-lift covers the primary ones). */
-.btn-press { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
-.btn-press:active { transform: scale(0.97); transition-duration: 0.08s; }
-
-@media (prefers-reduced-motion: reduce), print {
-  .btn-press:active { transform: none; }
-}
 
 /* ─── Equations (KaTeX) ───────────────────────────────────────────────────────
    Public markup (src/lib/math/articleMath.ts):
@@ -1611,7 +1346,7 @@ mark {
   color: var(--fg);
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 8px 24px rgba(13, 21, 38, 0.18);
   font-family: var(--font-sans);
 }
 .math-dialog-header {
@@ -1645,10 +1380,8 @@ mark {
 .math-dialog-field-head label,
 .math-dialog-preview-label {
   margin-bottom: 0.4rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--fg-muted);
 }
 .math-dialog-mode label {
@@ -1764,14 +1497,12 @@ mark {
   align-items: center;
   gap: 0.4rem;
   padding: 0.6rem 1rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 .math-dialog-secondary { color: var(--fg-muted); border: 1px solid var(--border-strong); }
-.math-dialog-secondary:hover { color: var(--color-gold); border-color: var(--color-gold); }
-.math-dialog-primary { color: var(--color-gold); background: var(--color-navy); border: 1px solid var(--color-navy); }
+.math-dialog-secondary:hover { color: var(--fg); border-color: var(--fg); }
+.math-dialog-primary { color: var(--color-cream); background: var(--color-navy); border: 1px solid var(--color-navy); }
 .math-dialog-primary:hover:not(:disabled) { background: var(--color-navy-dark); }
 .math-dialog-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 .dark .math-dialog-primary { border-color: var(--color-gold); }
@@ -1792,4 +1523,303 @@ mark {
   /* Paper cannot scroll: let a wide equation run to the margin rather than clip it. */
   .prose-consilium .math-display { overflow: visible !important; break-inside: avoid; page-break-inside: avoid; }
   .prose-consilium .katex { color: #1a1a1a !important; }
+}
+
+/* ─── Editorial system (docs/design-review/DIRECTION.md) ─────────────────────
+   One type scale, one space rhythm, colour by role. Public pages are built from
+   these classes; the editorial portal still uses its own utilities. */
+
+/* Fluid type scale (Utopia: 360→1240px, 17→19px base, ratio 1.2→1.25). */
+:root {
+  --step--2: clamp(0.7378rem, 0.7288rem + 0.0403vw, 0.7600rem);
+  --step--1: clamp(0.8854rem, 0.8590rem + 0.1174vw, 0.9500rem);
+  --step-0:  clamp(1.0625rem, 1.0114rem + 0.2273vw, 1.1875rem);
+  --step-1:  clamp(1.2750rem, 1.1893rem + 0.3807vw, 1.4844rem);
+  --step-2:  clamp(1.5300rem, 1.3969rem + 0.5918vw, 1.8555rem);
+  --step-3:  clamp(1.8360rem, 1.6383rem + 0.8788vw, 2.3193rem);
+  --step-4:  clamp(2.2032rem, 1.9185rem + 1.2654vw, 2.8992rem);
+  --step-5:  clamp(2.6438rem, 2.2429rem + 1.7820vw, 3.6240rem);
+}
+
+@layer components {
+/* Page width and gutters: one container for every public page. */
+.page-wrap {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 640px)  { .page-wrap { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) { .page-wrap { padding-inline: 2rem; } }
+.page-wrap--text { max-width: 44rem; }
+
+/* Section kicker: the section's name in gold ink, sentence case, as the
+   Economist, the FT and the Guardian set theirs (DIRECTION §0). 5.5:1 on paper. */
+.kicker {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--accent-ink);
+}
+a.kicker:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Metadata: bylines, dates, counts, captions. Sentence case, never capitals. */
+.meta {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  color: var(--fg-faint);
+}
+
+/* Headings. Hierarchy comes from size, weight and space, not colour or caps. */
+.page-title {
+  font-family: var(--font-serif);
+  font-size: var(--step-4);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.section-heading {
+  font-family: var(--font-serif);
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--fg);
+}
+.standfirst {
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  line-height: 1.35;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+
+/* A section opens with a strong rule above its heading (Butterick: a rule above
+   a heading, not below). */
+.section-open {
+  border-top: 2px solid var(--rule-strong);
+  padding-top: 0.75rem;
+}
+.page-head {
+  padding-block: 2.5rem 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 1024px) { .page-head { padding-block: 3.5rem 2rem; } }
+
+/* ── Story units (replace every card) ──────────────────────────────────────── */
+.story-headline {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--step-1);
+  line-height: 1.15;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.story-headline a { color: inherit; text-decoration: none; }
+.story-headline a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
+.story-standfirst {
+  margin-top: 0.375rem;
+  font-family: var(--font-serif);
+  font-size: var(--step-0);
+  line-height: 1.4;
+  color: var(--fg-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.story--list .story-standfirst { -webkit-line-clamp: 2; }
+.story--lead .story-headline { font-size: var(--step-4); line-height: 1.08; }
+.story--lead .story-standfirst { font-size: var(--step-1); line-height: 1.35; -webkit-line-clamp: unset; }
+.story--secondary .story-headline { font-size: var(--step-2); line-height: 1.12; }
+.story-picture { background: var(--bg-subtle); overflow: hidden; }
+
+.lead-stories { display: grid; gap: 2rem; }
+.lead-stories__side { display: grid; gap: 2rem; align-content: start; }
+.lead-stories__side > * + * { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+@media (min-width: 1024px) {
+  .lead-stories { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2.5rem; }
+  .lead-stories__side { border-left: 1px solid var(--rule); padding-left: 2.5rem; }
+  .lead-stories--text { grid-template-columns: minmax(0, 1fr); }
+  .lead-stories--text .story--lead { max-width: 52rem; }
+  .lead-stories--text .lead-stories__side {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem;
+    border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 1.5rem;
+  }
+  .lead-stories--text .lead-stories__side > * + * { border-top: 0; padding-top: 0; border-left: 1px solid var(--rule); padding-left: 2.5rem; }
+}
+
+/* Lists of stories are separated by hairlines, not boxes. */
+.story-list { list-style: none; margin: 0; padding: 0; }
+.story-list > li { padding-block: 1.25rem; border-top: 1px solid var(--rule); }
+.story-list > li:first-child { border-top: 0; padding-top: 0.5rem; }
+@media (min-width: 1024px) {
+  .story-list--columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+  .story-list--columns > li:nth-child(2) { border-top: 0; padding-top: 0.5rem; }
+}
+
+/* Most read: rank numbers carry meaning (the order), set as quiet numerals. */
+.most-read { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.most-read > li { display: flex; gap: 1rem; align-items: baseline; padding-block: 0.875rem; border-top: 1px solid var(--rule); }
+.most-read > li:first-child { border-top: 0; }
+.most-read-number {
+  font-family: var(--font-serif);
+  font-size: var(--step-2);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--fg-faint);
+  min-width: 1.5ch;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.topic-list { list-style: none; margin: 0.75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.topic-list a { font-family: var(--font-serif); font-size: var(--step-1); color: var(--fg); text-decoration: underline; text-decoration-color: var(--rule-strong); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.topic-list a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+
+/* Folio line: the front page's date and motto. */
+.folio {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+.folio-motto { font-family: var(--font-serif); font-style: italic; }
+
+/* ── Links and controls ────────────────────────────────────────────────────── */
+/* A standalone text link: ink text, gold underline. Identified by the
+   underline, so colour is never the only cue (WCAG 1.4.1). */
+.text-link {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.text-link:hover { text-decoration-thickness: 2px; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding-inline: 1.25rem;
+  font-family: var(--font-sans); font-size: var(--step--1); font-weight: 600;
+  border: 1px solid var(--fg); color: var(--fg); background: transparent;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.button:hover { background: var(--bg-subtle); }
+.button--primary { background: var(--color-navy); border-color: var(--color-navy); color: var(--color-cream); }
+.button--primary:hover { background: var(--color-navy-light); }
+.dark .button--primary { background: var(--color-cream); border-color: var(--color-cream); color: var(--color-navy); }
+.dark .button--primary:hover { background: #ffffff; }
+/* On a navy overlay the primary action is gold, as on the cookie banner. */
+.on-navy .button { color: var(--color-cream); border-color: rgb(245 240 230 / 0.4); }
+.on-navy .button:hover { background: rgb(255 255 255 / 0.06); }
+.on-navy .button--primary, .dark .on-navy .button--primary { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-navy); }
+.on-navy .button--primary:hover, .dark .on-navy .button--primary:hover { background: var(--color-gold-light); }
+
+.field {
+  min-height: 2.75rem; padding: 0.5rem 0.75rem;
+  font-family: var(--font-sans); font-size: 1rem;
+  color: var(--fg); background: var(--bg-elevated);
+  border: 1px solid var(--rule-strong);
+}
+.field::placeholder { color: var(--fg-faint); }
+.field:focus { border-color: var(--fg) !important; }
+.form-label { display: block; font-family: var(--font-sans); font-size: var(--step--1); font-weight: 600; color: var(--fg); }
+/* An error said in words beside a red rule, not a tinted box. */
+.form-error { border-left: 2px solid var(--error); padding: 0.125rem 0 0.125rem 0.875rem; font-size: var(--text-ui); color: var(--error); }
+/* Paper sign-in pages: one narrow column, a title, the form under a rule. */
+.auth-page { max-width: 24rem; margin-inline: auto; padding: 3rem 1rem 5rem; }
+@media (min-width: 640px) { .auth-page { padding-top: 4.5rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .text-link { transition: none; }
+}
+
+/* Article headline: the largest type on the page after the front-page lead. */
+.article-headline {
+  font-family: var(--font-serif);
+  font-size: var(--step-4);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--fg);
+  text-wrap: balance;
+}
+}
+
+/* ─── Editorial portal (DIRECTION §7) ────────────────────────────────────────
+   The back office of the same publication: paper, ink, hairlines, one serif for
+   titles, the sans for everything you scan. No cards, no display numerals. */
+@layer components {
+.portal-page { padding: 1.25rem 1rem 4rem; max-width: 72rem; }
+@media (min-width: 640px)  { .portal-page { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) { .portal-page { padding: 2rem 2.5rem 5rem; } }
+.portal-page--narrow { max-width: 52rem; }
+
+/* Title, one line of context, and the page's one primary action. On phones the
+   title clears the fixed menu button. */
+.portal-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1.5rem;
+  padding: 0 0 1rem 3rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 768px) { .portal-head { padding-left: 0; } }
+.portal-title {
+  font-family: var(--font-serif); font-weight: 500; font-size: var(--step-3);
+  line-height: 1.1; color: var(--fg); text-wrap: balance;
+}
+.portal-lede { margin-top: 0.375rem; font-size: var(--text-ui); line-height: 1.45; color: var(--fg-muted); max-width: 42rem; }
+.portal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+
+/* A section opens with a rule and a plain heading (the Guardian's front pages). */
+.portal-section { margin-top: 2.5rem; }
+.portal-section:first-child { margin-top: 0; }
+.portal-section-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem;
+  border-top: 1px solid var(--rule-strong); padding-top: 0.625rem; margin-bottom: 0.75rem;
+}
+.portal-heading { font-family: var(--font-serif); font-weight: 600; font-size: 1.1875rem; line-height: 1.25; color: var(--fg); }
+.portal-count { font-size: var(--text-meta); color: var(--fg-faint); font-weight: 400; margin-left: 0.5rem; font-family: var(--font-sans); }
+
+/* Figures: a number and its label, side by side, separated by space. */
+.portal-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1rem 2rem; margin: 0; }
+.portal-figure dt { font-size: var(--text-meta); color: var(--fg-muted); line-height: 1.3; }
+.portal-figure dd { margin: 0.125rem 0 0; font-size: 1.375rem; font-weight: 600; line-height: 1.2; color: var(--fg); font-variant-numeric: tabular-nums lining-nums; }
+.portal-figure a { color: inherit; text-decoration: none; }
+.portal-figure a:hover dd, a.portal-figure:hover dd { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.18em; }
+
+/* Lists and tables: rows separated by hairlines. */
+.portal-list { list-style: none; margin: 0; padding: 0; }
+.portal-list > li { padding-block: 0.75rem; border-bottom: 1px solid var(--rule); }
+.portal-list > li:first-child { padding-top: 0.25rem; }
+.portal-table { width: 100%; border-collapse: collapse; font-size: var(--text-ui); }
+.portal-table th {
+  text-align: left; font-size: var(--text-meta); font-weight: 600; color: var(--fg-muted);
+  padding: 0 1rem 0.5rem 0; border-bottom: 1px solid var(--rule-strong); white-space: nowrap;
+}
+.portal-table td { padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.portal-table th:last-child, .portal-table td:last-child { padding-right: 0; }
+.portal-row-title { font-weight: 600; color: var(--fg); text-decoration: none; }
+.portal-row-title:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.18em; }
+.portal-meta { font-size: var(--text-meta); color: var(--fg-faint); line-height: 1.35; }
+
+/* A link that is a destination, not a button. */
+.portal-link {
+  font-size: var(--text-ui); font-weight: 600; color: var(--fg);
+  text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 0.2em;
+}
+.portal-link:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+
+/* Status is a word in a colour (never colour alone: the word says it). */
+.status { font-size: var(--text-meta); font-weight: 600; white-space: nowrap; }
+.status--draft, .status--archived { color: var(--fg-faint); }
+.status--review { color: var(--warn); }
+.status--published { color: var(--ok); }
+.status--scheduled { color: var(--info); }
+.status--rejected { color: var(--error); }
+
+/* A note that needs attention: a gold rule at the left, no box. */
+.portal-note { border-left: 2px solid var(--accent); padding: 0.125rem 0 0.125rem 0.875rem; font-size: var(--text-ui); color: var(--fg); }
+.portal-alert { border-left: 2px solid var(--error); padding: 0.125rem 0 0.125rem 0.875rem; font-size: var(--text-ui); color: var(--error); }
 }
