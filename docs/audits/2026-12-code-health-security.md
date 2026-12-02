@@ -36,7 +36,10 @@ Both postinstall scripts are safe. The image-abort one no longer patches anythin
 16.4.2) and is now only a version guard. The tag-expiry clock patch is **still needed**: the bug is present in
 16.4.6 and in `16.5.0-rc.4`, published today.
 
-`typecheck` and `lint` pass. `test:unit` failed (33 of 2,488 tests, mostly 5-second timeouts under heavy machine load, not yet diagnosed); see [Checks](#checks-run-and-results). knip, jscpd, type-coverage, `npm audit` and `npm outdated` did not finish.
+`typecheck`, `lint` (1 warning) and `test:unit` (194 files, 2,488 tests) pass. The first `test:unit` run had 33
+timeouts while other sessions held the machine at load 150 to 300; a re-run at low load passed in full. `npm audit`
+reports 3 critical advisories, but none reaches code this site runs (details in [Checks](#checks-run-and-results)).
+knip finds 2 unused source files and 48 unused exports; jscpd finds 0.62% duplication.
 
 ## Assumptions
 
@@ -233,6 +236,8 @@ differences are small today.
 | L9 | Stale `vercel.json.backup` in the repository root | `diff vercel.json vercel.json.backup` (old `buildCommand`) | Delete it (git history keeps it) |
 | L10 | `scripts/backport-next-image-abort.mjs` no longer back-ports anything | its header `:1-11` | Rename to e.g. `scripts/check-next-internals.mjs` (see the postinstall section) |
 | L11 | Production `NEXTAUTH_URL` should be checked after the apex move | `src/app/api/editorial/password-reset/route.ts` builds links from `NEXTAUTH_URL`; `www` now 308s to the apex | Owner: confirm production `NEXTAUTH_URL` is `https://theconsilium.co.uk` so reset links do not take an extra redirect |
+| L12 | Six `test:integration` files need a prepared local database but are not in `DB_BACKED_SUITES`, so a plain `npm run test:integration` fails on any machine without one | `tests/integration/{analytics-display-period,auth-testing-identity,hosted-verification-lease,public-appointment-migration,testing-sessions,upgrade-migrations}.test.ts`, all `Database "consilium" does not exist` against `localhost:5433` (`scripts/lib/testDatabase.ts:13`), a port other sessions' throwaway Postgres also use | Move them into `DB_BACKED_SUITES` (or skip them with a clear message when the DB is absent) |
+| L13 | Dependency advisories, none reachable (see Checks) | `npm audit`: 3 critical, 15 high | Upgrade the in-range ones together (`npm update`), as a separate PR with a full test run |
 
 ---
 
@@ -305,9 +310,20 @@ but five deserve splitting when next touched:
 | 903 | `src/lib/membership.ts` |
 | 819 | `src/app/api/editorial/analytics/route.ts` (a route handler this size should be a lib module plus a thin route) |
 
-**Dead code and duplication.** knip and jscpd did not finish (see [Checks](#checks-run-and-results)). Known
-duplication found by reading: M6 (the two reset routes); `/api/editorial/articles/[id]/view` forwards to
-`/api/analytics/track` with a deprecation header (fine, remove when old clients are gone).
+**Dead code** (`npm run audit:dead`, knip 6.15.0, exit 1). 22 unused files, but 19 are scripts under `scripts/`
+(diagnostics, perf, brand-asset generators) run by hand, plus `prisma/seed-read-through.ts` and
+`vitest.data-api.config.ts`, which knip cannot see being used. In `src`, two are really dead:
+`src/components/ui/ArticleCardSkeleton.tsx` and `src/lib/articleStyles.ts` (`grep -rn` for either name outside
+the file itself: 0 hits). Also 48 unused exports, 33 unused exported types and 4 duplicate exports: mostly
+leftovers after refactors, safe to trim gradually. Not urgent.
+
+**Duplication** (`npm run audit:dup`, jscpd): 35 clones, 576 duplicated lines (0.62%). Low for an app this size.
+The largest is a 44-line block shared by `src/app/api/editorial/articles/[id]/feature/route.ts` and `.../pin/route.ts`;
+next are the admin ban and unban routes. Found by reading: M6 (the two reset routes);
+`/api/editorial/articles/[id]/view` forwards to `/api/analytics/track` with a deprecation header (fine, remove when
+old clients are gone).
+
+**Type coverage** (`npm run audit:types`): 98.58% (295,447 of 299,694 identifiers typed).
 
 **Tests on critical paths.** Broad. Test files mentioning each critical area (`grep -rl <term> tests | wc -l`):
 password reset 7, signup 18, login lockout/authorize 13, cron auth 3, proxy 14, scheduled publishing 20, trash
@@ -360,8 +376,41 @@ Run on `audit/code-health-security` (= `main` `b96da064` + this report), with ot
 |---|---|
 | `npm run typecheck` | **Pass** (exit 0, 589 s) |
 | `npm run lint` | **Pass**: 0 errors, 1 warning (unused `eslint-disable` at `src/app/global-error.tsx:168`) |
-| `npm run test:unit` | **Fail**: 8 of 194 files, 33 of 2,488 tests. Most failures are `Test timed out in 5000ms` (e.g. all of `tests/unit/backup-scripts.test.ts`, which spawns shell scripts; `article-list-refresh-race.test.tsx`; `calendar-drag-boundaries.test.tsx`). Four report `Turbopack build failed with 56 errors` (a build-based test). **Not yet diagnosed.** The branch contains no code change from `main`, so these also fail on `main` under the same conditions; the timeouts are consistent with the machine load, but I could not re-run in a quiet window to prove it. Re-run `npm run test:unit` when the machine is idle. |
-| `npm run test:integration`, `audit:types` (type-coverage), `audit:dead` (knip), `audit:dup` (jscpd), `npm audit`, `npm outdated` | **Not completed**: still running when the session's usage limit was reached. Logs would be in the session scratchpad; re-run them. |
+| `npm run test:unit` | **Pass**: 194 of 194 files, 2,488 of 2,488 tests, exit 0, 58 s (run at 09:56 on 2026-12-02, load average about 20). The first run, at load 150 to 300, failed 33 tests in 8 files, all `Test timed out in 5000ms` (for example `tests/unit/backup-scripts.test.ts`, which spawns shell scripts). Re-running those 10 files alone at low load: 198 of 198 pass. So the failures were the machine, not the code. This branch is `main` plus this report, so `main` behaves the same. The `Turbopack build failed with 56 errors` lines in the log are expected output: `tests/unit/next-build-font-retry.test.ts` feeds fake failing builds to the font-retry wrapper (its comment at line 8). |
+| `npm run test:integration` | **6 of 30 files fail, all for lack of a local database** (`Database "consilium" does not exist`); 18 pass, 6 skip; 218 tests pass. See L12. The real DB suites (`DB_BACKED_SUITES`) run only under `npm run test:e2e`, which another session had reserved (see Assumptions). |
+| `npm run audit:types` | 98.58% typed |
+| `npm run audit:dead` (knip) | exit 1: 22 unused files (2 in `src`), 48 unused exports, 33 unused types; see Code health |
+| `npm run audit:dup` (jscpd) | 35 clones, 576 lines, 0.62% |
+| `npm audit` | 35 advisories: 3 critical, 15 high, 15 moderate, 2 low. Analysis below |
+| `npm outdated` | 50 packages behind; 10 are major versions behind. Summary below |
+
+### `npm audit`: what is actually reachable
+
+- **`@auth/core` (critical, GHSA-7rqj-j65f-68wh email normaliser; high, GHSA-xmf8-cvqr-rfgj `getToken` throws on a
+  malformed Bearer header; moderate, GHSA-x445-f3h2-j279).** Not reachable. The flagged copy is
+  `node_modules/@auth/core` 0.34.3, installed only because `next-auth` 4.24.15 lists it as an *optional peer*
+  (`node_modules/next-auth/package.json:101-112`; `package-lock.json` marks it `"optional": true, "peer": true`).
+  next-auth v4's runtime JavaScript never imports it (only its `.d.ts` files mention it), and only the Google and
+  Credentials providers are configured (`src/lib/auth.ts:126,151`), so no email provider exists to be bypassed. The site's `getToken` is next-auth v4's own (`src/proxy.ts:4`), which already returns
+  `null` on a bad Bearer value (`node_modules/next-auth/jwt/index.js:84-90`) and is wrapped in `.catch(() => null)`
+  (`src/proxy.ts:86`). `@auth/prisma-adapter` carries its own, fixed `@auth/core` 0.41.3. **Do not apply npm's
+  suggested fix** (`next-auth@4.24.7`, a downgrade).
+- **`cross-spawn` (critical, GHSA-ghv9-86vm-4v8m)**: command injection on **Windows** batch files only. Dev tooling;
+  the site runs on Linux.
+- **High, all transitive and server-side tooling**: `undici`, `ws`, `zod`, `fast-uri`, `hono`, `mysql2`, `effect`,
+  `deepmerge-ts` (pulled in by Prisma's CLI/config and dev server, ESLint, Vite/Vitest); `brace-expansion`,
+  `browserslist`, `js-yaml`, `smol-toml`, `vite`. None of these handles visitor input in the deployed site as far
+  as I can trace. `undici` is the one worth upgrading soon, because Node's `fetch` paths may use it.
+- Fix: `npm update` within the current ranges, then a full test run, as its own PR (L13). Not done here: it changes
+  the lockfile widely, which is not a "small, low-risk" fix.
+
+### `npm outdated`
+
+50 packages behind. In-range (minor/patch) updates waiting include Prisma 7.6 → 7.10.1, TipTap 3.31 → 3.35,
+`@supabase/supabase-js`, `resend` 6.12 → 6.41, `pg`, Tailwind 4.3, Vitest 4.1.12, knip 6.50. Major versions behind:
+TypeScript 5.9 → 7.0, ESLint 9 → 10, `framer-motion` 12 → 14, `react-chartjs-2` 5 → 6, `dotenv` 16 → 18,
+`htmlparser2` 10 → 12, `jscpd` 4 → 5, `@vitest/coverage-v8` 4 → 5, `@types/node` 20 → 26. Note `eslint-config-next` is
+16.2.2 while `next` is 16.4.6; keep them aligned. Majors need their own planned upgrade; none is a security issue.
 
 
 ## What is actually good (do not touch)
@@ -388,7 +437,7 @@ Run on `audit/code-health-security` (= `main` `b96da064` + this report), with ot
 
 | PR | Branch | Finding | State |
 |---|---|---|---|
-| [Zanie567/The-Consilium#214](https://github.com/Zanie567/The-Consilium/pull/214) | `fix/last-admin-self-delete` | H1 | Draft, not merged |
+| [Zanie567/The-Consilium#214](https://github.com/Zanie567/The-Consilium/pull/214) | `fix/last-admin-self-delete` | H1 | Draft, not merged. On that branch: typecheck pass, lint pass (same 1 warning), `test:unit` 2,459/2,459 pass |
 
 No other Critical/High finding has a code fix that is both clear and low-risk: H2 needs the production check
 first. Medium findings were deliberately not turned into PRs, per the brief.
@@ -397,9 +446,11 @@ first. Medium findings were deliberately not turned into PRs, per the brief.
 
 1. Run the H2 `SELECT` (read-only). If it returns a row, treat it as Critical.
 2. Review and merge the H1 PR.
-3. Decide on M1 (sign-in throttling) and M2/M6 (hash and merge the reset flow); both are small, test-covered
+3. Do **not** run `npm audit fix` for the `next-auth` critical: it is unreachable and the suggested fix is a downgrade
+   (see Checks). Plan a separate `npm update` PR instead (L13).
+4. Decide on M1 (sign-in throttling) and M2/M6 (hash and merge the reset flow); both are small, test-covered
    changes I can make on request.
-4. M5: add `/api/latest-article` to the proxy's public list (a one-line fix) if the EconSoc feature is still wanted.
-5. Housekeeping: `git worktree list` in `~/The-Consilium/code` shows 10 worktrees registered under
+5. M5: add `/api/latest-article` to the proxy's public list (a one-line fix) if the EconSoc feature is still wanted.
+6. Housekeeping: `git worktree list` in `~/The-Consilium/code` shows 10 worktrees registered under
    `~/Projects/The-Consilium/worktrees/…` (marked prunable) while the folders are in `~/The-Consilium/worktrees/`.
    Do **not** run `git worktree prune`; run `git worktree repair <each path>` first (per `~/.claude/CLAUDE.md`).
