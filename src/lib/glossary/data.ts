@@ -7,6 +7,7 @@ import {
   type GlossaryMatcher,
   type GlossaryTermInput,
 } from './linkify'
+import { PUBLIC_PAGE_REVALIDATE_SECONDS } from '@/lib/articleQueries'
 
 /**
  * Cached glossary plumbing for the public article page.
@@ -78,12 +79,12 @@ const loadGlossarySnapshot = unstable_cache(
     return { enabled, terms, fingerprint }
   },
   ['glossary-snapshot'],
-  { tags: [GLOSSARY_CACHE_TAG], revalidate: 3600 }
+  { tags: [GLOSSARY_CACHE_TAG], revalidate: PUBLIC_PAGE_REVALIDATE_SECONDS }
 )
 
 // Most likely failure: the glossary_terms table has not been created yet. Degrade to "feature off"
 // so article pages always render, but outside the cache, so the failure is retried on the next read
-// instead of being stored for an hour.
+// instead of being stored for a day.
 function loadGlossarySnapshotSafely(): Promise<GlossarySnapshot> {
   return loadGlossarySnapshot().catch((err) => {
     console.error('[glossary] failed to load terms:', err instanceof Error ? err.message : String(err))

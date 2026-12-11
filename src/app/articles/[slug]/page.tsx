@@ -52,7 +52,7 @@ interface Props {
 // is never cached (retryable error page; a failed background refresh keeps the last good copy).
 // A slug's 404 (unpublished, trashed, unknown) is cached and expired the same way, and a retired
 // address's redirect is cached like a page. Pinned by tests/unit/public-page-caching.test.ts.
-export const revalidate = 3600
+export const revalidate = 86400
 export function generateStaticParams() {
   return []
 }

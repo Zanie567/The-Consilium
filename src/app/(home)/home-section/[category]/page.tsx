@@ -9,7 +9,7 @@ import { normaliseSearchText } from '@/lib/searchText'
 // section-shaped empty state, as before, and is cached like any other view.
 // This route must not read searchParams, the session or cookies (see HomeView).
 // Pinned by tests/unit/public-page-caching.test.ts.
-export const revalidate = 3600
+export const revalidate = 86400
 export function generateStaticParams() {
   return []
 }

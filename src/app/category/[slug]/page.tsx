@@ -22,7 +22,7 @@ interface Props {
 // cached: the first render shows the retryable error page, and a failed background refresh keeps
 // serving the last good copy. An unknown slug's 404 is cached too, and is expired the same way when
 // the slug is published. Pinned by tests/unit/public-page-caching.test.ts.
-export const revalidate = 3600
+export const revalidate = 86400
 export function generateStaticParams() {
   return []
 }
