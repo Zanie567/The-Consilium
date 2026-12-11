@@ -140,6 +140,16 @@ Use `dangerously-delete` here rather than `vercel cache invalidate`: `invalidate
 
 A browser that has already loaded the image may keep its own copy, which neither step can reach.
 
+## After editing the database directly
+
+Public pages are cached for up to a day. Changes made through the site refresh them at once, but a change made straight in Supabase (SQL editor, table editor, a script) does not. To show it now:
+
+```bash
+vercel cache purge --project the-consilium --scope zanie567s-projects
+```
+
+This empties all of the project's caches, optimised images included, so those are generated again and count towards the image optimisation limit. Run it after a batch of edits, not after each one. (Vercel notes that on some plans, purging a shared cache also clears other projects in the team.)
+
 ---
 
 ## Available scripts
