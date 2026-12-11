@@ -137,9 +137,23 @@ const nextConfig: NextConfig = {
           destination: `${prefix}/home-section/:category`,
         },
         { source: '/', destination: `${prefix}/home-section/_` },
+        // /archive and /author/<slug> are cached too, one copy per path. Their filtered views depend
+        // on the query string, so those requests go to per-request routes instead.
         ...(prefix
-          ? ['/articles/:slug', '/category/:slug', '/tag/:slug'].map((source) => ({ source, destination: `${prefix}${source}` }))
-          : []),
+          ? ['/articles/:slug', '/category/:slug', '/tag/:slug', '/team', '/archive', '/author/:slug']
+              .map((source) => ({ source, destination: `${prefix}${source}` }))
+          : [
+              ...['q', 'category', 'page', 'tag'].map((key) => ({
+                source: '/archive',
+                has: [{ type: 'query' as const, key }],
+                destination: '/archive/filtered',
+              })),
+              {
+                source: '/author/:slug',
+                has: [{ type: 'query' as const, key: 'category' }],
+                destination: '/author/:slug/filtered',
+              },
+            ]),
       ],
     }
   },

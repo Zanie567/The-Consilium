@@ -1,11 +1,19 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { AnimateIn, StaggerContainer, StaggerItem } from '@/components/ui/AnimateIn'
 import { TeamMemberCard } from '@/components/team/TeamMemberCard'
 import { buildTeamMasthead } from '@/lib/teamHierarchy'
 import { canonicalAlternates } from '@/lib/seo'
 import { loadPublicTeam } from '@/lib/publicTeam'
 
-export const dynamic = 'force-dynamic'
+// Served from the CDN (ISR): one copy for every visitor, rendered on the first request and expired
+// at once by revalidateArticleLists() when a card, member or published article changes. The optional
+// catch-all is what keeps it from being rendered at build time (preview and CI builds have no
+// database) while the address stays /team. Nothing here may depend on who is asking.
+export const revalidate = 86400
+export function generateStaticParams() {
+  return []
+}
 
 export const metadata: Metadata = {
   title: 'Our Team',
@@ -14,7 +22,9 @@ export const metadata: Metadata = {
 }
 
 
-export default async function TeamPage() {
+export default async function TeamPage({ params }: { params: Promise<{ view?: string[] }> }) {
+  // The testing-dynamic twin has no segment, so there are no params to read there.
+  if ((await params)?.view) notFound()
   const members = await loadPublicTeam()
   // Trusted public placement/title decides prominence; account permissions do not.
   const sections = buildTeamMasthead(members)
