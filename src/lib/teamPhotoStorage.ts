@@ -38,7 +38,7 @@ export async function uploadTeamPhoto(
   const path = `${userId}/team-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${EXTENSION[mimeType] ?? 'img'}`
   const { error } = await supabase.storage
     .from(BUCKET)
-    .upload(path, bytes, { contentType: mimeType, upsert: false })
+    .upload(path, bytes, { contentType: mimeType, cacheControl: '31536000', upsert: false })
   if (error) throw new Error(`Photo upload failed: ${error.message}`)
 
   return { url: supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, path }

@@ -65,6 +65,15 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   images: {
     dangerouslyAllowLocalIP: localStorage !== null,
+    // Vercel bills a transformation and a cache write for every new variant AND every time a
+    // cached one expires. Uploads never overwrite a file (each gets a new name), so an optimised
+    // copy can be kept for 31 days instead of the 4 hour default. To drop a cached copy sooner:
+    // `vercel cache invalidate --srcimg <url>`.
+    minimumCacheTTL: 2678400,
+    // Every width listed here is another variant each picture can be billed for. These nine cover
+    // the layouts: small ones for thumbnails and avatars, large ones for cards and banners.
+    deviceSizes: [640, 828, 1200, 1920, 2560],
+    imageSizes: [64, 128, 256, 384],
     // Restrict server-side image fetches to Supabase Storage (where uploads live)
     // instead of any https host, closing the /_next/image SSRF + optimizer-DoS
     // surface. If cover images are ever served from another host, add it here.
@@ -72,7 +81,7 @@ const nextConfig: NextConfig = {
     // sync with the image hosts editors actually use for cover images and in-body
     // figures — a host NOT listed here returns 400 from the optimizer and the
     // image silently fails to render. Current usage (verified against the live DB):
-    //   *.supabase.co            — uploaded cover/figure images (Supabase Storage)
+    //   *.supabase.co            — uploaded cover/figure images (public Storage buckets only)
     //   images.unsplash.com      — externally-sourced cover/figure images
     //   lh3.googleusercontent.com — Google OAuth profile avatars
     // If an editor needs a new external host, add it here (a specific hostname,
@@ -80,7 +89,7 @@ const nextConfig: NextConfig = {
     // (The same hosts are listed in src/lib/coverImageSource.ts, which decides in the browser
     // whether a cover may go through the optimiser; a unit test keeps the two lists equal.)
     remotePatterns: [
-      { protocol: 'https', hostname: '*.supabase.co' },
+      { protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
       ...(localStorage

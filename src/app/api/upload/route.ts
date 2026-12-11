@@ -196,7 +196,7 @@ async function POSTHandler(request: NextRequest) {
     }
     const { error: uploadError } = await supabase.storage
       .from(bucketParam)
-      .upload(filename, buffer, { contentType: detectedType, upsert: false })
+      .upload(filename, buffer, { contentType: detectedType, cacheControl: '31536000', upsert: false })
 
     if (uploadError) {
       console.error('[upload] Supabase error:', uploadError)

@@ -44,6 +44,14 @@ export function isOptimisedImageHost(hostname: string): boolean {
   return OPTIMISED_IMAGE_HOSTS.some((pattern) => hostMatches(host, pattern))
 }
 
+/** The only part of a Supabase project the optimiser may fetch from, as in next.config.ts. */
+const SUPABASE_PUBLIC_PATH = '/storage/v1/object/public/'
+
+function mayOptimise(url: URL): boolean {
+  if (!isOptimisedImageHost(url.hostname)) return false
+  return !url.hostname.endsWith('.supabase.co') || url.pathname.startsWith(SUPABASE_PUBLIC_PATH)
+}
+
 export function coverImageSource(value: string | null | undefined): CoverImageSource {
   const src = typeof value === 'string' ? value.trim() : ''
   if (!src) return { kind: 'none' }
@@ -62,7 +70,7 @@ export function coverImageSource(value: string | null | undefined): CoverImageSo
   }
   if (url.username || url.password) return { kind: 'invalid' }
   if (url.protocol === 'https:') {
-    return isOptimisedImageHost(url.hostname) ? { kind: 'optimised', src } : { kind: 'direct', src }
+    return mayOptimise(url) ? { kind: 'optimised', src } : { kind: 'direct', src }
   }
   // Plain http is what the local storage emulator serves in tests. In production the
   // Content-Security-Policy refuses it, which lands on the same fallback as any failed load.
