@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { VercelAnalytics } from '../../src/components/ui/VercelAnalytics'
 import { scrubAnalyticsUrl } from '../../src/lib/scrubAnalyticsUrl'
 
 const SITE = 'https://www.theconsilium.co.uk'
@@ -26,5 +27,25 @@ describe('scrubAnalyticsUrl', () => {
 
   it('leaves a plain page address unchanged', () => {
     expect(scrubAnalyticsUrl(`${SITE}/articles/a`)).toBe(`${SITE}/articles/a`)
+  })
+})
+
+describe('VercelAnalytics page views', () => {
+  it('sends a /reset-password?token=... page view without the token', () => {
+    const { beforeSend } = VercelAnalytics().props
+
+    expect(beforeSend?.({ type: 'pageview', url: `${SITE}/reset-password?token=secret` })).toEqual({
+      type: 'pageview',
+      url: `${SITE}/reset-password`,
+    })
+  })
+
+  it('drops sign-in codes and search terms', () => {
+    const { beforeSend } = VercelAnalytics().props
+
+    expect(beforeSend?.({ type: 'pageview', url: `${SITE}/search?q=private&code=secret` })).toEqual({
+      type: 'pageview',
+      url: `${SITE}/search`,
+    })
   })
 })
