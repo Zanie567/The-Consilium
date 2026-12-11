@@ -28,7 +28,8 @@ vi.mock('@/components/ui/AnimateIn', () => ({
   AnimateIn: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }))
 
-import AuthorPage, { generateMetadata } from '@/app/author/[slug]/page'
+import { generateMetadata } from '@/app/author/[slug]/page'
+import { AuthorView } from '@/components/author/AuthorView'
 
 const CARD_PHOTO = 'https://proj.supabase.co/storage/v1/object/public/avatars/u1/team.jpg'
 const ACCOUNT_PHOTO = 'https://proj.supabase.co/storage/v1/object/public/avatars/u1/account.jpg'
@@ -114,7 +115,7 @@ describe('/author/[slug] page', () => {
 
   it('shows the team card photo and description, keeping name and title', async () => {
     prismaMock.user.findUnique.mockResolvedValueOnce(row())
-    render(await AuthorPage(props('alexander-escala')))
+    render(await AuthorView({ slug: 'alexander-escala' }))
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Alexander J. Escala')
     expect(screen.getByText('Editor-in-Chief')).toBeTruthy()
@@ -127,14 +128,14 @@ describe('/author/[slug] page', () => {
 
   it('resolves the same profile through the account-id URL', async () => {
     prismaMock.user.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce(row())
-    render(await AuthorPage(props('u1')))
+    render(await AuthorView({ slug: 'u1' }))
     expect(prismaMock.user.findUnique.mock.calls[1][0].where).toEqual({ id: 'u1' })
     expect(screen.getByText('The fuller Meet the Team description.')).toBeTruthy()
   })
 
   it('shows initials and the account bio for a hidden card', async () => {
     prismaMock.user.findUnique.mockResolvedValueOnce(row({ teamProfile: card({ isActive: false, bio: 'Hidden text.' }) }))
-    render(await AuthorPage(props('alexander-escala')))
+    render(await AuthorView({ slug: 'alexander-escala' }))
     expect(screen.queryByText('Hidden text.')).toBeNull()
     expect(screen.getByText('Short account bio.')).toBeTruthy()
     expect(screen.queryByRole('img')).toBeNull()
@@ -146,11 +147,11 @@ describe('/author/[slug] page', () => {
       .mockResolvedValueOnce(row())
       .mockResolvedValueOnce(row({ teamProfile: card({ bio: 'Updated description.', image: null }) }))
 
-    render(await AuthorPage(props('alexander-escala')))
+    render(await AuthorView({ slug: 'alexander-escala' }))
     expect(screen.getByText('The fuller Meet the Team description.')).toBeTruthy()
     cleanup()
 
-    render(await AuthorPage(props('alexander-escala')))
+    render(await AuthorView({ slug: 'alexander-escala' }))
     expect(screen.getByText('Updated description.')).toBeTruthy()
     expect(screen.getByText('AE')).toBeTruthy()
   })

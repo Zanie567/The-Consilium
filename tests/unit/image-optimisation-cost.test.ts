@@ -55,7 +55,7 @@ describe('uploads', () => {
 describe('sizes', () => {
   // A `fill` image without `sizes` is treated as full screen width and downloads 640px or more.
   it.each([
-    'src/app/author/[slug]/page.tsx',
+    'src/components/author/AuthorView.tsx',
     'src/app/tag/[slug]/page.tsx',
     'src/app/articles/[slug]/page.tsx',
     'src/app/search/page.tsx',

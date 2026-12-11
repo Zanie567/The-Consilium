@@ -4,6 +4,7 @@ import { ADMIN_ONLY } from '@/lib/rbac'
 import { withTestingAudit } from '@/lib/testingAudit'
 import { reorderCards } from '@/lib/teamCards'
 import { readJsonObject, teamCardErrorResponse } from '@/lib/teamCardRoutes'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 // POST { ids: string[] }: the given cards take the order of the list. Administrators only.
 async function POSTHandler(request: Request) {
@@ -18,4 +19,4 @@ async function POSTHandler(request: Request) {
   }
 }
 
-export const POST = withTestingAudit(POSTHandler)
+export const POST = withTestingAudit(refreshingPublicPages(POSTHandler))

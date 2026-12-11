@@ -5,6 +5,7 @@ import { getVerifiedSessionUser } from '@/lib/auth'
 import { ADMIN_ONLY } from '@/lib/rbac'
 import { createCard } from '@/lib/teamCards'
 import { readJsonObject, teamCardErrorResponse } from '@/lib/teamCardRoutes'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 export async function GET() {
   try {
@@ -47,4 +48,4 @@ async function POSTHandler(request: NextRequest) {
   }
 }
 
-export const POST = withTestingAudit(POSTHandler)
+export const POST = withTestingAudit(refreshingPublicPages(POSTHandler))

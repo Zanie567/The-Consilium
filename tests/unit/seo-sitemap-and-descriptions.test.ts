@@ -145,7 +145,7 @@ describe('sitemap.xml: only intended, public, canonical URLs', () => {
     })
     for (const url of authorUrls) {
       const segment = url.slice(`${SITE_URL}/author/`.length)
-      const meta = await authorMetadata({ params: Promise.resolve({ slug: segment }), searchParams: Promise.resolve({}) })
+      const meta = await authorMetadata({ params: Promise.resolve({ slug: segment }) })
       expect(`${SITE_URL}${meta.alternates?.canonical}`).toBe(url)
     }
     expect(authorUrls).toHaveLength(2)

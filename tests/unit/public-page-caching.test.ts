@@ -22,9 +22,18 @@ const CACHED_ROUTES = [
   'src/app/articles/[slug]/page.tsx',
   'src/app/category/[slug]/page.tsx',
   'src/app/tag/[slug]/page.tsx',
+  'src/app/team/[[...view]]/page.tsx',
+  'src/app/archive/[[...view]]/page.tsx',
+  'src/app/author/[slug]/page.tsx',
 ]
 // Everything rendered into the cached pages that is not a client component.
-const CACHED_SERVER_CODE = [...CACHED_ROUTES, 'src/components/home/HomeView.tsx', 'src/lib/publicPageData.ts']
+const CACHED_SERVER_CODE = [
+  ...CACHED_ROUTES,
+  'src/components/home/HomeView.tsx',
+  'src/components/archive/ArchiveView.tsx',
+  'src/components/author/AuthorView.tsx',
+  'src/lib/publicPageData.ts',
+]
 
 describe('CDN-cached public pages', () => {
   it.each(CACHED_ROUTES)('%s is ISR with the shared lifetime, rendered on demand (never at build time)', (path) => {
@@ -46,10 +55,12 @@ describe('CDN-cached public pages', () => {
   })
 
   it('data caches inside the cached pages live at least as long as the page', () => {
-    expect(PUBLIC_PAGE_REVALIDATE_SECONDS).toBeGreaterThanOrEqual(3600)
+    // One day: editorial changes expire pages at once, so the timer is only a fallback.
+    expect(PUBLIC_PAGE_REVALIDATE_SECONDS).toBe(86_400)
     // The footer is in every page; a shorter cache there would shorten every page's lifetime.
     expect(PUBLICATION_LINKEDIN_REVALIDATE_SECONDS).toBeGreaterThanOrEqual(PUBLIC_PAGE_REVALIDATE_SECONDS)
-    expect(code('src/lib/glossary/data.ts')).toMatch(/tags: \[GLOSSARY_CACHE_TAG\], revalidate: 3600 \}/)
+    expect(code('src/lib/glossary/data.ts')).toMatch(/tags: \[GLOSSARY_CACHE_TAG\], revalidate: PUBLIC_PAGE_REVALIDATE_SECONDS \}/)
+    expect(code('src/components/archive/ArchiveView.tsx')).toMatch(/revalidate: PUBLIC_PAGE_REVALIDATE_SECONDS/)
     expect(code('src/app/category/[slug]/page.tsx')).toMatch(/revalidate: PUBLIC_PAGE_REVALIDATE_SECONDS, tags: \[ARTICLES_CACHE_TAG\]/)
     expect(code('src/components/home/HomeView.tsx')).toMatch(/PUBLIC_LIST_CACHE = \{ revalidate: PUBLIC_PAGE_REVALIDATE_SECONDS, tags: \[ARTICLES_CACHE_TAG\] \}/)
   })
@@ -59,6 +70,10 @@ describe('CDN-cached public pages', () => {
     expect(code('src/app/tag/[slug]/page.tsx')).not.toMatch(/\.catch\(/)
     expect(code('src/components/home/HomeView.tsx')).not.toMatch(/\.catch\(\(\) => (\[\]|null)\)/)
     expect(code('src/components/home/HomeView.tsx')).not.toMatch(/catch \{\s*return null/)
+    // An author outage used to read as "no such author" and 404.
+    expect(code('src/components/author/AuthorView.tsx')).not.toMatch(/\.catch\(|catch \{/)
+    // The archive may show its "couldn't load" notice per request, never in a cached copy.
+    expect(code('src/app/archive/[[...view]]/page.tsx')).toMatch(/<ArchiveView[^>]*\bcached\b/)
   })
 
   it('reader-specific controls get the viewer from the client session, not from the page', () => {
@@ -94,10 +109,13 @@ describe('homepage routing (next.config.ts rewrites)', () => {
     const config = await nextConfig.rewrites!()
     const rules = Array.isArray(config) ? config : config.beforeFiles ?? []
     for (const rule of rules) {
-      if (rule.source !== parsed.pathname) continue
+      const pattern = new RegExp(`^${rule.source.replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`)
+      const path = pattern.exec(parsed.pathname)
+      if (!path) continue
       const params = matchHas({ headers: {} } as never, query, rule.has, rule.missing)
       if (!params) continue
-      return rule.destination.replace(/:(\w+)/g, (_, key: string) => encodeURIComponent(String(params[key])))
+      const all: Record<string, unknown> = { ...path.groups, ...params }
+      return rule.destination.replace(/:(\w+)/g, (_, key: string) => encodeURIComponent(String(all[key])))
     }
     return null
   }
@@ -112,7 +130,7 @@ describe('homepage routing (next.config.ts rewrites)', () => {
   })
 
   it('leaves every other address alone', async () => {
-    for (const url of ['/articles/x', '/category/news', '/archive?category=news', '/about']) {
+    for (const url of ['/articles/x', '/category/news', '/about', '/team']) {
       expect(await rewrittenTo(url), url).toBeNull()
     }
     // Next's own matcher agrees for paths it can evaluate (no captured parameter involved).
@@ -121,6 +139,23 @@ describe('homepage routing (next.config.ts rewrites)', () => {
       expect(res.headers.get('x-middleware-rewrite'), url).toBeNull()
     }
   })
+
+  it.each([
+    ['/archive?q=inflation', '/archive/filtered'],
+    ['/archive?category=news', '/archive/filtered'],
+    ['/archive?page=2', '/archive/filtered'],
+    ['/archive?tag=trade&tag=tax', '/archive/filtered'],
+    ['/author/jane?category=news', '/author/jane/filtered'],
+  ])('%s is rendered per request by %s', async (url, target) => {
+    expect(await rewrittenTo(url)).toBe(target)
+  })
+
+  it.each(['/archive', '/archive?q=', '/archive?utm_source=x', '/author/jane', '/author/jane?utm_source=x'])(
+    '%s is served by the cached page',
+    async (url) => {
+      expect(await rewrittenTo(url)).toBeNull()
+    },
+  )
 
   it('the "All" view segment can never be a category slug', () => {
     expect(code('src/components/home/HomeView.tsx')).toMatch(/export const ALL_VIEW_SEGMENT = '_'/)
@@ -138,9 +173,17 @@ describe('testing workspace', () => {
       expect(rules.map((r) => [r.source, r.destination])).toEqual([
         ['/', '/testing-dynamic/home-section/:category'],
         ['/', '/testing-dynamic/home-section/_'],
+        ['/archive', '/testing-dynamic/archive/filtered'],
+        ['/archive', '/testing-dynamic/archive/filtered'],
+        ['/archive', '/testing-dynamic/archive/filtered'],
+        ['/archive', '/testing-dynamic/archive/filtered'],
+        ['/author/:slug', '/testing-dynamic/author/:slug/filtered'],
         ['/articles/:slug', '/testing-dynamic/articles/:slug'],
         ['/category/:slug', '/testing-dynamic/category/:slug'],
         ['/tag/:slug', '/testing-dynamic/tag/:slug'],
+        ['/team', '/testing-dynamic/team'],
+        ['/archive', '/testing-dynamic/archive'],
+        ['/author/:slug', '/testing-dynamic/author/:slug'],
       ])
     } finally {
       if (previous === undefined) delete process.env.TESTING_MODE_ENABLED
@@ -152,6 +195,42 @@ describe('testing workspace', () => {
     expect(rules.every((r) => !r.destination.startsWith('/testing-dynamic'))).toBe(true)
   })
 
+  it('a filtered view and its unfiltered page are different routes in testing mode too', async () => {
+    // Both of them rewriting to ONE route made Next's client router keep the old page when a filter
+    // was clicked (the rewritten query is empty, so the page segment looked unchanged). The real
+    // site never had this; the browser suite (wf-public-controls) caught it in testing mode.
+    const previous = process.env.TESTING_MODE_ENABLED
+    process.env.TESTING_MODE_ENABLED = '1'
+    try {
+      const config = await nextConfig.rewrites!()
+      const rules = Array.isArray(config) ? config : config.beforeFiles ?? []
+      const route = (path: string, query: Record<string, string>) => {
+        for (const rule of rules) {
+          const match = new RegExp(`^${rule.source.replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`).exec(path)
+          if (!match) continue
+          const params = matchHas({ headers: {} } as never, query, rule.has, rule.missing)
+          if (!params) continue
+          const all: Record<string, unknown> = { ...match.groups, ...params }
+          return rule.destination.replace(/:(\w+)/g, (_, key: string) => String(all[key]))
+        }
+        return null
+      }
+      for (const [path, query] of [
+        ['/archive', { q: 'x' }], ['/archive', { category: 'news' }], ['/archive', { page: '2' }], ['/archive', { tag: 'trade' }],
+        ['/author/jane', { category: 'news' }],
+      ] as const) {
+        const filtered = route(path, query)
+        const plain = route(path, {})
+        expect(filtered, `${path} ${JSON.stringify(query)}`).not.toBeNull()
+        expect(plain, path).not.toBeNull()
+        expect(filtered, `${path} must not share a route with its filtered view`).not.toBe(plain)
+      }
+    } finally {
+      if (previous === undefined) delete process.env.TESTING_MODE_ENABLED
+      else process.env.TESTING_MODE_ENABLED = previous
+    }
+  })
+
   it('the twins are per request, re-export the production page code, and 404 outside testing mode', () => {
     const layout = code('src/app/testing-dynamic/layout.tsx')
     expect(layout).toMatch(/export const dynamic = 'force-dynamic'/)
@@ -159,6 +238,12 @@ describe('testing workspace', () => {
     expect(code('src/app/testing-dynamic/articles/[slug]/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/articles/[slug]/page'")
     expect(code('src/app/testing-dynamic/category/[slug]/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/category/[slug]/page'")
     expect(code('src/app/testing-dynamic/tag/[slug]/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/tag/[slug]/page'")
+    expect(code('src/app/testing-dynamic/team/page.tsx').trim()).toBe("export { default, metadata } from '@/app/team/[[...view]]/page'")
+    // These two re-export the per-request pages, which handle the filtered and unfiltered views alike.
+    expect(code('src/app/testing-dynamic/archive/page.tsx').trim()).toBe("export { default, metadata } from '@/app/archive/[[...view]]/page'")
+    expect(code('src/app/testing-dynamic/archive/filtered/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/archive/filtered/page'")
+    expect(code('src/app/testing-dynamic/author/[slug]/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/author/[slug]/page'")
+    expect(code('src/app/testing-dynamic/author/[slug]/filtered/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/author/[slug]/filtered/page'")
     expect(code('src/app/testing-dynamic/home-section/[category]/page.tsx').trim()).toBe("export { default, metadata } from '@/app/(home)/home-section/[category]/page'")
   })
 

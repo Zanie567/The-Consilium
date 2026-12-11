@@ -4,6 +4,7 @@ import { ADMIN_ONLY } from '@/lib/rbac'
 import { MembershipError, inviteMember, listMembers } from '@/lib/membership'
 import { memberInvitedEmail, roleChangedEmail, sendEmail } from '@/lib/email'
 import { prisma } from '@/lib/prisma'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 // Admin-only. The caller's role is re-read from the database by
 // getVerifiedSessionUser; a role in the request body is only ever a value being
@@ -17,7 +18,7 @@ export async function GET() {
   return NextResponse.json(await listMembers())
 }
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
   const admin = await getVerifiedSessionUser(ADMIN_ONLY)
   if (!admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
@@ -61,3 +62,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'The invitation could not be saved.' }, { status: 500 })
   }
 }
+
+export const POST = refreshingPublicPages(POSTHandler)

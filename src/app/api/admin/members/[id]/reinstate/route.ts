@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getVerifiedSessionUser } from '@/lib/auth'
 import { ADMIN_ONLY } from '@/lib/rbac'
 import { MembershipError, reinstateMember } from '@/lib/membership'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 interface Ctx {
   params: Promise<{ id: string }>
 }
 
 /** POST /api/admin/members/:id/reinstate  { role }: re-open a revoked member. */
-export async function POST(request: NextRequest, { params }: Ctx) {
+async function POSTHandler(request: NextRequest, { params }: Ctx) {
   const admin = await getVerifiedSessionUser(ADMIN_ONLY)
   if (!admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
@@ -25,3 +26,5 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     return NextResponse.json({ error: 'The member could not be reinstated.' }, { status: 500 })
   }
 }
+
+export const POST = refreshingPublicPages(POSTHandler)

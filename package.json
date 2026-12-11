@@ -21,6 +21,7 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "bash scripts/run-e2e.sh",
+    "test:cached-pages": "bash scripts/test-cached-pages.sh",
     "test:audit": "bash scripts/run-audit.sh",
     "test:setup-db": "bash scripts/setup-test-db.sh",
     "db:dedupe": "ts-node -P tsconfig.seed.json prisma/dedupe-articles.ts",

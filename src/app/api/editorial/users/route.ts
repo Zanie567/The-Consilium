@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import { ADMIN_ONLY, EDITORIAL_MANAGEMENT_ROLES, isRole } from '@/lib/rbac'
 import { MembershipError, setMemberRole, normalizeEmail } from '@/lib/membership'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 export async function GET() {
   const caller = await getVerifiedSessionUser(EDITORIAL_MANAGEMENT_ROLES)
@@ -92,4 +93,4 @@ async function POSTHandler(req: Request) {
   return NextResponse.json(user, { status: 201 })
 }
 
-export const POST = withTestingAudit(POSTHandler)
+export const POST = withTestingAudit(refreshingPublicPages(POSTHandler))

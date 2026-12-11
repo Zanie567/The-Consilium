@@ -5,6 +5,7 @@ import { TAG_MANAGE_ROLES } from '@/lib/rbac'
 import { withTestingAudit } from '@/lib/testingAudit'
 import { addTagAlias } from '@/lib/tags/manage'
 import { invalidBody, readJsonObject, tagRouteError } from '@/lib/tags/api'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 /** POST { name }: another name that finds this tag. Tag managers only. */
 async function POSTHandler(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -20,4 +21,4 @@ async function POSTHandler(request: Request, { params }: { params: Promise<{ id:
   }
 }
 
-export const POST = withTestingAudit(POSTHandler)
+export const POST = withTestingAudit(refreshingPublicPages(POSTHandler))

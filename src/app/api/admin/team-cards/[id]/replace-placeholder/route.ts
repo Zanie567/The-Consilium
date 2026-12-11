@@ -4,6 +4,7 @@ import { ADMIN_ONLY } from '@/lib/rbac'
 import { withTestingAudit } from '@/lib/testingAudit'
 import { replacePlaceholderWithCard } from '@/lib/teamCards'
 import { readJsonObject, teamCardErrorResponse } from '@/lib/teamCardRoutes'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 interface Props {
   params: Promise<{ id: string }>
@@ -31,4 +32,4 @@ async function POSTHandler(request: Request, { params }: Props) {
   }
 }
 
-export const POST = withTestingAudit(POSTHandler)
+export const POST = withTestingAudit(refreshingPublicPages(POSTHandler))

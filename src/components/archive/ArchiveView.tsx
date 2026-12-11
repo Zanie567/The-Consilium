@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
-import { ARTICLES_CACHE_TAG, ARTICLES_REVALIDATE_SECONDS } from '@/lib/articleQueries'
+import { ARTICLES_CACHE_TAG, PUBLIC_PAGE_REVALIDATE_SECONDS } from '@/lib/articleQueries'
 import { findPublicTopics } from '@/lib/publicArticleReads'
 import { unstable_cache } from 'next/cache'
 import { discoveryWhere, DISCOVERY_ARTICLE_SELECT } from '@/lib/discoveryQueries'
@@ -11,44 +11,27 @@ import {
   ARCHIVE_PAGE_SIZE,
   buildArchiveHref,
   clampPage,
-  normaliseCategorySlug,
-  normaliseTagSlugs,
-  normaliseSearchTerm,
   pageOffset,
-  parsePageParam,
   totalPageCount,
-  type SearchParamValue,
 } from '@/lib/archivePagination'
 import { canonicalAlternates } from '@/lib/seo'
 import { groupByMonth } from '@/lib/archiveGroups'
 import { hasDisplayableCover } from '@/lib/coverImageSource'
 import { ArchiveFilters } from '@/components/archive/ArchiveFilters'
 import { ArchiveLead, ArchiveRow } from '@/components/archive/ArchiveArticle'
-import './archive.css'
+import '@/app/archive/archive.css'
 
 /** Below this many results the first page is too short to give one article a feature slot. */
 const LEAD_MIN_ARTICLES = 4
 
-interface Props {
-  // Each value is `string | string[] | undefined`, because Next resolves a
-  // repeated query parameter (`?q=a&q=b`) to an array. Declaring these as plain
-  // strings is what previously let an array reach Prisma, where it threw and
-  // turned a crafted URL into a 500.
-  searchParams: Promise<{
-    q?: SearchParamValue
-    category?: SearchParamValue
-    page?: SearchParamValue
-    tag?: SearchParamValue
-  }>
+export interface ArchiveQuery {
+  q?: string
+  categorySlug?: string
+  tags: string[]
+  page: number
 }
 
-export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const params = await searchParams
-  const q = normaliseSearchTerm(params.q)
-  const categorySlug = normaliseCategorySlug(params.category)
-  const page = parsePageParam(params.page)
-  const tags = normaliseTagSlugs(params.tag)
-
+export function archiveMetadata({ q, categorySlug, tags, page }: ArchiveQuery): Metadata {
   return {
     title: page > 1 ? `Archive — Page ${page}` : 'Archive',
     description: 'Browse all published articles from The Consilium.',
@@ -67,7 +50,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 // archive and read as "we have published nothing", which is why the count's
 // original catch was removed; letting the error escape instead produced a 500,
 // breaking the degrade-to-HTTP-200 contract documented in src/lib/prisma.ts.
-// A null lets the page say plainly that it could not load.
+// A null lets the page say plainly that it could not load. A copy that is about
+// to be cached must not: see `cached` on ArchiveView.
 async function getArticleCount(q?: string, categorySlug?: string, tags: string[] = []): Promise<number | null> {
   try {
     return await prisma.article.count({ where: discoveryWhere(q, categorySlug, tags) })
@@ -102,25 +86,35 @@ async function getCategories() {
   try {
     return await prisma.category.findMany({ orderBy: { name: 'asc' } })
   } catch {
-    return []
+    return null
   }
 }
 
-const getTopics = unstable_cache(() => findPublicTopics(prisma), ['discovery-topics'], { tags: [ARTICLES_CACHE_TAG], revalidate: ARTICLES_REVALIDATE_SECONDS })
+const getTopics = unstable_cache(() => findPublicTopics(prisma), ['discovery-topics'], { tags: [ARTICLES_CACHE_TAG], revalidate: PUBLIC_PAGE_REVALIDATE_SECONDS })
 
-export default async function ArchivePage({ searchParams }: Props) {
-  const params = await searchParams
-  const q = normaliseSearchTerm(params.q)
-  const categorySlug = normaliseCategorySlug(params.category)
-  const tags = normaliseTagSlugs(params.tag)
-  const requestedPage = parsePageParam(params.page)
-
-  const [total, categories, topics] = await Promise.all([getArticleCount(q, categorySlug, tags), getCategories(), getTopics().catch(() => [])])
+/**
+ * The archive listing. `cached` is the unfiltered first page, which the CDN keeps and serves to
+ * everyone: there a failed query throws, so the last good copy stays up instead of a broken one being
+ * stored for a day. Filtered and later pages are rendered per request and show a notice instead.
+ * Nothing here may depend on who is asking.
+ */
+export async function ArchiveView({ q, categorySlug, tags, page: requestedPage, cached = false }: ArchiveQuery & { cached?: boolean }) {
+  const [total, loadedCategories, loadedTopics] = await Promise.all([
+    getArticleCount(q, categorySlug, tags),
+    getCategories(),
+    getTopics().catch(() => null),
+  ])
+  if (cached && (total === null || loadedCategories === null || loadedTopics === null)) {
+    throw new Error('The archive could not be loaded; not caching a partial copy.')
+  }
+  const categories = loadedCategories ?? []
+  const topics = loadedTopics ?? []
 
   const totalPages = totalPageCount(total ?? 0)
   const page = clampPage(requestedPage, totalPages)
   const articles = total === null ? null : await getArticles(q, categorySlug, page, tags)
   const loadFailed = total === null || articles === null
+  if (cached && loadFailed) throw new Error('The archive could not be loaded; not caching a partial copy.')
 
   // An archive emptied by a search or a category filter is NOT "more coming soon"
   // — the reader narrowed it themselves, so offer a way to widen it again. Only a

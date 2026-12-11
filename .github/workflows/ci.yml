@@ -171,6 +171,12 @@ jobs:
       - name: Public pages, network crawl and mobile browser workflows
         run: RUN_VITEST=1 npm run test:e2e -- --project=public --project=public-webkit --project=wf-mobile-chromium --project=wf-mobile-webkit --workers=1
 
+      # The browser suite runs in testing mode, which renders every page per request. This builds
+      # the app as production serves it, with pages really cached, and checks that a signed-out
+      # request never receives a signed-in render and that publishing shows at once.
+      - name: Cached public pages on a production build
+        run: npm run test:cached-pages
+
       - name: Upload failure diagnostics
         if: ${{ failure() }}
         uses: ./.github/actions/upload-e2e-diagnostics
