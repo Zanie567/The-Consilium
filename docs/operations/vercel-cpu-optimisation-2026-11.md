@@ -178,3 +178,20 @@ shows `x-vercel-cache: HIT` the second time, and `/?category=news` shows the New
 4. Rollback: Vercel Instant Rollback to the previous production deployment, or revert the merge
    commit. Nothing is stored that the old code cannot read. After a rollback the CDN copies made by
    this version are discarded with its deployment.
+
+## 7. December 2026: daily rebuilds, and three more cached pages
+
+- **Cache lifetime 1 hour → 1 day** (recommendation 5). Changes made through the site expire every
+  cached page at once. What can now lag by up to a day: view counts behind "most read" and trending
+  topics, and anything edited directly in the database. To force that sooner:
+  `vercel cache purge --project the-consilium --scope zanie567s-projects` (a redeploy alone keeps
+  cached query results).
+- **`/team`, `/author/<slug>` and `/archive` are now cached** (recommendation 2, plus `/team`).
+  `/archive?q=…`, `?category=…`, `?tag=…`, `?page=…` and `/author/<slug>?category=…` are still
+  rendered per request (`next.config.ts` rewrites them), because the CDN keeps one copy per path.
+- **A new write that shows on a public page must refresh the cache.** Wrap its route handler in
+  `refreshingPublicPages` (`src/lib/refreshPublicPages.ts`) or call `revalidateArticleLists()`.
+  Team cards, members, bans, roles and tag aliases had no such call, because the pages showing them
+  were rendered per request.
+- `npm run test:cached-pages` checks a production build: signed-out requests never receive a
+  signed-in render, and publish, edit, unpublish and hiding a team card show on the next request.
