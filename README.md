@@ -124,6 +124,24 @@ Environment variables must be set in the Vercel project dashboard. They are **no
 
 ---
 
+## Removing an uploaded image
+
+Deleting a file is not enough on its own. Vercel keeps resized copies, and **new uploads are cached for up to a year** (older ones for up to 31 days).
+
+1. Remove or replace the image wherever the site uses it (article cover, profile photo), and copy its full address: `https://<project>.supabase.co/storage/v1/object/public/<bucket>/<path>`.
+2. Delete the file in Supabase: **Storage** → `article-images` or `avatars`.
+3. Delete Vercel's cached copies:
+
+   ```bash
+   vercel cache dangerously-delete --srcimg "<image url>" --project the-consilium --scope zanie567s-projects
+   ```
+
+Use `dangerously-delete` here rather than `vercel cache invalidate`: `invalidate` serves the old copy once more while it refreshes in the background.
+
+A browser that has already loaded the image may keep its own copy, which neither step can reach.
+
+---
+
 ## Available scripts
 
 | Script | Description |
