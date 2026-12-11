@@ -11,6 +11,7 @@ import {
   updateMemberProfileFields,
 } from '@/lib/membership'
 import { roleChangedEmail, sendEmail } from '@/lib/email'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 interface Ctx {
   params: Promise<{ id: string }>
@@ -24,7 +25,7 @@ const PROFILE_KEYS = ['position', 'publicTier', 'order', 'visible', 'displayName
  * organisational fields. The two are separate inputs on purpose: changing `role` never
  * touches position/team/visibility, and changing those never touches permissions.
  */
-export async function PATCH(request: NextRequest, { params }: Ctx) {
+async function PATCHHandler(request: NextRequest, { params }: Ctx) {
   const admin = await getVerifiedSessionUser(ADMIN_ONLY)
   if (!admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
@@ -81,3 +82,5 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
     return NextResponse.json({ error: 'The change could not be saved.' }, { status: 500 })
   }
 }
+
+export const PATCH = refreshingPublicPages(PATCHHandler)

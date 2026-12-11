@@ -5,6 +5,7 @@ import { TAG_MANAGE_ROLES } from '@/lib/rbac'
 import { withTestingAudit } from '@/lib/testingAudit'
 import { removeTagAlias } from '@/lib/tags/manage'
 import { tagRouteError } from '@/lib/tags/api'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 /** DELETE: the name no longer finds this tag. Articles are not affected. Tag managers only. */
 async function DELETEHandler(_request: Request, { params }: { params: Promise<{ id: string; aliasId: string }> }) {
@@ -19,4 +20,4 @@ async function DELETEHandler(_request: Request, { params }: { params: Promise<{ 
   }
 }
 
-export const DELETE = withTestingAudit(DELETEHandler)
+export const DELETE = withTestingAudit(refreshingPublicPages(DELETEHandler))

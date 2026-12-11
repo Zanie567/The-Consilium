@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { sendEmail, roleChangedEmail } from '@/lib/email'
 import { ADMIN_ONLY, ALL_ROLES, isAllowedRole } from '@/lib/rbac'
 import { MembershipError, setMemberRole } from '@/lib/membership'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 interface Ctx { params: Promise<{ userId: string }> }
 
@@ -65,4 +66,4 @@ async function PATCHHandler(req: NextRequest, { params }: Ctx) {
   return NextResponse.json({ ok: true, oldRole, newRole: role })
 }
 
-export const PATCH = withTestingAudit(PATCHHandler)
+export const PATCH = withTestingAudit(refreshingPublicPages(PATCHHandler))

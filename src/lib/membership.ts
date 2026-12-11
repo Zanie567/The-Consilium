@@ -28,6 +28,7 @@ import { normalizePublicPosition } from '@/lib/displayTitles'
 import { normalizePublicTier, TEAM_TIER_ORDER } from '@/lib/teamHierarchy'
 import { lockProfileRows, writeAccountFromCard } from '@/lib/contributorProfile'
 import { pickShared } from '@/lib/profileFields'
+import { revalidateArticleLists } from '@/lib/revalidateArticles'
 
 type Tx = Prisma.TransactionClient
 
@@ -185,7 +186,11 @@ export type ClaimResult =
  * that person's role.
  */
 export async function claimInvitationForUser(userId: string, client: typeof prisma = prisma): Promise<ClaimResult> {
-  return client.$transaction((tx) => claimInTx(tx, userId))
+  const result = await client.$transaction((tx) => claimInTx(tx, userId))
+  // A claim can attach an existing public team card to the account, which /team and the
+  // author page show. After the commit, and never throws.
+  if (result.claimed) await revalidateArticleLists()
+  return result
 }
 
 async function claimInTx(tx: Tx, userId: string): Promise<ClaimResult> {

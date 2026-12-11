@@ -4,6 +4,7 @@ import { getVerifiedSessionUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { sendEmail, userUnbannedEmail } from '@/lib/email'
 import { ADMIN_ONLY } from '@/lib/rbac'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 interface Ctx { params: Promise<{ userId: string }> }
 
@@ -58,4 +59,4 @@ async function POSTHandler(_req: NextRequest, { params }: Ctx) {
   return NextResponse.json({ ok: true })
 }
 
-export const POST = withTestingAudit(POSTHandler)
+export const POST = withTestingAudit(refreshingPublicPages(POSTHandler))

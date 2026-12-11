@@ -4,6 +4,7 @@ import { ADMIN_ONLY } from '@/lib/rbac'
 import { withTestingAudit } from '@/lib/testingAudit'
 import { linkCardToAccount, unlinkCard } from '@/lib/teamCards'
 import { readJsonObject, teamCardErrorResponse } from '@/lib/teamCardRoutes'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 interface Props {
   params: Promise<{ id: string }>
@@ -44,5 +45,5 @@ async function DELETEHandler(request: Request, { params }: Props) {
   }
 }
 
-export const POST = withTestingAudit(POSTHandler)
-export const DELETE = withTestingAudit(DELETEHandler)
+export const POST = withTestingAudit(refreshingPublicPages(POSTHandler))
+export const DELETE = withTestingAudit(refreshingPublicPages(DELETEHandler))

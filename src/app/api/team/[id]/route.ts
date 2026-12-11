@@ -4,6 +4,7 @@ import { getVerifiedSessionUser } from '@/lib/auth'
 import { ADMIN_ONLY } from '@/lib/rbac'
 import { deleteCard, updateCard } from '@/lib/teamCards'
 import { parseOwnerField, readJsonObject, teamCardErrorResponse } from '@/lib/teamCardRoutes'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 // Administrators only. Edits the public card; the owner changes only when `userId` is sent
 // (absent leaves it, null unlinks, an id links) and the whole edit commits or none of it does.
@@ -67,6 +68,6 @@ async function DELETEHandler(
   }
 }
 
-export const PUT = withTestingAudit(PUTHandler)
+export const PUT = withTestingAudit(refreshingPublicPages(PUTHandler))
 
-export const DELETE = withTestingAudit(DELETEHandler)
+export const DELETE = withTestingAudit(refreshingPublicPages(DELETEHandler))

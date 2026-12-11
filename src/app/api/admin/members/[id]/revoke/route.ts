@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getVerifiedSessionUser } from '@/lib/auth'
 import { ADMIN_ONLY } from '@/lib/rbac'
 import { MembershipError, resolveMembershipId, revokeMember } from '@/lib/membership'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 interface Ctx {
   params: Promise<{ id: string }>
@@ -12,7 +13,7 @@ interface Ctx {
  * Withdraws application access. Nothing is deleted. `hideProfile` is the separate
  * decision about the public card; it can also be changed later from the member list.
  */
-export async function POST(request: NextRequest, { params }: Ctx) {
+async function POSTHandler(request: NextRequest, { params }: Ctx) {
   const admin = await getVerifiedSessionUser(ADMIN_ONLY)
   if (!admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
@@ -37,3 +38,5 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     return NextResponse.json({ error: 'Access could not be revoked.' }, { status: 500 })
   }
 }
+
+export const POST = refreshingPublicPages(POSTHandler)

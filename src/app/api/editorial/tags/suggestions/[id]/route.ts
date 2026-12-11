@@ -5,6 +5,7 @@ import { TAG_MANAGE_ROLES } from '@/lib/rbac'
 import { withTestingAudit } from '@/lib/testingAudit'
 import { reviewSuggestion, type SuggestionDecision } from '@/lib/tags/manage'
 import { invalidBody, readJsonObject, tagRouteError } from '@/lib/tags/api'
+import { refreshingPublicPages } from '@/lib/refreshPublicPages'
 
 /**
  * PATCH { action: 'approve', name? } | { action: 'alias', tagId } | { action: 'reject', reason? }.
@@ -28,4 +29,4 @@ async function PATCHHandler(request: Request, { params }: { params: Promise<{ id
   }
 }
 
-export const PATCH = withTestingAudit(PATCHHandler)
+export const PATCH = withTestingAudit(refreshingPublicPages(PATCHHandler))
