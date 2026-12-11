@@ -65,6 +65,15 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   images: {
     dangerouslyAllowLocalIP: localStorage !== null,
+    // Vercel bills a transformation and a cache write for every new variant AND every time a
+    // cached one expires. Uploads never overwrite a file (each gets a new name), so an optimised
+    // copy can be kept for 31 days instead of the 4 hour default. To drop a cached copy sooner:
+    // `vercel cache invalidate --srcimg <url>`.
+    minimumCacheTTL: 2678400,
+    // Every width listed here is another variant each picture can be billed for. These nine cover
+    // the layouts: small ones for thumbnails and avatars, large ones for cards and banners.
+    deviceSizes: [640, 828, 1200, 1920, 2560],
+    imageSizes: [64, 128, 256, 384],
     // Restrict server-side image fetches to Supabase Storage (where uploads live)
     // instead of any https host, closing the /_next/image SSRF + optimizer-DoS
     // surface. If cover images are ever served from another host, add it here.
