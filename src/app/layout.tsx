@@ -16,6 +16,7 @@ import { CookieConsentBanner } from '@/components/ui/CookieConsent'
 import { InstallBanner } from '@/components/ui/InstallBanner'
 import { RevealOnScroll } from '@/components/ui/RevealOnScroll'
 import { VercelAnalytics } from '@/components/ui/VercelAnalytics'
+import { vercelAnalyticsEnabled } from '@/lib/vercelAnalyticsEnabled'
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '@/lib/constants'
 import { DEFAULT_SHARE_IMAGE, pageTwitter } from '@/lib/seo'
 import { BRAND_NAVY } from '@/lib/brand'
@@ -136,7 +137,7 @@ export default async function RootLayout({
             <RevealOnScroll />
           </AuthProvider>
         </ThemeProvider>
-        <VercelAnalytics />
+        {vercelAnalyticsEnabled() && <VercelAnalytics />}
       </body>
     </html>
   )

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { VercelAnalytics } from '../../src/components/ui/VercelAnalytics'
+import { vercelAnalyticsEnabled } from '../../src/lib/vercelAnalyticsEnabled'
 import { scrubAnalyticsUrl } from '../../src/lib/scrubAnalyticsUrl'
 
 const SITE = 'https://www.theconsilium.co.uk'
@@ -47,5 +48,23 @@ describe('VercelAnalytics page views', () => {
       type: 'pageview',
       url: `${SITE}/search`,
     })
+  })
+})
+
+// /_vercel/insights/script.js is served by Vercel only. Anywhere else (CI's `next start`, a local
+// production build) it is a 404 plus a MIME-type refusal, which the E2E suites rightly report as
+// console errors, so the script is only requested on Vercel deployments.
+describe('vercelAnalyticsEnabled', () => {
+  it.each(['production', 'preview'])('is on for a Vercel %s deployment', (VERCEL_ENV) => {
+    expect(vercelAnalyticsEnabled({ VERCEL_ENV })).toBe(true)
+  })
+
+  it.each([
+    ['CI and local production builds', {}],
+    ['`vercel dev`', { VERCEL_ENV: 'development' }],
+    ['an unknown value', { VERCEL_ENV: '1' }],
+    ['an empty value', { VERCEL_ENV: '' }],
+  ])('is off for %s', (_label, env) => {
+    expect(vercelAnalyticsEnabled(env)).toBe(false)
   })
 })
