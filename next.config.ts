@@ -138,22 +138,23 @@ const nextConfig: NextConfig = {
         },
         { source: '/', destination: `${prefix}/home-section/_` },
         // /archive and /author/<slug> are cached too, one copy per path. Their filtered views depend
-        // on the query string, so those requests go to per-request routes instead.
+        // on the query string, so those requests go to per-request routes instead. In testing mode the
+        // same split applies: a filtered view must be a different route from the page it filters,
+        // or Next's client router keeps the old page when a filter is clicked.
+        ...['q', 'category', 'page', 'tag'].map((key) => ({
+          source: '/archive',
+          has: [{ type: 'query' as const, key }],
+          destination: `${prefix}/archive/filtered`,
+        })),
+        {
+          source: '/author/:slug',
+          has: [{ type: 'query' as const, key: 'category' }],
+          destination: `${prefix}/author/:slug/filtered`,
+        },
         ...(prefix
           ? ['/articles/:slug', '/category/:slug', '/tag/:slug', '/team', '/archive', '/author/:slug']
               .map((source) => ({ source, destination: `${prefix}${source}` }))
-          : [
-              ...['q', 'category', 'page', 'tag'].map((key) => ({
-                source: '/archive',
-                has: [{ type: 'query' as const, key }],
-                destination: '/archive/filtered',
-              })),
-              {
-                source: '/author/:slug',
-                has: [{ type: 'query' as const, key: 'category' }],
-                destination: '/author/:slug/filtered',
-              },
-            ]),
+          : []),
       ],
     }
   },

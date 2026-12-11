@@ -1,1 +1,1 @@
-export { default, generateMetadata } from '@/app/archive/filtered/page'
+export { default, metadata } from '@/app/archive/[[...view]]/page'

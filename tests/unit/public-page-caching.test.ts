@@ -173,6 +173,11 @@ describe('testing workspace', () => {
       expect(rules.map((r) => [r.source, r.destination])).toEqual([
         ['/', '/testing-dynamic/home-section/:category'],
         ['/', '/testing-dynamic/home-section/_'],
+        ['/archive', '/testing-dynamic/archive/filtered'],
+        ['/archive', '/testing-dynamic/archive/filtered'],
+        ['/archive', '/testing-dynamic/archive/filtered'],
+        ['/archive', '/testing-dynamic/archive/filtered'],
+        ['/author/:slug', '/testing-dynamic/author/:slug/filtered'],
         ['/articles/:slug', '/testing-dynamic/articles/:slug'],
         ['/category/:slug', '/testing-dynamic/category/:slug'],
         ['/tag/:slug', '/testing-dynamic/tag/:slug'],
@@ -190,6 +195,42 @@ describe('testing workspace', () => {
     expect(rules.every((r) => !r.destination.startsWith('/testing-dynamic'))).toBe(true)
   })
 
+  it('a filtered view and its unfiltered page are different routes in testing mode too', async () => {
+    // Both of them rewriting to ONE route made Next's client router keep the old page when a filter
+    // was clicked (the rewritten query is empty, so the page segment looked unchanged). The real
+    // site never had this; the browser suite (wf-public-controls) caught it in testing mode.
+    const previous = process.env.TESTING_MODE_ENABLED
+    process.env.TESTING_MODE_ENABLED = '1'
+    try {
+      const config = await nextConfig.rewrites!()
+      const rules = Array.isArray(config) ? config : config.beforeFiles ?? []
+      const route = (path: string, query: Record<string, string>) => {
+        for (const rule of rules) {
+          const match = new RegExp(`^${rule.source.replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`).exec(path)
+          if (!match) continue
+          const params = matchHas({ headers: {} } as never, query, rule.has, rule.missing)
+          if (!params) continue
+          const all: Record<string, unknown> = { ...match.groups, ...params }
+          return rule.destination.replace(/:(\w+)/g, (_, key: string) => String(all[key]))
+        }
+        return null
+      }
+      for (const [path, query] of [
+        ['/archive', { q: 'x' }], ['/archive', { category: 'news' }], ['/archive', { page: '2' }], ['/archive', { tag: 'trade' }],
+        ['/author/jane', { category: 'news' }],
+      ] as const) {
+        const filtered = route(path, query)
+        const plain = route(path, {})
+        expect(filtered, `${path} ${JSON.stringify(query)}`).not.toBeNull()
+        expect(plain, path).not.toBeNull()
+        expect(filtered, `${path} must not share a route with its filtered view`).not.toBe(plain)
+      }
+    } finally {
+      if (previous === undefined) delete process.env.TESTING_MODE_ENABLED
+      else process.env.TESTING_MODE_ENABLED = previous
+    }
+  })
+
   it('the twins are per request, re-export the production page code, and 404 outside testing mode', () => {
     const layout = code('src/app/testing-dynamic/layout.tsx')
     expect(layout).toMatch(/export const dynamic = 'force-dynamic'/)
@@ -199,8 +240,10 @@ describe('testing workspace', () => {
     expect(code('src/app/testing-dynamic/tag/[slug]/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/tag/[slug]/page'")
     expect(code('src/app/testing-dynamic/team/page.tsx').trim()).toBe("export { default, metadata } from '@/app/team/[[...view]]/page'")
     // These two re-export the per-request pages, which handle the filtered and unfiltered views alike.
-    expect(code('src/app/testing-dynamic/archive/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/archive/filtered/page'")
-    expect(code('src/app/testing-dynamic/author/[slug]/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/author/[slug]/filtered/page'")
+    expect(code('src/app/testing-dynamic/archive/page.tsx').trim()).toBe("export { default, metadata } from '@/app/archive/[[...view]]/page'")
+    expect(code('src/app/testing-dynamic/archive/filtered/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/archive/filtered/page'")
+    expect(code('src/app/testing-dynamic/author/[slug]/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/author/[slug]/page'")
+    expect(code('src/app/testing-dynamic/author/[slug]/filtered/page.tsx').trim()).toBe("export { default, generateMetadata } from '@/app/author/[slug]/filtered/page'")
     expect(code('src/app/testing-dynamic/home-section/[category]/page.tsx').trim()).toBe("export { default, metadata } from '@/app/(home)/home-section/[category]/page'")
   })
 
