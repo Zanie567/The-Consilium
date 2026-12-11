@@ -81,7 +81,7 @@ const nextConfig: NextConfig = {
     // sync with the image hosts editors actually use for cover images and in-body
     // figures — a host NOT listed here returns 400 from the optimizer and the
     // image silently fails to render. Current usage (verified against the live DB):
-    //   *.supabase.co            — uploaded cover/figure images (Supabase Storage)
+    //   *.supabase.co            — uploaded cover/figure images (public Storage buckets only)
     //   images.unsplash.com      — externally-sourced cover/figure images
     //   lh3.googleusercontent.com — Google OAuth profile avatars
     // If an editor needs a new external host, add it here (a specific hostname,
@@ -89,7 +89,7 @@ const nextConfig: NextConfig = {
     // (The same hosts are listed in src/lib/coverImageSource.ts, which decides in the browser
     // whether a cover may go through the optimiser; a unit test keeps the two lists equal.)
     remotePatterns: [
-      { protocol: 'https', hostname: '*.supabase.co' },
+      { protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
       ...(localStorage
