@@ -40,7 +40,7 @@ export function ArticleCard({ article, badgeLabel }: ArticleCardProps) {
               alt={article.title}
               fill
               className="object-cover"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 390px"
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-navy to-navy-light flex items-center justify-center">

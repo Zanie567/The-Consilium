@@ -258,6 +258,7 @@ function SearchContent() {
                         src={result.coverImage}
                         alt={result.title}
                         fill
+                        sizes="(min-width: 640px) 160px, 120px"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (

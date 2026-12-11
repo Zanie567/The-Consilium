@@ -553,7 +553,7 @@ export default async function ArticlePage({ params }: Props) {
                     <Link href={`/articles/${rel.slug}`} className="absolute inset-0 z-0" aria-label={rel.title} />
                     <div className="pointer-events-none relative h-44 bg-navy/10 overflow-hidden img-zoom flex-shrink-0">
                       {rel.coverImage ? (
-                        <Image src={rel.coverImage} alt={rel.title} fill className="object-cover" />
+                        <Image src={rel.coverImage} alt={rel.title} fill className="object-cover" sizes="(min-width: 1312px) 411px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
                       ) : (
                         <div className="absolute inset-0 bg-gradient-to-br from-navy to-navy-light flex items-center justify-center">
                           <span className="text-gold/15 text-3xl font-bold select-none" style={{ fontFamily: 'var(--font-serif)' }}>TC</span>

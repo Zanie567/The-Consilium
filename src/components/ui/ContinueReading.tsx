@@ -106,7 +106,7 @@ export function ContinueReading() {
               {/* Thumbnail */}
               <div className="relative w-14 h-12 shrink-0 overflow-hidden bg-navy/10">
                 {item.article.coverImage ? (
-                  <Image src={item.article.coverImage} alt={item.article.title} fill className="object-cover" />
+                  <Image src={item.article.coverImage} alt={item.article.title} fill className="object-cover" sizes="96px" />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-navy to-navy-light flex items-center justify-center">
                     <span className="text-gold/20 text-xs font-bold" style={{ fontFamily: 'var(--font-serif)' }}>TC</span>
